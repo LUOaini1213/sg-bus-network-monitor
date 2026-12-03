@@ -1,0 +1,2 @@
+snapshot_sgt,file,rows,sha256,bytes,pull_seconds,quota_retries,status
+2026-12-04T01:00,sb_20261204_0100.csv.gz,143787,80f2040e8ad4f3b93b62bc13ac8e75d036e13e1ea05307254e07a4f78c411d20,411687,32.3,0,ok
