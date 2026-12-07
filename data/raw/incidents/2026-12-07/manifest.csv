@@ -1,0 +1,2 @@
+snapshot_sgt,file,rows,sha256,bytes,pull_seconds,quota_retries,status
+2026-12-07T09:50,inc_20261207_0950.jsonl.gz,19,ff87330dc5a1ca352af020432ca287878b59cb26e749468474d975a56b3daae0,963,0.3,0,ok
