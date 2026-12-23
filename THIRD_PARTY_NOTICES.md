@@ -1,0 +1,28 @@
+# Third-party notices
+
+Third-party data, documents and models used or referenced by this repository
+are not covered by this licence and remain under their original terms; see the
+README and any data-source notes.
+
+## Government open data
+
+Contains information from LTA DataMall (Bus Routes accessed on 22 April 2026 and
+26 September 2026; Bus Services, Bus Stops, Passenger Volume by Bus Stops and by
+Origin Destination Bus Stops, Traffic Speed Bands, Traffic Incidents and Bus
+Arrival accessed on the dates given in the README's "Data sources"), made
+available under the terms of the Singapore Open Data Licence version 1.0:
+<https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html>.
+
+- `data/reference/busroutes_20260422.csv.gz` is a copy of the Bus Routes dataset
+  with fewer columns. The files under `outputs/` are derived from the datasets
+  above.
+- Datasets taken from data.gov.sg, such as the URA Master Plan 2019 boundaries
+  and land use, are under the same licence:
+  <https://data.gov.sg/open-data-licence>.
+- The agencies do not endorse this project, and the data comes without warranty.
+
+## OpenStreetMap
+
+Stop positions and the walking network contain data from OpenStreetMap,
+© OpenStreetMap contributors, under the Open Database License 1.0:
+<https://www.openstreetmap.org/copyright>.
