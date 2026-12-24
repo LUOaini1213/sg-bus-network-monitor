@@ -25,7 +25,7 @@ None of these tests reads LTA's or OpenStreetMap's files. What the scripts answe
 
 ## Test gaps the check has found
 
-The check has found test gaps six times, and each was closed:
+The check has found test gaps seven times, and each was closed:
 
 - the first test set let 3 of 13 bugs through;
 - the anomaly rules let 3 of 18 through;
@@ -33,3 +33,4 @@ The check has found test gaps six times, and each was closed:
 - the first Bus Arrival tests let 1 of 23 through: the tie rule in the list alignment. A fixture with a tie now pins it.
 - the morning-loop tests let 1 of 12 through: a manual run's first pull must ignore a pull made just before it.
 - the first tests of `src/stop_facts.py` let 9 of 97 through, among them a bus that turns round on the spot in a dead end and a signal mapped on the junction itself. Two later rounds let 2 and 3 more through. The test written for one of them also found a real error: a stop without a junction ahead was given the distance to the next pedestrian crossing.
+- the first tests of `src/stop_screen_check.py` let 2 of its 13 through: a label "cannot tell" that is read as a number, and give-way lines without a box. One of the bugs planted in `src/stop_screen.py` could change nothing; the redundant condition behind it was removed.
