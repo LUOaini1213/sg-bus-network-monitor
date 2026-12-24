@@ -8,6 +8,8 @@ The 151 mutants added for the collector (eight of them for the GitHub Actions mo
 
 The mutants added on 6 November 2026 cover the review fixes: a gap after a bus already seen arriving breaks the headways (the fix of PR #2), the 10-minute end margin applies to each unbroken run of answers, runs split at gaps longer than the limit, the answer-gap check behind `max_answer_gap_in_headway_s` and the stop-code tie order of the priority screen. The existing `src/cloud_inputs.py` link mutant now targets `link_dir`, which falls back to a directory junction on Windows.
 
+The 26 mutants added on 25 December 2026 cover the scheduled bus counts: the rule that a service counts only while it runs (`src/timetable.py`, 13), the link table built with it (`src/corridors.py`, 5) and the check against live buses (`src/schedule_check.py`, 8). The first one brings back the earlier rule, in which every service ran through the whole period. They run `tests/test_timetable.py`.
+
 ## Test gaps the check has found
 
 The check has found test gaps five times, and each was closed:

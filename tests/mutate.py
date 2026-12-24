@@ -21,14 +21,45 @@ PD = ["test_priority_days.py"]
 CO = ["test_collect.py"]
 FC = ["test_forecast.py"]
 SF = ["test_safety.py"]
+TT = ["test_timetable.py"]
 FI = ["test_finance.py"]
 CI = ["test_cloud_inputs.py"]
 BA = ["test_busarrival.py", "test_busarrival_analysis.py"]
 COLLECT_YML = ".github/workflows/collect.yml"
 BUSARRIVAL_YML = ".github/workflows/busarrival.yml"
 MUTANTS = [
-    ("corridors.py", "sum(nums[:2]) / len(nums[:2])", "max(nums[:2])"),
-    ("corridors.py", "nums = [n for n in nums if n > 0]", "nums = nums"),
+    ("timetable.py", "sum(nums[:2]) / len(nums[:2])", "max(nums[:2])"),
+    ("timetable.py", "nums = [n for n in nums if n > 0]", "nums = nums"),
+    # Scheduled buses count only while a service runs (timetable.py), on every link (corridors.py), and are compared with
+    # the live buses (schedule_check.py). The first one is the rule used until 25 December 2026.
+    ("corridors.py", 'con.execute("select * from bus_services").df())', 'con.execute("select * from bus_services").df(), always=True)',
+     TT),
+    ("corridors.py", "/ ((closes - opens) / 60)", "/ 2", TT),
+    ("corridors.py", "links = links.merge(calls", "links = links.assign(StopSequence=links.StopSequence + 1).merge(calls", TT),
+    ("corridors.py", '    links = links.drop_duplicates(["ServiceNo", "Direction", "from_stop", "to_stop"])\n', "", TT),
+    ("corridors.py", 'services=("ServiceNo", "nunique")', 'services=("AM_Peak_bph", lambda b: (b > 0).sum())', TT),
+    ("timetable.py", "last=last.where(last >= first, last + 1440))", "last=last)", TT),
+    ("timetable.py", 'np.minimum(c["last"], hi) - np.maximum(c["first"], lo)', 'hi - np.maximum(c["first"], lo)', TT),
+    ("timetable.py", 'np.minimum(c["last"], hi) - np.maximum(c["first"], lo)', 'np.minimum(c["last"], hi) - lo', TT),
+    ("timetable.py", "c[band] * running / 60 + ends / 2", "c[band] * running / 60", TT),
+    ("timetable.py", "np.where(c[band] > 0, c[band] * running / 60 + ends / 2, 0.0)", "c[band] * running / 60 + ends / 2", TT),
+    ("timetable.py", '(c["first"] >= lo) & (c["first"] < hi)', '(c["first"] > lo) & (c["first"] < hi)', TT),
+    ("timetable.py", '(c["last"] > lo) & (c["last"] <= hi)', '(c["last"] > lo) & (c["last"] < hi)', TT),
+    ("timetable.py", '(c["last"] > lo) & (c["last"] <= hi)', '(c["last"] >= lo) & (c["last"] <= hi)', TT),
+    ("timetable.py", "return np.nan_to_num(total)", "return total", TT),
+    ("timetable.py", "return c.assign(first=-np.inf, last=np.inf)", "return c.assign(first=0.0, last=600.0)", TT),
+    ("timetable.py", '    c = c[~(c.ends & (c.BusStopCode == c.groupby(trip).BusStopCode.transform("first")) & ~c.begins)]\n', "", TT),
+    ("timetable.py", '"AM_Peak_Freq": (390, 510)', '"AM_Peak_Freq": (420, 540)', TT),
+    ("timetable.py", '"PM_Offpeak_Freq": (1140, 1440)', '"PM_Offpeak_Freq": (1140, 1620)', TT),
+    ("schedule_check.py", "minute(b - END_CUT)", "minute(b)", TT),
+    ("schedule_check.py", "min(minute(b - END_CUT), CLOSES)", "minute(b - END_CUT)", TT),
+    ("schedule_check.py", "max(minute(a), OPENS)", "minute(a)", TT),
+    # The average of the whole peak hides that the live mornings start late, when more buses run.
+    ("schedule_check.py", "+= buses_between(c, lo, hi)", "+= buses_between(c, OPENS, CLOSES) * (hi - lo) / (CLOSES - OPENS)", TT),
+    ("schedule_check.py", "services.loc[~services.trip_ends_here, ", "services.loc[:, ", TT),
+    ("schedule_check.py", "any(lo <= middle < hi for lo, hi in spans.get(stop, []))", "True", TT),
+    ("schedule_check.py", '(calls["first"] <= OPENS) & (calls["last"] >= CLOSES)', '(calls["first"] <= OPENS)', TT),
+    ("schedule_check.py", " or (last and folder > last)", "", TT),
     ("demand.py", "d.weekday() < 5 and d not in HOLIDAYS_2026", "d.weekday() < 5"),
     ("demand.py", "dt.date(2026, 8, 10), ", ""),
     ("demand.py", "big & (s.robust_z >= z_cut)", "(s.robust_z >= z_cut)"),

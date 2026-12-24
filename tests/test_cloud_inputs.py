@@ -13,7 +13,7 @@ import cloud_inputs  # noqa: E402
 
 def test_corridor_tables_keep_stop_codes_and_take_each_stops_road(tmp_path):
     cl = pd.DataFrame({"from_stop": ["08057", "01012"], "to_stop": ["08069", "08057"], "services": [28, 3],
-                       "AM_Peak_bph": [162.4, 20.0], "link_km": [0.5, 0.3], "from_RoadName": ["Orchard Rd", "Victoria St"],
+                       "AM_Peak_bph": [98.0, 20.0], "link_km": [0.5, 0.3], "from_RoadName": ["Orchard Rd", "Victoria St"],
                        "to_RoadName": ["Bras Basah Rd", "Orchard Rd"], "from_Latitude": [1.3, 1.29],
                        "from_Longitude": [103.8, 103.85], "to_Latitude": [1.29, 1.3], "to_Longitude": [103.85, 103.8]})
     cl.to_csv(tmp_path / "corridor_links.csv", index=False)
