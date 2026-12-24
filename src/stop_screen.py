@@ -47,7 +47,7 @@ FACTS = ("stop front_m front_from back_m exit_taper_m signal_gap_m junction_gap_
          "turn_straight_pm_per_h turn_right_am_per_h turn_right_pm_per_h turn_none_am_per_h turn_none_pm_per_h turn_unknown_am_per_h "
          "turn_unknown_pm_per_h right_services speed_limit_kmh joins_before").split()
 TABLES = {"stop_layout.csv": ("stops_geo.csv", LAYOUT), "stop_demand.csv": ("stops_traffic.csv", DEMAND), "stop_facts.csv": ("stops_extra.csv", FACTS)}
-DATES = {"stop_layout.csv": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 26 September 2026",
+DATES = {"stop_layout.csv": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 20 September 2026",
          "stop_demand.csv": "LTA DataMall network of 26 September 2026; passengers of August 2026; traffic speeds of 22 weekday mornings, "
                             "16 October to 24 December 2026",
          "stop_facts.csv": "the same drawings, map and network as the two other tables"}
@@ -266,7 +266,7 @@ def near_signals(r, R):
         return NO, math.nan, ""
     if_right, if_not = design_distances(r, R); need = if_right if turns_right(r) else if_not; gap = r.junction_gap_m
     if gap >= need:
-        if not turns_right(r) and lost_way(r) > 0 and gap < if_right:
+        if lost_way(r) > 0 and gap < if_right:                   # so no bus is known to turn right, but one may
             return UNKNOWN, math.nan, (f"The next junction with signals is {number(gap)} m ahead. LTA asks for {if_right:.0f} m if a bus turns right there. "
                                        f"It could not be worked out which way {buses(lost_way(r))} {go(lost_way(r))} at the junction.")
         return NO, need, ""

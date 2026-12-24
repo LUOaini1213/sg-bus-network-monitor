@@ -8,8 +8,8 @@ README and any data-source notes.
 
 Contains information from LTA DataMall (Bus Routes accessed on 22 April 2026 and
 26 September 2026; Bus Services, Bus Stops, Passenger Volume by Bus Stops and by
-Origin Destination Bus Stops, Traffic Speed Bands, Traffic Incidents and Bus
-Arrival accessed on the dates given in the README's "Data sources"), made
+Origin Destination Bus Stops, Traffic Speed Bands, Traffic Incidents, Bus
+Arrival, and the map layers Kerb Line, Lane Marking and Bus Stop Location accessed on the dates given in the README's "Data sources"), made
 available under the terms of the Singapore Open Data Licence version 1.0:
 <https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html>.
 
@@ -23,7 +23,8 @@ available under the terms of the Singapore Open Data Licence version 1.0:
 
 ## OpenStreetMap
 
-Stop positions and the walking network contain data from OpenStreetMap,
+Stop positions, the walking network and the stop tables (`outputs/stop_*.csv`:
+lanes, speed limits, signals, turns) contain data from OpenStreetMap,
 © OpenStreetMap contributors, under the Open Database License 1.0:
 <https://www.openstreetmap.org/copyright>.
 

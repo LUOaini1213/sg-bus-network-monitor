@@ -10,15 +10,18 @@ The mutants added on 6 November 2026 cover the review fixes: a gap after a bus a
 
 The 26 mutants added on 25 December 2026 cover the scheduled bus counts: the rule that a service counts only while it runs (`src/timetable.py`, 13), the link table built with it (`src/corridors.py`, 5) and the check against live buses (`src/schedule_check.py`, 8). The first one brings back the earlier rule, in which every service ran through the whole period. They run `tests/test_timetable.py`.
 
-The mutants of the three scripts that describe bus stops run only the test file of their script:
+The mutants of the scripts that describe and screen bus stops run only the test file of their script:
 
 | Script | Tests | Mutants | What the tests use |
 |---|---|---|---|
 | `src/stop_layout.py`, `src/stop_layout_check.py` | `test_stop_layout.py`, 115 | 84 | hand-made kerbs and one small made-up street with known answers |
 | `src/stop_demand.py` | `test_stop_demand.py`, 75 | 49 | small schedules, passenger counts and speed tables worked out by hand, and the published table of the US capacity manual |
 | `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 160 | 114 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
+| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 191 | 126 | made-up stops on a two-lane road, each with one or two facts changed |
 
-None of these tests reads LTA's or OpenStreetMap's files. What the scripts answer for real stops was checked apart from the tests: by eye on drawn stops with the answer hidden (`python src/stop_layout_check.py draw`, `python src/stop_facts_check.py draw`), and against sources that the scripts do not use.
+`test_stop_screen_results.py` rebuilds the committed screen from the committed tables and compares the page and the README with it. The mutants do not run it, because a comparison of whole files would hide gaps in the tests of the rules.
+
+None of these tests reads LTA's or OpenStreetMap's files. What the scripts answer for real stops was checked apart from the tests: by eye on drawn stops with the answer hidden (`python src/stop_layout_check.py draw`, `python src/stop_facts_check.py draw`, `python src/stop_screen_check.py draw`), and against sources that the scripts do not use.
 
 ## Test gaps the check has found
 

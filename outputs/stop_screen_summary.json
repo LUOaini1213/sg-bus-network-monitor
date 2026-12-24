@@ -4,7 +4,7 @@
  "inputs": {
   "stop_layout.csv": {
    "sha256": "e64f0a3df5637ca0261d6ff48bfcb6cb1f275fce60235ce4a83ef36d5d358cf0",
-   "data": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 26 September 2026"
+   "data": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 20 September 2026"
   },
   "stop_demand.csv": {
    "sha256": "a9284fa83e21aa5b3644551a0f63bdbff9e9a03d3be93ba5b0bf3e8b08905364",
