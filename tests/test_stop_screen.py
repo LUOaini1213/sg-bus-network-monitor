@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import shapely
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -23,7 +24,7 @@ NAN = math.nan
 def stop(**changes):
     """A quiet bay on a two-lane road that has everything known and no problem at all: it has a give-way box."""
     r = dict(stop="10001", stop_name="Blk 1", road_name="Test Rd", lat=1.3, lon=103.8, heading="N", two_way="no", place="street", status="ok",
-             osm_gap_m=5.0, osm_same_carriageway="yes", stop_form="bay", paint_check="agrees", set_back_m=3.7, lanes=2.0, osm_lanes=2.0, strip_m=7.0,
+             osm_gap_m=5.0, osm_same_carriageway="yes", stop_form="bay", paint_check="agrees", set_back_m=3.7, deep_length_m=31.0, lanes=2.0, osm_lanes=2.0, strip_m=7.0,
              bus_lane="none", bus_lane_starts_m=NAN, bus_lane_ends_m=NAN, osm_bus_lane="no", give_way_box="yes", give_way_line="no",
              stop_line_ahead_m=300.0, crossing_m=-80.0, signal_behind_m=200.0, signal_behind_at="junction", shelter="yes", development="no",
              front_m=30.0, front_from="end of the exit taper", back_m=-40.0, exit_taper_m=20.0, signal_gap_m=270.0, junction_gap_m=270.0,
@@ -221,6 +222,15 @@ def test_how_sure(changes, expected):
     assert " ".join(got) == expected
 
 
+@pytest.mark.parametrize("deep, share_with_room_for_2, sure", [(43.0, 0.1, "look first"), (42.9, 0.1, "good"), (43.0, 0.15, "good"), (NAN, 0.1, "good"), (5.0, 0.1, "good")])
+def test_a_bay_that_may_hold_more_buses_on_its_tapers(deep, share_with_room_for_2, sure):
+    """43 m deep enough for a bus, less 13 m: room for 2. The flag stays when 2 places would still be full too often."""
+    j = judged(full_pm_1_berth=0.3, full_pm_2_berths=share_with_room_for_2, deep_length_m=deep)
+    assert (j["too_short"], j["too_short_sure"]) == ("yes", sure) and ("read that way 2 buses fit." in j["why_not_sure"]) == (sure == "look first")
+    assert judged(buses_pm_per_h=61.0, deep_length_m=50.0)["too_short_sure"] == "good" and judged(buses_pm_per_h=61.0, deep_length_m=57.0)["too_short_sure"] == "look first"    # the size table asks for 3
+    assert judged(**INLANE, full_pm_1_berth=0.3, deep_length_m=90.0)["too_short_sure"] == "good"
+
+
 def test_how_sure_where_the_kind_of_stop_or_the_turn_is_not_known():
     assert judged(stop_form="unclear", **FLAG["near_signals"])["near_signals_sure"] == "look first"
     j = judged(junction_gap_m=5.0, turn_unknown_pm_per_h=4.0); assert j["near_signals_sure"] == "look first" and "No bus is known to turn right" in j["near_signals_why"]
@@ -265,12 +275,13 @@ def test_stop_in_the_lane_instead_of_the_bay(changes, fits):
 def test_measures_near_the_signals():
     j = judged(**RIGHT, lanes=3.0, junction_gap_m=45.0)
     assert j["measures"].split("; ") == ["Stop in the lane instead of the bay", "Bus goes first at the signals", "Move the stop"]
-    assert "from about 65 m before the stop line, and LTA asks for 80 m for a stop in the lane" in j["measures_why"] and "about 75 m further back" in j["measures_why"]
+    assert "from about 65 m before the stop line. For a stop in the lane LTA asks for 80 m, so that is still too close." in j["measures_why"] and "about 75 m further back" in j["measures_why"]
+    assert "LTA asks for 80 m, so that is enough." in judged(**RIGHT, lanes=3.0, junction_gap_m=60.0)["measures_why"]
     j = judged(**INLANE, junction_gap_m=5.0); assert j["measures"] == "Move the stop"                       # nobody turns right, and there is no bay
 
 
 def test_measures_for_the_room():
-    j = judged(buses_pm_per_h=46.0); assert j["measures"].split("; ") == ["Longer stop", "Share the services between two stops"] and "room for 2 buses would do; that takes about 32 m of straight kerb instead of 18 m" in j["measures_why"]
+    j = judged(buses_pm_per_h=46.0); assert j["measures"].split("; ") == ["Longer stop", "Share the services between two stops"] and "room for 2 buses would do; that takes about 32 m of straight kerb. Today it is 18 m." in j["measures_why"]
     assert "room for 3 buses" in judged(full_pm_1_berth=0.5, full_pm_2_berths=0.2)["measures_why"]             # two places would still be full too often
     assert "room for 4 buses would do; that takes two bays, 10 m apart" in judged(buses_pm_per_h=85.0)["measures_why"] and "Share" not in judged(buses_pm_per_h=46.0, services=1.0)["measures"]
 
@@ -331,7 +342,7 @@ def test_limits_come_from_the_rules_file(tmp_path):
 
 def test_every_lta_figure_is_the_one_in_the_design_rules():
     rules = rows_of("stop_screen_rules.csv"); lta = {r["id"]: r["value"] for r in rows_of("lta_stop_design_rules.csv")}; linked = 0
-    assert len({r["id"] for r in rules}) == len(rules) and all(r["source"] and r["rule"] and r["fixed_on"] == "2026-12-25" for r in rules)
+    assert len({r["id"] for r in rules}) == len(rules) and all(r["source"] and r["rule"] and r["fixed_on"].startswith("2026-12-25") for r in rules)
     for r in rules:
         assert r["kind"] in ("LTA document", "our choice", "outside figure") and (r["kind"] != "LTA document" or r["page"] or "drawing" in r["source"]), f"{r['id']}: no page"
         for name in filter(None, r["lta_rule"].split("; ")):
@@ -347,7 +358,7 @@ def test_measures_file_matches_the_code():
 
 def test_copies_of_the_tables_hold_only_known_columns():
     import stop_demand
-    assert set(ss.LAYOUT) - {"lat", "lon"} <= set(sl.COLUMNS) and set(ss.FACTS) <= set(sf.COLUMNS) and set(ss.DEMAND) - {"stop"} <= set(stop_demand.COLUMNS)
+    assert set(ss.LAYOUT) - {"lat", "lon", "deep_length_m"} <= set(sl.COLUMNS) and set(ss.FACTS) <= set(sf.COLUMNS) and set(ss.DEMAND) - {"stop"} <= set(stop_demand.COLUMNS)
 
 
 def test_from_the_full_tables_to_the_results(tmp_path):
@@ -357,6 +368,7 @@ def test_from_the_full_tables_to_the_results(tmp_path):
     rows.to_csv(full / "stops_extra.csv", index=False); rows.rename(columns={"stop": "stop_code"}).to_csv(full / "stops_traffic.csv", index=False)
     s = ss.main(["--tables", str(full), "--out", str(out)]); t = ss.read(out / "stop_screen.csv")
     assert t.no_help_out.tolist() == ["yes", "no"] and t.near_signals.tolist() == ["no", "yes"] and s["stops"] == 2
+    assert ss.read(out / "stop_layout.csv").deep_length_m.tolist() == [18.0, 18.0]                    # the layout table calls it room_m
     assert t.lat.round(3).tolist() == [1.297, 1.306] and t.lon.round(3).tolist() == [103.842, 103.851]             # LTA's own position where the other is empty
     assert s["inputs"]["stop_layout.csv"]["sha256"] == ss.sha(out / "stop_layout.csv") and s["result_sha256"] == ss.sha(out / "stop_screen.csv")
     before = (out / "stop_screen.csv").read_bytes(); ss.main(["--out", str(out)]); assert (out / "stop_screen.csv").read_bytes() == before        # the copies are enough
@@ -370,3 +382,56 @@ def test_tables_must_fit_together(tmp_path):
     rows[ss.DEMAND].to_csv(tmp_path / "stop_demand.csv", index=False); rows[:1][ss.FACTS].to_csv(tmp_path / "stop_facts.csv", index=False)
     with pytest.raises(ValueError, match="different stops"):
         ss.join_tables(tmp_path)
+
+
+# ---------------------------------------------------------------- the check by eye
+import stop_screen_check as sc  # noqa: E402
+
+
+def test_sample_is_half_flagged_repeats_and_leaves_out_what_was_used_before():
+    t = pd.DataFrame({"stop": [f"{i:05d}" for i in range(400)], "left_out": [""] * 390 + ["bus interchange or terminal"] * 10})
+    for p in ss.PROBLEMS:
+        t[p] = "no"
+    t.loc[:199, "too_short"] = "yes"; t.loc[200:219, "near_signals"] = "cannot tell"; k = sc.sample(t, ["00001"], skip=["00002", "00300"])
+    assert len(k) == 60 and k.flagged.sum() == 30 and k.stop.is_unique and not set(k.stop) & {"00001", "00002", "00300", *t.stop[390:]} and k.number.tolist() == list(range(1, 61))
+    assert k.equals(sc.sample(t, ["00001"], skip=["00002", "00300"])) and 5 < k.flagged[:30].sum() < 25 and (k.flagged == (k.stop < "00200")).all()
+
+
+def label(**changes):
+    return {"number": 1, **{**dict(form="bay", give_way_box="yes", yellow_box="no", bus_lane="no", lanes="2", room_m="18", line_gap_m="none", note=""), **changes}}
+
+
+@pytest.mark.parametrize("fact, changes, ok", [
+    ("bay or in the lane", {"form": "in-lane"}, False), ("give-way box", {"give_way_box": "no"}, False), ("yellow box at the bay exit", {"yellow_box": "yes"}, False), ("bus lane at the stop", {"bus_lane": "yes"}, False),
+    ("lanes", {"lanes": "3"}, False), ("buses that fit", {"room_m": "30"}, False), ("buses that fit", {"room_m": "29"}, True), ("length within 5 m", {"room_m": "23.1"}, False), ("length within 5 m", {"room_m": "13"}, True)])
+def test_one_wrong_fact_is_counted_once(fact, changes, ok):
+    got = sc.agree(stop(), label(**changes)); assert got[fact] == ok and (ok or fact in ("buses that fit", "length within 5 m") or [k for k, v in got.items() if not v] == [fact])
+    assert set(sc.agree(stop(), label()).values()) == {True} and fact not in sc.agree(stop(), label(**dict.fromkeys(changes, "cannot tell")))
+
+
+@pytest.mark.parametrize("table, seen, ok", [(100.0, "110", True), (100.0, "111", False), (30.0, "20", True), (30.0, "19", False), (100.0, "none", False), (NAN, "60", False), (NAN, "none", None), (140.0, "154", True), (141.0, "none", None)])
+def test_distance_to_the_signals_by_eye(table, seen, ok):
+    assert sc.agree(stop(signal_gap_m=table, junction_gap_m=table), label(line_gap_m=seen)).get("distance to the signals") is ok              # 30 m from the pole to the front, 170 m in the picture
+
+
+def test_labels_go_through_the_same_rules():
+    after = lambda r, **c: ss.judge(sc.with_labels(r, label(**c)), R, ADVICE)
+    assert after(stop(give_way_box="no"))["no_help_out"] == "no" and after(stop(), give_way_box="no")["no_help_out"] == "yes" and after(stop(give_way_line="yes"), give_way_box="no")["no_help_out"] == "yes"
+    assert after(stop(), give_way_box="no", yellow_box="yes")["no_help_out"] == "no" and after(stop(), give_way_box="no", bus_lane="yes")["no_help_out"] == "no" and after(stop(give_way_box="no"), give_way_box="cannot tell")["no_help_out"] == "yes"
+    near = stop(**RIGHT, signal_gap_m=60.0, junction_gap_m=60.0); assert after(near, line_gap_m="85")["near_signals"] == "no" and after(near)["near_signals"] == "yes" and after(near, line_gap_m="85", lanes="3")["near_signals"] == "yes"
+    assert after(stop(**RIGHT, signal_gap_m=20.0, junction_gap_m=60.0), line_gap_m="85")["near_signals"] == "yes"                              # the line ahead is a crossing, not the junction
+    assert after(stop(buses_pm_per_h=45.0), room_m="31")["too_short"] == "no" and after(stop(buses_pm_per_h=45.0))["too_short"] == "yes"
+    assert sc.with_labels(stop(bus_lane="full-day"), label(bus_lane="yes")).bus_lane == "full-day" and sc.with_labels(stop(bus_lane="nearby: normal"), label()).bus_lane == "nearby: normal"
+
+
+def test_score_counts_facts_and_answers():
+    rows = few({"give_way_box": "no"}, {"give_way_box": "no"}, {}); key = pd.DataFrame({"number": [1, 2, 3], "stop": rows.stop, "flagged": [True, True, False]})
+    s = sc.score(rows, key, pd.DataFrame([label(give_way_box="no"), {**label(note="box seen"), "number": 2}, {**label(), "number": 3}]), ADVICE)
+    assert s["facts"]["give-way box"]["yes"] == 2 and s["facts"]["give-way box"]["of"] == 3 and s["answers_that_stay"]["no help to pull out"] == {"flagged": ss.share_with_interval(1, 2), "not_flagged": ss.share_with_interval(1, 1)}
+    assert s["stops_with_all_answers_unchanged"]["yes"] == 2 and s["with_a_flag"] == 2
+    assert s["differences"] == [{"number": 2, "stop": "10002", "facts": ["give-way box"], "answers": ["no help to pull out: yes -> no"], "note": "box seen"}]
+
+
+def test_pictures_carry_a_number_and_nothing_else(tmp_path):
+    line = lambda *p: shapely.LineString(p); layers = {"kerb": sl.Layer(np.array([line((900, 1005), (1200, 1005)), line((900, 990), (1200, 990))])), "mark": sl.Layer(np.array([line((1050, 990), (1050, 1005))]), pd.Series(["J"]))}
+    files = sc.sheets(layers, [(1, 1000.0, 1000.0, 90.0), (2, 1010.0, 1000.0, 90.0)], tmp_path, per=1); assert [f.name for f in files] == ["sheet_01.png", "sheet_02.png"] and all(f.stat().st_size > 5000 for f in files)

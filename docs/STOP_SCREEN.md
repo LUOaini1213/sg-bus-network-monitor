@@ -34,6 +34,7 @@ Lane changes are the lanes at the stop minus 1, at least 1. LTA asks for more wh
 - the bay is less than 2.6 m deep (no help, too short);
 - the exit taper reads longer than 45 m (no help, signals);
 - the kind of stop is unclear, the signals are seen in one source only, or the way of some buses could not be worked out and no bus is known to turn right (signals);
+- the bay is deep enough for more buses if its tapers count (too short; added after counting);
 - passenger numbers jumped or fell in August 2026, or give more than 40 people per bus, and only the estimate raises the flag (too short).
 
 "Fair" when only one of these is weak: paint with signs of both kinds of stop; a bus lane in OpenStreetMap but not in LTA's markings; a yellow box within 10 m past the taper; the front of the stop taken from the pole; lanes unknown or different in the two sources where buses turn right; some buses with an unknown way where others turn right; a shortfall under 10 m; a stop less than 2 m too short for one more bus; odd passenger numbers where the size table says the same; traffic speeds on less than 75% of the road beside the stop. Otherwise "good". The tables do not say how many speed segments lie beside a stop, so that is not used.
@@ -53,4 +54,8 @@ Lane changes are the lanes at the stop minus 1, at least 1. LTA asks for more wh
 | Buses that turn right in the peaks | On any day; ranked by the peaks | LTA's note says "now or later" |
 | How sure: the first list | Added: pole and map on different roads, a taper over 45 m, and all "fair" facts | Weak points reported with the input tables |
 
-**Changed after counting:** nothing so far.
+**Changed after counting (25 December 2026).** Check V4 failed, so the 35 long stops were looked at in the drawings. Many bays have a short straight part and long tapers. One line was added to the "look first" list; no flag was added or removed.
+
+| Change | Before | After |
+|---|---|---|
+| Too short, bays: "look first" when the length that is at least 2.6 m deep, less the 13 m of LTA's standard tapers, has room for enough buses | 1,318 good, 33 fair, 207 look first | 1,174 good, 24 fair, 360 look first |

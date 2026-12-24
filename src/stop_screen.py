@@ -36,7 +36,7 @@ DRAWS, SEED = 2000, 20261226
 
 # The committed copies: only the columns that someone would use. Meanings: docs/DATA_DICTIONARY.md.
 LAYOUT = ("stop stop_name road_name lat lon heading two_way place status osm_gap_m osm_same_carriageway stop_form paint_check set_back_m "
-          "lanes osm_lanes strip_m bus_lane bus_lane_starts_m bus_lane_ends_m osm_bus_lane give_way_box give_way_line stop_line_ahead_m "
+          "deep_length_m lanes osm_lanes strip_m bus_lane bus_lane_starts_m bus_lane_ends_m osm_bus_lane give_way_box give_way_line stop_line_ahead_m "
           "crossing_m signal_behind_m signal_behind_at shelter development").split()
 DEMAND = ("stop services buses_am_per_h buses_midday_per_h buses_pm_per_h terminal_share boardings_am_per_h alightings_am_per_h "
           "boardings_pm_per_h alightings_pm_per_h boardings_am_per_bus alightings_am_per_bus boardings_pm_per_bus alightings_pm_per_bus "
@@ -124,13 +124,14 @@ def load_measures(path=REF / "stop_screen_measures.csv"):
 
 
 def copy_tables(folder, out=OUT):
-    """The three committed tables from the full ones. The layout table's SVY21 position becomes latitude and longitude."""
+    """The three committed tables from the full ones. The layout table's SVY21 position becomes latitude and longitude; its room_m (the
+    length that is at least 2.6 m deep) is renamed, because the facts table uses that name for the straight part."""
     from pyproj import Transformer
     for name, (source, columns) in TABLES.items():
         t = read(Path(folder) / source).rename(columns={"stop_code": "stop"})
         if source == "stops_geo.csv":
             lon, lat = Transformer.from_crs(3414, 4326, always_xy=True).transform(t.x.fillna(t.lta_x).values, t.y.fillna(t.lta_y).values)
-            t["lat"], t["lon"] = lat.round(6), lon.round(6)
+            t["lat"], t["lon"] = lat.round(6), lon.round(6); t["deep_length_m"] = t.room_m
         t[columns].to_csv(Path(out) / name, index=False, lineterminator="\n")
 
 
@@ -202,6 +203,11 @@ def lane_changes(lanes, R):
 def fits(room, R):
     """Buses that fit on ``room`` metres; missing when the length is not known."""
     return next((n for n in (5, 4, 3, 2) if room >= R[f"fits_{n}_from"]), 1) if known(room) else math.nan
+
+
+def second_reading(r, R):
+    """Buses that fit in a bay when its tapers count where they are deep enough for a bus, less what LTA's standard tapers add."""
+    return fits(max(r.deep_length_m - R["standard_tapers"], 0.0), R) if r.stop_form == "bay" and known(r.deep_length_m) else math.nan
 
 
 def asked(n, R):
@@ -377,7 +383,11 @@ def doubts(r, problem, R, short_by=math.nan, signs_seen=""):
         odd = [f"Passenger numbers here {'jumped' if r.volume_flag == 'surge' else 'fell'} in August 2026 against earlier months."] if r.volume_flag in ("surge", "drop") else []
         odd += [f"The data give {people:.0f} passengers per bus, which is hard to believe."] if people > R["people_per_bus"] else []
         (soft if signs_seen in ("strong", "size table") else hard).extend(odd)
-        places = fits(r.room_m, R)
+        places, more = fits(r.room_m, R), second_reading(r, R)
+        if known(more) and more > places:
+            table, estimate = signs(r, more, R)
+            if not table and estimate is not True:
+                hard.append(f"The kerb is deep enough for a bus over {number(r.deep_length_m)} m, so buses may also stand on the tapers; read that way {more} buses fit.")
         if known(places) and places < 5 and fits(r.room_m + R["near_next_size"], R) > places:
             soft.append("With a little more length it would count for one more bus.")
     if problem == "slow_no_bus_lane" and r.road_matched_share < R["speed_cover"]:
@@ -430,7 +440,8 @@ def measures(r, answers, R, short_by=math.nan):
         why = f"the speed limit is {r.speed_limit_kmh:.0f} km/h, the road has {some(r.lanes, 'lane')} this way, and no other road joins just before the stop."
         if answers["near_signals"] == YES:
             need = design_distances(pd.Series({**r, "stop_form": "in-lane"}), R)[0 if turns_right(r) else 1]
-            why += f" The bus would leave from about {number(gap + (r.exit_taper_m if known(r.exit_taper_m) else R['exit_taper']))} m before the stop line, and LTA asks for {need:.0f} m for a stop in the lane."
+            left = gap + (r.exit_taper_m if known(r.exit_taper_m) else R["exit_taper"])
+            why += f" The bus would leave from about {number(left)} m before the stop line. For a stop in the lane LTA asks for {need:.0f} m, so that is {'enough' if left >= need else 'still too close'}."
         out.append(("Stop in the lane instead of the bay", why))
     if answers["near_signals"] == YES:
         if turns_right(r):
@@ -440,7 +451,7 @@ def measures(r, answers, R, short_by=math.nan):
         places = fits(r.room_m, R); table = signs(r, places, R)[0]
         want = max([asked(busier(r)[0], R)] * table + [next((k for k in (1, 2, 3) if signs(r, k, R)[1] is False), 4)] + [places + 1])
         length = f"about {R[f'length_for_{want}']:.0f} m of straight kerb" if want <= 3 else "two bays, 10 m apart"
-        out.append(("Longer stop", f"room for {want} buses would do; that takes {length} instead of {number(r.room_m)} m."))
+        out.append(("Longer stop", f"room for {want} buses would do; that takes {length}. Today it is {number(r.room_m)} m."))
         if r.services >= 2:
             out.append(("Share the services between two stops", f"{r.services:.0f} services stop here."))
     if answers["slow_no_bus_lane"] == YES:
@@ -562,8 +573,8 @@ def checks(t, joined, b_signals, hubs, R):
           "flagged_of_listed_with_signals_ahead": share_with_interval((among.near_signals == YES).sum(), len(among)),
           "flagged_of_all_with_signals_ahead": share_with_interval((ahead.near_signals == YES).sum(), len(ahead)),
           "missed": {c: f"{r.stop_name}: {why_missed(r)}" for c, r in rows[rows.near_signals != YES].iterrows()}}
-    h = s.reindex(hubs); size = h.fits_buses.astype(float); long = size >= R["hub_spaces"]
-    v4 = {"listed": len(hubs), "room_for_3_or_more": int(long.sum()), "room_not_known": int(size.isna().sum()), "left_out": int((h.left_out.fillna("") != "").sum()),
+    h = s.reindex(hubs); size = h.fits_buses.astype(float); long = size >= R["hub_spaces"]; again = [second_reading(j.loc[c], R) if c in j.index else math.nan for c in hubs]
+    v4 = {"listed": len(hubs), "room_for_3_or_more": int(long.sum()), "room_for_3_or_more_counting_deep_tapers": int((np.fmax(size, again) >= R["hub_spaces"]).sum()), "room_not_known": int(size.isna().sum()), "left_out": int((h.left_out.fillna("") != "").sum()),
           "fewer": {c: f"{r.stop_name}: {r.stop_kind}, " + (f"{number(r.room_m)} m, room for {r.fits_buses:.0f}" if known(r.room_m) else "length not known") + (f" ({r.left_out})" if r.left_out else "") for c, r in h[~long].iterrows()}}
     return {"V1 against the taskforce": v1, "V2 bays with a give-way box against bays without": v2, "V3 stops with a B-signal (second-hand list)": v3, "V4 long stops (second-hand list)": v4}
 

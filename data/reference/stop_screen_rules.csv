@@ -42,6 +42,7 @@ long_taper,how sure,45,m,"Look first: an exit taper longer than this, mostly on 
 people_per_bus,how sure,40,passengers,Look first: more people board or leave per bus than this,our choice,this project,,,2026-12-25
 near_design_distance,how sure,10,m,Fair: the stop misses the design distance by less than this. Most ends of tapers were read within 10 m of the line LTA paints there,our choice,this project,,,2026-12-25
 near_next_size,how sure,2,m,Fair: the stop is less than this too short to count for one more bus,our choice,this project,,,2026-12-25
+standard_tapers,how sure,13,m,"Look first: a bay is flagged for the length of its straight part, but the length that is at least 2.6 m deep, less this much, has room for enough buses. LTA's standard tapers add this much: (25 + 20) m x (3.7 - 2.6) / 3.7",our choice,"this project, from the sizes in drawing SDRE14/11/BUS1. Added after the first count",,,"2026-12-25, after the first count"
 speed_cover,how sure,0.75,0 to 1,Fair: traffic speeds cover less than this share of the road beside the stop,our choice,this project,,,2026-12-25
 box_just_past,how sure,10,m,Fair: a yellow box starts less than this past the bay exit and may help as well,our choice,this project,,,2026-12-25
 taskforce_stops,checks,1600,stops,Stops without anything that helps a bus move off (V1),outside figure,"Bus Safety Tripartite Taskforce report, March 2025, paragraph 5.17a",,,2026-12-25
