@@ -840,29 +840,43 @@ def across(ctx, site):
 
 
 def along(ctx, site):
-    """Next and previous stop line, signal and junction, and the nearest crossing, in metres from the stop."""
+    """Next and previous signal, stop line and junction, and the nearest crossing, in metres from the stop.
+
+    signal_ahead_m    to the painted stop line of the next signal (or OSM's signal where no line is found)
+    signal_behind_m   back to the nearest sign of the last signal: usually the dotted crossing at the junction's exit
+    stop_line_*_m     to the nearest line painted across the bus's lanes, signalled or not
+    _approach_*       to the stop line of the bus's approach to that signal (for beside_junction only)
+    """
     r = ctx.roads; res = {}; painted = across(ctx, site)
     dots = np.array([s for s, c in painted if c in ("A4", "A8")]); lines = np.array([s for s, c in painted if c in ("J", "M")])
     for key, sign in (("ahead", 1), ("behind", -1)):
         met = getattr(site, key); osm = np.array([s for s, n, _ in met if n in r.signal]); joint = np.array([s for s, n, _ in met if len(r.arms.get(n, ())) >= 3])
-        x = np.sort(lines[lines * sign > 1] * sign); res[f"stop_line_{key}_m"] = float(x[0]) if len(x) else np.nan
-        # painted stop line of a signal: dotted crossing lines (A4) follow within 15 m, or OSM has a signal within 30 m
-        lta = np.array([v for v in x if ((dots - sign * v > -2) & (dots - sign * v < 15)).any() or (np.abs(osm - v) < 30).any()])
-        a, b = lta[0] if len(lta) else np.nan, osm[0] if len(osm) else np.nan; near = np.fmin(a, b)
-        same = len(lta) and len(osm) and min(np.abs(osm - near).min(), 99) < 30 and np.abs(lta - near).min() < 30
-        res[f"signal_{key}_m"] = float(lta[np.abs(lta - near).argmin()] if same else near)
-        res[f"signal_{key}_seen"] = "" if np.isnan(near) else "LTA+OSM" if same else "LTA" if a == near else "OSM"
+        x = np.sort(lines[lines * sign > 1] * sign); dot = np.sort(dots[dots * sign > 1] * sign)
+        # a stop line belongs to a signal when dotted crossing lines follow within 15 m or OSM has a signal within 30 m
+        own = np.array([v for v in x if ((dots - sign * v > -2) & (dots - sign * v < 15)).any() or (np.abs(osm - v) < 30).any()])
+        lta = np.sort(np.r_[own, dot]); a, b = lta[0] if len(lta) else np.nan, osm[0] if len(osm) else np.nan
+        both = len(lta) and len(osm) and np.abs(lta[:, None] - osm[None])[:, osm <= np.fmin(a, b) + 30].min(initial=99) <= 30
+        near = a if both or np.isnan(b) else np.fmin(a, b)
+        res[f"signal_{key}_m"] = float(near); res[f"signal_{key}_seen"] = "" if np.isnan(near) else "LTA+OSM" if both else "LTA" if near == a else "OSM"
         res[f"signal_{key}_at"] = "" if np.isnan(near) else "junction" if len(joint) and np.abs(joint - near).min() <= 40 else "crossing only"
+        res[f"stop_line_{key}_m"] = float(x[0]) if len(x) else np.nan; res[f"_approach_{key}"] = float(own[0]) if len(own) else np.nan
         res[f"junction_{key}_m"] = float(joint[0]) if len(joint) else np.nan
     found = [(sign * s, r.crossing[n]) for key, sign in (("ahead", 1), ("behind", -1)) for s, n, _ in getattr(site, key)
              if r.crossing.get(n, "unmarked") != "unmarked"] + [(float(s), "signals") for s in dots]
-    res["crossing_m"], res["crossing_type"] = min(found, key=lambda t: abs(t[0]), default=(np.nan, ""))
+    at, kind = min(found, key=lambda t: abs(t[0]), default=(np.nan, ""))
+    if kind == "marked" and any(k == "signals" and abs(s - at) <= 8 for s, k in found):
+        kind = "signals"
+    res["crossing_m"], res["crossing_type"] = at, kind
     return res
 
 
 def beside_junction(a):
-    """Position against signalled junctions, using 75 m each way (HCM 2000)."""
-    b, f = (a[f"signal_{k}_at"] == "junction" and a[f"signal_{k}_m"] <= NEAR_JUNCTION for k in ("ahead", "behind"))
+    """Position against signalled junctions, by distance to the stop line of the bus's approach, 75 m each way (HCM 2000).
+    Where that line is not found within 60 m of the signal, the distance to the signal itself is used."""
+    def near(k):
+        d, line = a[f"signal_{k}_m"], a[f"_approach_{k}"]
+        return a[f"signal_{k}_at"] == "junction" and (line if -5 <= line - d <= 60 else d) <= NEAR_JUNCTION
+    b, f = near("ahead"), near("behind")
     return "between two" if b and f else "just before" if b else "just after" if f else "not near"
 
 
@@ -940,16 +954,16 @@ def describe(ctx, code):
                two_way=bool(tag["two_way"]), heading_deg=round(h, 1), heading=compass(h), side=compass(h - 90), route_cos=m["agree"],
                same_name=m["same_name"], osm_lanes=osm_lanes, lanes=osm_lanes, lanes_from="OSM tag" if osm_lanes == osm_lanes else "",
                osm_bus_lane=tag.get("busway:left") == "lane" or "lanes:bus" in tag or "designated" in str(tag.get("bus:lanes", "")))
-    road = along(ctx, site); row.update(road); row["junction_position"] = beside_junction(road)
+    road = along(ctx, site); row.update({k: v for k, v in road.items() if k[0] != "_"}); row["junction_position"] = beside_junction(road)
     if site.measure(ctx).sb["kerb_type"] == "unknown":
         return {**row, "status": "no kerb line at the stop", "kerb_type": "unknown"}, []
-    row.update({k: v for k, v in site.sb.items() if k not in ("depth", "mouth", "flat")})
+    row.update({k: v for k, v in site.sb.items() if k not in ("depth", "mouth", "flat", "step_before_m", "step_after_m")})
     near = site.kerbs["left"][-8 - LO:5 - LO]
     row["pole_to_kerb_m"] = float(site.d_pole - np.nanmedian(near)) if not np.isnan(near).all() else np.nan
     row["kerb_seen"] = float(1 - np.isnan(site.kerbs["left"][-60 - LO:51 - LO]).mean())
     edge = left_edge(site); skip = [i for z in site.boxes for i in z["src"]]
-    n, share, strip = count_lanes(site.cross, edge, bridge(site.kerbs["right"], 60), tag["two_way"], ctx.mark_long, skip)
-    row.update(lanes_marked=n, lanes_share=share, strip_m=strip)
+    n, _, strip = count_lanes(site.cross, edge, bridge(site.kerbs["right"], 60), tag["two_way"], ctx.mark_long, skip)
+    row.update(lanes_marked=n, strip_m=strip)
     if n == n and not (n == 1 and strip > 5.5 and osm_lanes == osm_lanes):   # one unmarked wide strip: the layer may lack the line
         row.update(lanes=n, lanes_from="LTA markings")
     row.update(bus_lane(site.cross, edge, skip)); row["mouth_line"] = mouth_line(ctx, site)
@@ -984,6 +998,70 @@ def settle(rows, claims):
     return t
 
 
+def bay_size(straight):
+    """Nearest LTA standard by length of the straight part: 18, 32 or 46 m; half-way points 25 and 39 m."""
+    return "" if np.isnan(straight) else "shorter" if straight < 12 else "single" if straight < 25 else "double" if straight < 39 else \
+        "triple" if straight <= 53 else "longer"
+
+
+def paint_check(kerb, mouth, box, yellow):
+    """Do LTA's painted lines say the same as the kerb? A broken white line across the mouth or a give-way box belongs to
+    a bay; a yellow outline is LTA's marking for a stop without a bay (drawing SDRE14/11/BUS1)."""
+    bay, flat = mouth == "yes" or box == "yes", bool(yellow)
+    if kerb not in ("bay", "in-lane") or bay == flat:
+        return "" if kerb not in ("bay", "in-lane") else "mixed" if bay else "no paint"
+    return "agrees" if bay == (kerb == "bay") else "conflicts"
+
+
+# Column: (meaning, unit). The table has exactly these columns in this order; distances along the road are measured from
+# the position used for the stop, positive ahead of the bus.
+COLUMNS = {
+    "stop": ("LTA bus stop code", ""), "stop_name": ("name on the pole (LTA)", ""), "road_name": ("road name (LTA DataMall)", ""),
+    "osm_road": ("name of the matched OpenStreetMap road", ""), "osm_way": ("OpenStreetMap way number", ""),
+    "road_class": ("OpenStreetMap road class", ""), "two_way": ("both directions share one carriageway line in OpenStreetMap", ""),
+    "side": ("side of the road on which the stop stands", "compass"), "heading": ("direction of travel at the stop", "compass"),
+    "heading_deg": ("direction of travel at the stop, clockwise from north", "degrees"),
+    "route_cos": ("agreement of that direction with previous stop -> stop -> next stop: 1 same way, -1 opposite", ""),
+    "position_from": ("position used: LTA pole or OSM stop node", ""), "position_why": ("why the OSM node was used", ""),
+    "osm_gap_m": ("distance between LTA's pole and the OSM stop node", "m"), "osm_along_m": ("the same along the road, OSM ahead positive", "m"),
+    "osm_same_carriageway": ("both positions lead to the same carriageway and direction", ""),
+    "x": ("position used, easting SVY21", "m"), "y": ("position used, northing SVY21", "m"),
+    "pole_to_kerb_m": ("position used to the left kerb, positive behind the kerb", "m"), "status": ("ok, or why the kerb could not be read", ""),
+    "kerb_type": ("bay, in-lane, lane added, lane ends or unknown (see set_back)", ""),
+    "set_back_m": ("set-back of the kerb held over 12 m at the stop", "m"), "deepest_m": ("deepest set-back of the bay", "m"),
+    "straight_m": ("length of the straight part of the bay", "m"), "bay_size": ("nearest LTA standard: single 18, double 32, triple 46 m", ""),
+    "taper_in_m": ("length of the taper into the bay", "m"), "taper_out_m": ("length of the taper out of the bay", "m"),
+    "room_m": ("length set back by at least 2.6 m, the widest legal vehicle", "m"),
+    "bay_from_m": ("where the bay is 1.5 m deep, before the stop", "m"), "bay_to_m": ("where the bay is 1.5 m deep, after the stop", "m"),
+    "opens_from_side_road": ("the bay starts at a side road, without a taper", ""), "runs_into_side_road": ("the recess runs into a side road", ""),
+    "reference": ("what the set-back was measured against", ""), "kerb_seen": ("share of the kerb found from 60 m before to 50 m after the stop", ""),
+    "mouth_line": ("broken white line A across the mouth of a bay (paint, not used for kerb_type)", ""),
+    "paint_check": ("does the paint agree with kerb_type", ""),
+    "lanes": ("lanes in the direction of travel at the stop, bay not counted", "lanes"), "lanes_from": ("source of lanes", ""),
+    "lanes_marked": ("lanes counted from LTA's lane markings", "lanes"), "osm_lanes": ("lanes in this direction in OpenStreetMap", "lanes"),
+    "strip_m": ("width of those lanes together", "m"),
+    "bus_lane": ("bus lane beside the stop: none, normal, full-day, or nearby (within 100 m)", ""), "bus_lane_line": ("its line at the stop: solid or broken", ""),
+    "bus_lane_starts_m": ("where the bus lane starts, if within 100 m", "m"), "bus_lane_ends_m": ("where the bus lane ends, if within 100 m", "m"),
+    "osm_bus_lane": ("bus lane tagged in OpenStreetMap on the matched way", ""),
+    "bus_zone": ("yellow bus zone outline, code S, at the stop", ""), "bus_zone_m": ("length of that outline", "m"),
+    "bus_zone_from_m": ("where it starts", "m"), "bus_zone_to_m": ("where it ends", "m"),
+    "bus_zone_other_code": ("the same outline drawn with another yellow line code (G or L)", ""), "bus_zone_other_m": ("its length", "m"),
+    "give_way_box": ("yellow box of the give-way-to-buses scheme, code Y", ""), "give_way_box_from_m": ("where that box starts", "m"),
+    "give_way_line": ("give-way-to-buses lines, code D1", ""),
+    "signal_ahead_m": ("to the next traffic signal: its painted stop line, or OSM's signal", "m"), "signal_ahead_at": ("junction or crossing only", ""),
+    "signal_ahead_seen": ("source: LTA lines, OSM or both", ""), "stop_line_ahead_m": ("to the next line painted across the bus's lanes", "m"),
+    "junction_ahead_m": ("to the next junction with a public road, signalled or not (OSM)", "m"),
+    "signal_behind_m": ("back to the last traffic signal: the crossing at the junction exit, or the stop line", "m"),
+    "signal_behind_at": ("junction or crossing only", ""), "signal_behind_seen": ("source: LTA lines, OSM or both", ""),
+    "stop_line_behind_m": ("back to the last line painted across the bus's lanes", "m"), "junction_behind_m": ("back to the last junction with a public road (OSM)", "m"),
+    "crossing_m": ("to the nearest marked pedestrian crossing, negative behind", "m"), "crossing_type": ("signals, zebra or marked", ""),
+    "junction_position": ("just before, just after or between signalled junctions: stop line within 75 m", ""),
+    "shelter": ("yes = roof number recorded; no number; unknown = field empty", ""), "roof_no": ("BUS_ROOF_N as published", ""),
+    "osm_shelter": ("shelter tag in OpenStreetMap", ""), "service_type": ("SERVICE_TY as published (BI interchange, BT terminal)", ""),
+    "lta_x": ("LTA pole, easting SVY21", "m"), "lta_y": ("LTA pole, northing SVY21", "m"),
+    "development": ("used to build the rules, not in the accuracy check", "")}
+
+
 _CTX = None
 
 
@@ -1012,14 +1090,32 @@ def build(geo, db, osm, cache=ROOT / "data" / "processed", codes=None, workers=1
     t["stop_name"], t["roof_no"], t["service_type"] = s.LOC_DESC.fillna("").to_numpy(), s.BUS_ROOF_N.fillna("").to_numpy(), s.SERVICE_TY.to_numpy()
     t["shelter"] = [shelter(v) for v in s.BUS_ROOF_N]; t["osm_shelter"] = [ctx.osm_shelter.get(c, "") for c in t.index]
     t["road_name"] = [ctx.raw_road.get(c, "") for c in t.index]; t["lta_x"], t["lta_y"] = s.geometry.x.to_numpy(), s.geometry.y.to_numpy()
-    return t, ctx
+    t["development"] = [is_development(c) for c in t.index]
+    return finish(t), ctx
+
+
+def finish(t):
+    """Derived columns, fixed order, one decimal for metres."""
+    t = t.reindex(columns=[c for c in t.columns if c in COLUMNS] + [c for c in COLUMNS if c not in t.columns])
+    t["kerb_type"] = t.kerb_type.fillna("unknown"); t["bay_size"] = [bay_size(v) if k == "bay" else "" for v, k in zip(t.straight_m.astype(float), t.kerb_type)]
+    t["paint_check"] = [paint_check(k, m, b, z == "yes" or bool(o)) for k, m, b, z, o in
+                        zip(t.kerb_type, t.mouth_line, t.give_way_box, t.bus_zone, t.bus_zone_other_code)]
+    for c, (_, unit) in COLUMNS.items():
+        if unit in ("m", "degrees"):
+            t[c] = t[c].astype(float).round(1)
+        elif unit == "lanes":
+            t[c] = t[c].astype(float).astype("Int64")
+        elif t[c].map(type).isin([bool, np.bool_]).any():
+            t[c] = [("yes" if v else "no") if isinstance(v, (bool, np.bool_)) else "" for v in t[c]]
+    t["route_cos"], t["kerb_seen"] = t.route_cos.astype(float).round(2), t.kerb_seen.astype(float).round(2)
+    return t[list(COLUMNS)]
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--geo", default=ROOT / "data/raw/lta_geo"); p.add_argument("--db", default=ROOT / "data/processed/sgbus.duckdb")
     p.add_argument("--osm", default=ROOT / "data/raw/Singapore.osm.gz"); p.add_argument("--out", default=ROOT / "outputs/stops_geo.csv")
-    p.add_argument("--workers", type=int, default=3); a = p.parse_args(argv); t0 = time.time()
+    p.add_argument("--workers", type=int, default=1, help="each needs about 1 GB"); a = p.parse_args(argv); t0 = time.time()
     t, _ = build(a.geo, a.db, a.osm, workers=a.workers)
     t.to_csv(a.out, index=False); print(f"{len(t):,} stops in {time.time() - t0:.0f} s -> {a.out}")
     print(t.status.value_counts().to_string()); print(t.kerb_type.value_counts().to_string())
