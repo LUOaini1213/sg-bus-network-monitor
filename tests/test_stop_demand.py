@@ -23,10 +23,10 @@ LOOKUP = pd.read_csv(sd.LOOKUP)
 
 # ---------------------------------------------------------------- scheduled buses
 
-def routes(**calls):
-    """routes(s10="A B C") -> one row per call of service 10, direction 1."""
-    return pd.DataFrame([{"ServiceNo": s[1:], "Direction": 1, "StopSequence": i, "BusStopCode": c}
-                         for s, stops in calls.items() for i, c in enumerate(stops.split(), 1)])
+def routes(first="0500", last="2359", **calls):
+    """routes(s10="A B C") -> one row per call of service 10, direction 1, running from first to last at every stop."""
+    return pd.DataFrame([{"ServiceNo": s[1:], "Direction": 1, "StopSequence": i, "BusStopCode": c, "WD_FirstBus": first,
+                          "WD_LastBus": last} for s, stops in calls.items() for i, c in enumerate(stops.split(), 1)])
 
 
 def services(**bands):
@@ -40,22 +40,56 @@ def network():
     return r, services(s10=("10", "12", "15"), s20=("09-11", "-", "20"), s30=("-", "30", ""))
 
 
-def test_scheduled_buses_count_each_service_direction_once_per_stop():
-    b = sd.scheduled_buses(*network())
-    # At B: service 10 (6 an hour), 20 (6, although it calls twice) and 30 (no morning headway, still a service).
-    assert b.loc["B"].drop("terminal_share").to_dict() == {
-        "services": 3, "buses_am_per_h": 12.0, "buses_midday_per_h": 7.0, "buses_pm_per_h": 7.0, "services_passing_twice": 1}
+def by_stop(r, s, always=False):
+    return sd.scheduled_buses(sd.calls_at_stops(r, s, always))
+
+
+@pytest.mark.parametrize("always", [False, True])
+def test_scheduled_buses_count_every_call_of_a_trip(always):
+    b = by_stop(*network(), always)             # all services run all day here, so both rules give the same
+    # At B: service 10 (6 an hour), 20 (6 an hour, and each trip calls twice) and 30 (no morning headway, still a service).
+    got = b.loc["B", ["services", "buses_am_per_h", "buses_midday_per_h", "buses_pm_per_h", "services_passing_twice"]]
+    assert got.tolist() == pytest.approx([3, 18, 7, 10, 1])
+    assert b.buses_am_per_h["A"] == pytest.approx(12)       # service 20 starts and ends at A: one call there
     assert b.services.to_dict() == {"A": 2, "B": 3, "C": 2, "D": 1, "E": 1}
+
+
+@pytest.mark.parametrize("first, last, am, pm", [
+    ("0500", "2359", 6, 6),
+    ("0530", "0015", 6, 6),             # the last bus is after midnight
+    ("0800", "0820", 3 / 2, 0),         # 08:00, 08:10 and 08:20: three trips in the two hours
+    ("0800", "0800", 1 / 2, 0),         # a single trip
+    ("0730", "2300", 6.5 / 2, 6),       # six headways to 08:30, and half a bus for the first one
+    ("0500", "0700", 3.5 / 2, 0),
+    ("0500", "1720", 6, 2.5 / 2),
+    ("0830", "1700", 0, 0),             # starts as the morning peak ends, stops as the evening peak begins
+    ("2330", "0130", 0, 0),
+    ("-", "-", 0, 0),                   # no weekday bus, although a headway is published
+])
+def test_a_service_counts_only_while_it_runs(first, last, am, pm):
+    r, s = routes(first, last, s10="A B C"), services(s10=("10", "10", "10"))
+    b = by_stop(r, s).loc["B"]
+    assert (b.buses_am_per_h, b.buses_pm_per_h) == pytest.approx((am, pm)) and b.services == 1
+    rule = by_stop(r, s, always=True).loc["B"]
+    assert (rule.buses_am_per_h, rule.buses_midday_per_h, rule.buses_pm_per_h) == pytest.approx((6, 6, 6))
+
+
+def test_buses_of_a_window_that_spans_two_periods():
+    c = sd.calls_at_stops(routes("0500", "2359", s10="A B C"), services(s10=("10", "20", "-")))
+    # 07:00-09:00: 90 minutes at 6 an hour and 30 minutes at 3 an hour.
+    assert sd.buses_between(c, 420, 540).tolist() == pytest.approx([10.5] * 3)
+    late = sd.calls_at_stops(routes("0845", "2359", s10="A B C"), services(s10=("10", "20", "-")))
+    assert sd.buses_between(late, 420, 540).tolist() == pytest.approx([0.25 * 3 + 0.5] * 3)
 
 
 def test_terminal_share_is_the_share_of_morning_buses_that_start_or_end_here():
     r = pd.concat([network()[0], routes(s40="F A G")])
     s = pd.concat([network()[1], services(s40=("20", "20", "20"))])
-    share = sd.scheduled_buses(r, s).terminal_share
+    share = by_stop(r, s).terminal_share
     assert share["A"] == pytest.approx(12 / 15)     # 10 and 20 (6 an hour each) start or end at A; 40 (3) passes
     assert share["B"] == 0 and share["C"] == 1      # 30 starts at B but has no morning buses
     assert share["E"] == 0                          # no morning buses at all: by calls, and 30 only passes E
-    assert sd.scheduled_buses(r, s).services_passing_twice["A"] == 0   # a loop back to its own terminal is no second call
+    assert by_stop(r, s).services_passing_twice["A"] == 0       # a loop back to its own terminal is no second call
 
 
 # ---------------------------------------------------------------- passengers
@@ -86,14 +120,24 @@ def small_net():
 
 def test_morning_passengers_are_divided_by_the_buses_of_the_same_two_hours():
     t = sd.demand_table(small_net())
-    # 07:00-08:59 at B: 12 buses an hour to 08:30 and 7 after it, 21.5 in the two hours; 4,300 / 20 = 215 boardings.
-    assert t.boardings_am_per_h["B"] == pytest.approx(107.5) and t.boardings_am_per_bus["B"] == pytest.approx(215 / 21.5)
-    assert t.alightings_am_per_bus["B"] == pytest.approx(86 / 21.5)
-    assert t.boardings_pm_per_bus["B"] == pytest.approx(35 / 7) and t.alightings_pm_per_bus["B"] == pytest.approx(70 / 7)
+    # 07:00-08:59 at B: 18 buses an hour to 08:30 and 7 after it, 30.5 in the two hours; 4,300 / 20 = 215 boardings.
+    assert t.boardings_am_per_h["B"] == pytest.approx(107.5) and t.boardings_am_per_bus["B"] == pytest.approx(215 / 30.5)
+    assert t.alightings_am_per_bus["B"] == pytest.approx(86 / 30.5)
+    assert t.boardings_pm_per_bus["B"] == pytest.approx(35 / 10) and t.alightings_pm_per_bus["B"] == pytest.approx(70 / 10)
     assert t.boardings_after_per_bus["B"] == pytest.approx(70 / 7)       # 09:00-09:59, midday frequency
+    assert t.buses_after_per_h["B"] == pytest.approx(7)
     assert np.isnan(t.boardings_am_per_h["A"]) and np.isnan(t.boardings_am_per_bus["A"])   # no volume record
     assert t.services["Z"] == 0 and np.isnan(t.buses_am_per_h["Z"])      # in the stop list, on no route
     assert t.lta_bay_size_buses["B"] == 1
+
+
+def test_the_plain_rule_and_the_running_times_are_compared_over_all_stops():
+    t = pd.DataFrame({"buses_am_repo_rule_per_h": [10.0, 10, 10, 10, 0], "buses_am_per_h": [10.0, 9, 7, 4, 0],
+                      "buses_pm_repo_rule_per_h": 1.0, "buses_pm_per_h": 1.0})
+    note = sd.schedule_note(t)
+    assert note["am"] == {"sum_over_stops_repo_rule": 40, "sum_over_stops": 30, "stops_lower_by_more_than_10_percent": 2,
+                          "stops_lower_by_more_than_25_percent": 2, "stops_lower_by_more_than_50_percent": 1}
+    assert note["pm"]["stops_lower_by_more_than_10_percent"] == 0
 
 
 def test_lta_bay_sizes_change_at_40_60_80_and_100_buses():
@@ -486,8 +530,9 @@ def world(tmp_path_factory):
     x = np.array([30000.0 + 300 * i for i in range(5)])
     lon, lat = back.transform(x, np.full(5, 30000.0))
     stops = pd.DataFrame({"BusStopCode": codes, "Longitude": lon, "Latitude": lat})
-    r = routes(s10=" ".join(codes), s20=" ".join(codes))
-    s = services(s10=("5", "10", "6"), s20=("10", "10", "12"))
+    # Service 30 has a headway of 5 minutes but only three trips, 08:00 to 08:10, at the second and third stop.
+    r = pd.concat([routes(s10=" ".join(codes), s20=" ".join(codes)), routes("0800", "0810", s30="92049 92051")])
+    s = services(s10=("5", "10", "6"), s20=("10", "10", "12"), s30=("5", "-", "-"))
     links = pd.DataFrame({"from_stop": codes[:4], "to_stop": codes[1:], "services": 2, "link_km": 0.3})
     vol = pd.DataFrame([{"YEAR_MONTH": ym, "DAY_TYPE": kind, "TIME_PER_HOUR": float(h), "PT_TYPE": "BUS", "PT_CODE": c,
                          "TOTAL_TAP_IN_VOLUME": 200 * (i + 1) * k, "TOTAL_TAP_OUT_VOLUME": 100 * k}
@@ -550,7 +595,11 @@ def test_the_command_writes_one_documented_row_per_stop(world):
     import hashlib
     assert meta["csv_sha256"] == hashlib.sha256(world.out.read_bytes()).hexdigest()
     assert world.out.with_name("stops_traffic_assumptions.csv").read_bytes() == sd.ASSUMPTIONS.read_bytes()
-    assert len(pd.read_csv(world.out.with_name("stops_traffic_observed.csv"))) == 8     # 4 stops, 2 periods
+    live = pd.read_csv(world.out.with_name("stops_traffic_observed.csv"))
+    assert len(live) == 8                                                               # 4 stops, 2 periods
+    explained = " ".join(meta["observed_file"])
+    for c in ("spread_2plus", "random_3plus", "behind_1plus", "handbook_z_2_berths", "berth_time_s", "handbook_full_3_berths"):
+        assert c in live.columns and c in explained
 
 
 def test_the_command_uses_the_latest_month_and_weekdays_only(world):
@@ -558,6 +607,8 @@ def test_the_command_uses_the_latest_month_and_weekdays_only(world):
     # August: 200 x 1 x 2 = 400 tap-ins an hour in the month over 20 weekdays.
     assert t.boardings_am_per_h["92041"] == 20 and t.alightings_am_per_h["92041"] == 10
     assert t.buses_am_per_h["92041"] == 18 and t.boardings_am_per_bus["92041"] == pytest.approx(20 / 16.5, abs=0.01)
+    assert (t.buses_am_per_h["92049"], t.buses_am_repo_rule_per_h["92049"]) == (19.5, 30)
+    assert t.boardings_am_per_bus["92049"] == pytest.approx(40 / 18, abs=0.01)     # 3 of the 36 buses in two hours are service 30
     assert world.meta["inputs"]["passengers"] == {"month_used": "2026-08", "weekdays": 20, "months_in_database": ["2026-07", "2026-08"]}
     assert t.volume_flag.to_dict() == {"92041": "surge", "92049": "none", "92051": "not tested", "92059": "not tested",
                                        "75009": "not tested"}
@@ -567,7 +618,7 @@ def test_the_command_stops_at_the_last_day_and_reports_the_speeds(world):
     t, note = world.table, world.meta["inputs"]["speeds"]
     assert note["mornings"] == ["2026-11-20", "2026-11-23"] and note["night_snapshots"] == 4
     assert note["snapshots_per_morning"] == {"2026-11-20": 4, "2026-11-23": 4} and note["snapshots_in_mornings"] == 8
-    assert note["mornings_in_school_holidays"] == 1 and note["median_change_in_school_holidays_kmh"] == pytest.approx(20)
+    assert note["mornings_in_school_holidays"] == 1 and note["mean_change_in_school_holidays_kmh"] == pytest.approx(20)
     s = t.loc["92049"]
     assert (s.speed_am_kmh, s.speed_am_q1_kmh, s.speed_am_q3_kmh, s.speed_night_kmh) == (25, 20, 30, 45)   # 15 and 35
     assert s.road_matched_share == pytest.approx(1, abs=1e-3) and s.speed_am_mornings == 2
@@ -581,9 +632,19 @@ def test_the_command_checks_the_estimate_against_the_observed_buses(world):
     assert seen.observed_2plus["92051"] == pytest.approx(seen.buses["92051"] / 2 / seen.minutes["92051"])   # always pairs
     assert seen.observed_3plus.max() == 0
     assert world.table.observed_2plus_am["92051"] == pytest.approx(seen.observed_2plus["92051"], abs=1e-4)
-    assert np.isnan(world.table.observed_2plus_am["75009"])
+    assert np.isnan(world.table.observed_2plus_am["75009"]) and np.isnan(world.table.observed_2plus["75009"])
+    both = world.seen[world.seen.stop_code == "92051"]                          # all minutes: the two periods together
+    assert set(both.period) == {"am_peak", "am_offpeak"} and world.table.observed_minutes["92051"] == both.minutes.sum()
+    assert world.table.observed_2plus["92051"] == pytest.approx((both.observed_2plus * both.minutes).sum() / both.minutes.sum(), abs=1e-4)
     check = world.meta["check"]["am_peak"]
-    assert check["mornings"] == 2 and set(check["2plus"]["rank"]) == {"berth_load", "handbook", "scheduled_buses"}
+    assert check["mornings"] == 2 and set(check["2plus"]["rank"]) == {
+        "berth_load", "handbook", "scheduled_buses", "berth_load_repo_rule", "scheduled_buses_repo_rule"}
+    assert seen.scheduled_buses_per_h.tolist() == [18, 19.5, 19.5, 18]
+    assert seen.scheduled_buses_per_h_repo_rule.tolist() == [18, 30, 30, 18]
+    # By the rule of corridors.py 25.5 buses an hour share the 40 boardings of 07:00-08:59: 30 to 08:30 and 12 after it.
+    a = sd.read_assumptions()
+    assert seen.berth_load_repo_rule["92049"] == pytest.approx(30 * (a.door_s + a.clearance_s + 40 / 25.5 * a.board_s) / 3600)
+    assert check["observed_over_scheduled_buses"] > check["observed_over_scheduled_buses_repo_rule"]
     # Berth load grows along the road with boardings, and so do the paired buses: the ranking agrees but for one tie.
     assert check["2plus"]["rank"]["berth_load"]["kendall_tau"] > 0.6
     assert check["2plus"]["rank"]["handbook"]["kendall_tau"] == check["2plus"]["rank"]["berth_load"]["kendall_tau"]

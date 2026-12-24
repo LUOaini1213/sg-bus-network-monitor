@@ -9,8 +9,10 @@ Needs the network database (data/processed/sgbus.duckdb, see build_db.py). Next 
 
 What each figure is:
 
-1. Buses. Scheduled buses per hour in the weekday morning peak, midday and evening peak, by the rule of
-   corridors.py: 60 / midpoint of the published headway band, each service direction counted once per stop.
+1. Buses. Scheduled buses per hour in the weekday morning peak, midday and evening peak: 60 / midpoint of the
+   published headway band, as in corridors.py, but only between the service's first and last weekday bus at the stop.
+   Half a bus is added for each end of that time inside the period (n trips span n - 1 headways). The *_repo_rule_*
+   columns keep corridors.py's rule, in which every service runs through the whole period.
 2. Passengers. Weekday tap-ins and tap-outs per hour, latest month in the database, divided by its weekdays
    (demand.day_counts). Per bus: the passengers of 07:00-08:59 over the buses scheduled in the same two hours.
 3. Road speed beside the stop. General traffic, not buses. The speed-band segments that priority.match gave to the
@@ -42,6 +44,12 @@ Rules fixed on 24 December 2026, before any stop speed or same-minute share had 
   mornings together. The estimate "agrees" when the interval is above zero and tau is at least 0.5, agrees "partly"
   when only the interval is above zero, and otherwise "fails". The same is reported for scheduled buses per hour
   alone, to see whether dwell time adds anything.
+
+Changed after the first run (commit 11ca108), because the observed buses exposed it: that run used corridors.py's rule
+for the schedule, and only 84% of its buses were seen in the morning peak. Services without any weekday bus and
+services with two or three trips had been counted as running through the whole peak. Buses now count only while the
+service runs. The check exactly as fixed beforehand is still made in every run, under the names ending in _repo_rule;
+quote it beside the new one.
 """
 import argparse
 import datetime as dt
@@ -60,7 +68,7 @@ import busarrival_analysis as arrivals_rule
 import priority
 import priority_days
 import speed_cache
-from corridors import PERIODS, buses_per_hour
+from corridors import buses_per_hour
 from demand import HOLIDAYS_2026, day_counts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,8 +78,9 @@ ASSUMPTIONS = ROOT / "data" / "reference" / "stop_capacity_assumptions.csv"
 LOOKUP = ROOT / "data" / "reference" / "stop_full_lookup.csv"
 FLAGS = ROOT / "outputs" / "surveillance_2026-08_vs_baseline_median.csv"
 KEY = priority_days.KEY
+# The schedule's periods in minutes after midnight (DataMall API User Guide 6.11): 06:30-08:30, to 16:59, 17:00-19:00.
+BANDS = {"AM_Peak_Freq": (390, 510), "AM_Offpeak_Freq": (510, 1020), "PM_Peak_Freq": (1020, 1140)}
 AM_HOURS, PM_HOURS, AFTER_PEAK_HOURS = (7, 8), (17, 18), (9,)
-AM_BAND_SHARE = 0.75        # of 07:00-08:59, the part inside the schedule's morning peak (to 08:30)
 BERTHS = (1, 2, 3)
 FULL_COLUMNS = {1: "one_berth", 2: "two_berths", 3: "three_berths"}
 LTA_BAY_STEPS = ((40, 1), (60, 2), (80, 3), (100, 4))   # below 40 buses in the peak hour: one bus; 100 and above: 5
@@ -83,12 +92,17 @@ BOOTSTRAP, SEED = 2000, 20261224
 
 COLUMNS = {
     "stop_code": ("LTA bus stop code, 5 characters", "text"),
-    "services": ("Services that call at the stop, any time of day", "count"),
-    "buses_am_per_h": ("Scheduled buses, weekday morning peak (06:30-08:30)", "buses per hour"),
-    "buses_midday_per_h": ("Scheduled buses, weekday 08:31-16:59", "buses per hour"),
-    "buses_pm_per_h": ("Scheduled buses, weekday evening peak (17:00-19:00)", "buses per hour"),
+    "services": ("Services that call at the stop on any day, at any time", "count"),
+    "buses_am_per_h": ("Scheduled buses, weekday morning peak (06:30-08:30), each service only while it runs", "buses per hour"),
+    "buses_midday_per_h": ("Scheduled buses, weekday 08:31-16:59, each service only while it runs", "buses per hour"),
+    "buses_pm_per_h": ("Scheduled buses, weekday evening peak (17:00-19:00), each service only while it runs", "buses per hour"),
+    "buses_am_repo_rule_per_h": ("Morning peak by the rule of corridors.py: every service runs through the whole period",
+                                 "buses per hour"),
+    "buses_midday_repo_rule_per_h": ("The same, 08:31-16:59", "buses per hour"),
+    "buses_pm_repo_rule_per_h": ("The same, evening peak", "buses per hour"),
     "terminal_share": ("Share of the morning-peak buses that start or end their trip here", "0 to 1"),
-    "services_passing_twice": ("Service directions that call here twice on one trip; each is counted once above", "count"),
+    "services_passing_twice": ("Service directions that call here twice on one trip (loops); both calls are counted above",
+                               "count"),
     "boardings_am_per_h": ("Weekday tap-ins per hour, 07:00-08:59", "passengers per hour"),
     "alightings_am_per_h": ("Weekday tap-outs per hour, 07:00-08:59", "passengers per hour"),
     "boardings_pm_per_h": ("Weekday tap-ins per hour, 17:00-18:59", "passengers per hour"),
@@ -122,10 +136,25 @@ COLUMNS = {
     "handbook_full_pm_2_berths": ("The same, room for 2 buses", "0 to 1"),
     "handbook_full_pm_3_berths": ("The same, room for 3 buses", "0 to 1"),
     "lta_bay_size_buses": ("Buses the bay should hold by LTA's 2015 design table, for the busier peak", "buses"),
+    "observed_minutes": ("Minutes watched on all mornings, 06:30-10:00, live stops only", "minutes"),
+    "observed_2plus": ("Share of those minutes in which 2 or more buses reach the stop", "0 to 1"),
+    "observed_3plus": ("Share of those minutes in which 3 or more buses reach the stop", "0 to 1"),
     "observed_minutes_am": ("Minutes watched in the morning peak (06:30-08:30), live stops only", "minutes"),
     "observed_buses_am_per_h": ("Buses inferred to reach the stop per hour in those minutes", "buses per hour"),
     "observed_2plus_am": ("Share of those minutes in which 2 or more buses reach the stop", "0 to 1"),
     "observed_3plus_am": ("Share of those minutes in which 3 or more buses reach the stop", "0 to 1"),
+}
+OBSERVED_KEY = {
+    "period": "am_peak: 06:30-08:30, against the morning estimate; am_offpeak: 08:31-10:00, against the schedule and the "
+              "passengers of those hours",
+    "observed_2plus, observed_3plus": "share of the watched minutes in which 2 or more, 3 or more buses reach the stop",
+    "spread_2plus, spread_3plus": "the same if every bus came at any time of its two-minute interval alike",
+    "random_2plus, random_3plus": "the same if buses came at random at the stop's own rate in each half-hour",
+    "behind_1plus, behind_2plus": "share of the buses that came within 60 seconds after at least 1, at least 2 others",
+    "berth_time_s to handbook_full_3_berths": "as the columns of the same name in the main table, for this period",
+    "handbook_z_2_berths": "operating margin of the handbook formula in standard deviations, 2 berths; it orders the stops where "
+                           "the failure rate rounds to zero",
+    "*_repo_rule": "by the schedule rule of corridors.py, as in the first run",
 }
 DECIMALS = {"buses per hour": 2, "passengers per hour": 1, "passengers per bus": 2, "km/h": 1, "seconds": 1,
             "berths": 4, "0 to 1": 4}
@@ -133,25 +162,56 @@ DECIMALS = {"buses per hour": 2, "passengers per hour": 1, "passengers per bus":
 
 # ---------------------------------------------------------------- scheduled buses and passengers
 
-def scheduled_buses(routes, services):
-    """Services and scheduled buses per hour at every stop. As on the links in corridors.build, each service direction
-    counts once per stop, and one without a published headway counts as a service with 0 buses."""
-    rate = services[["ServiceNo", "Direction"]].assign(**{p: services[p].map(buses_per_hour) for p in PERIODS})
-    order = routes.groupby(["ServiceNo", "Direction"]).StopSequence
-    end = (routes.StopSequence == order.transform("min")) | (routes.StopSequence == order.transform("max"))
-    calls = routes.assign(end=end, on_the_way=(~end).astype(int)).groupby(
-        ["BusStopCode", "ServiceNo", "Direction"], as_index=False).agg(end=("end", "max"), on_the_way=("on_the_way", "sum"))
-    calls = calls.merge(rate, on=["ServiceNo", "Direction"], how="left").fillna({p: 0.0 for p in PERIODS})
-    calls["end_bph"] = calls.AM_Peak_Freq * calls.end
-    calls["twice"] = calls.on_the_way >= 2
-    g = calls.groupby("BusStopCode")
-    out = g.agg(services=("ServiceNo", "nunique"), buses_am_per_h=("AM_Peak_Freq", "sum"),
-                buses_midday_per_h=("AM_Offpeak_Freq", "sum"), buses_pm_per_h=("PM_Peak_Freq", "sum"),
-                end_bph=("end_bph", "sum"), end_calls=("end", "mean"), services_passing_twice=("twice", "sum"))
-    out["terminal_share"] = np.where(out.buses_am_per_h > 0, out.end_bph / out.buses_am_per_h.where(out.buses_am_per_h > 0),
-                                     out.end_calls)
-    out.index.name = "stop"
-    return out.drop(columns=["end_bph", "end_calls"])
+def minutes_of_day(hhmm):
+    """Minutes after midnight of DataMall's "HHMM"; missing for "-", which means no such bus on weekdays."""
+    t = pd.to_numeric(hhmm, errors="coerce")
+    return t // 100 * 60 + t % 100
+
+
+def calls_at_stops(routes, services, always=False):
+    """One row for every call a trip makes, with the buses per hour of each period and the service's first and last
+    weekday bus there. always=True is the rule of corridors.py: every service runs all day. A trip that starts and ends
+    at the same terminal is one call there; a loop that passes a stop twice on the way is two."""
+    trip = ["ServiceNo", "Direction"]
+    rate = services[trip].assign(**{p: services[p].map(buses_per_hour) for p in BANDS})
+    c = routes.sort_values([*trip, "StopSequence"]).reset_index(drop=True)
+    c["begins"], c["ends"] = ~c.duplicated(trip), ~c.duplicated(trip, keep="last")
+    c = c[~(c.ends & (c.BusStopCode == c.groupby(trip).BusStopCode.transform("first")) & ~c.begins)]
+    c = c.merge(rate, on=trip, how="left").fillna({p: 0.0 for p in BANDS})
+    if always:
+        return c.assign(first=-np.inf, last=np.inf)
+    first, last = minutes_of_day(c.WD_FirstBus), minutes_of_day(c.WD_LastBus)
+    return c.assign(first=first, last=last.where(last >= first, last + 1440))      # a last bus after midnight
+
+
+def buses_between(c, start, end):
+    """Buses of every call between two times (minutes after midnight): in each period of the schedule, the headways that
+    fit into the time the service runs, plus half a bus for each end of that time inside the window."""
+    total = np.zeros(len(c))
+    for band, (opens, closes) in BANDS.items():
+        lo, hi = max(start, opens), min(end, closes)
+        if hi > lo:
+            running = np.clip(np.minimum(c["last"], hi) - np.maximum(c["first"], lo), 0, None)
+            ends = ((c["first"] >= lo) & (c["first"] < hi)).astype(int) + ((c["last"] > lo) & (c["last"] <= hi)).astype(int)
+            total += np.where(c[band] > 0, c[band] * running / 60 + ends / 2, 0.0)
+    return np.nan_to_num(total)                     # no weekday bus: 0
+
+
+def scheduled_buses(calls):
+    """Services and scheduled buses per hour at every stop. As in corridors.build, a service without a published headway
+    is still a service, with 0 buses. The *_hours and after columns are the divisors of the passenger counts."""
+    c = calls.assign(buses_am_per_h=buses_between(calls, 390, 510) / 2, buses_midday_per_h=buses_between(calls, 510, 1020) / 8.5,
+                     buses_pm_per_h=buses_between(calls, 1020, 1140) / 2, am_hours=buses_between(calls, 420, 540) / 2,
+                     buses_after_per_h=buses_between(calls, 510, 600) / 1.5, after_hours=buses_between(calls, 540, 600),
+                     terminal=calls.begins | calls.ends)
+    c["terminal_buses"] = c.buses_am_per_h * c.terminal
+    g = c.groupby("BusStopCode")
+    out = g[["buses_am_per_h", "buses_midday_per_h", "buses_pm_per_h", "am_hours", "buses_after_per_h", "after_hours"]].sum()
+    out.insert(0, "services", g.ServiceNo.nunique())
+    out["terminal_share"] = (g.terminal_buses.sum() / out.buses_am_per_h.where(out.buses_am_per_h > 0)).fillna(g.terminal.mean())
+    twice = c[~c.terminal].groupby(["BusStopCode", "ServiceNo", "Direction"]).size() >= 2
+    out["services_passing_twice"] = twice.groupby(level=0).sum().reindex(out.index).fillna(0).astype(int)
+    return out.rename_axis("stop")
 
 
 def passengers(volume, month, hours):
@@ -519,8 +579,8 @@ def read_network(db):
         month = con.execute("select max(YEAR_MONTH) from stop_volume").fetchone()[0]
         return SimpleNamespace(
             month=month, months=[r[0] for r in con.execute("select distinct YEAR_MONTH from stop_volume order by 1").fetchall()],
-            routes=con.execute("select ServiceNo, Direction, StopSequence, BusStopCode from bus_routes").df(),
-            services=con.execute(f"select ServiceNo, Direction, {', '.join(PERIODS)} from bus_services").df(),
+            routes=con.execute("select ServiceNo, Direction, StopSequence, BusStopCode, WD_FirstBus, WD_LastBus from bus_routes").df(),
+            services=con.execute(f"select ServiceNo, Direction, {', '.join(BANDS)} from bus_services").df(),
             stops=con.execute("select BusStopCode as stop, Longitude as lon, Latitude as lat from stops order by 1").df(),
             links=con.execute("select from_stop, to_stop, services, link_km from corridor_links").df(),
             match=con.execute("select from_stop, to_stop, LinkID from speedband_match").df(),
@@ -543,20 +603,29 @@ def read_segments(path):
     return pd.DataFrame({"LinkID": s.LinkID, "x0": x0, "y0": y0, "x1": x1, "y1": y1})
 
 
-def demand_table(net):
-    """Buses and passengers, one row per stop of the network."""
-    t = scheduled_buses(net.routes, net.services).reindex(net.stops.stop.to_numpy()).rename_axis("stop")
+def demand_table(net, always=False):
+    """Buses and passengers, one row per stop of the network. always: every service runs all day (corridors.py)."""
+    t = scheduled_buses(calls_at_stops(net.routes, net.services, always)).reindex(net.stops.stop.to_numpy()).rename_axis("stop")
     t[["services", "services_passing_twice"]] = t[["services", "services_passing_twice"]].fillna(0).astype(int)
-    for period, hours in (("am", AM_HOURS), ("pm", PM_HOURS), ("after", AFTER_PEAK_HOURS)):
+    for period, hours, buses in (("am", AM_HOURS, t.am_hours), ("pm", PM_HOURS, t.buses_pm_per_h),
+                                 ("after", AFTER_PEAK_HOURS, t.after_hours)):
         p = passengers(net.volume, net.month, hours).reindex(t.index)
-        buses = {"am": AM_BAND_SHARE * t.buses_am_per_h + (1 - AM_BAND_SHARE) * t.buses_midday_per_h,
-                 "pm": t.buses_pm_per_h, "after": t.buses_midday_per_h}[period]
         for what in ("boardings", "alightings"):
             t[f"{what}_{period}_per_h"] = p[what]
             t[f"{what}_{period}_per_bus"] = per_bus(p[what], buses)
-    t["buses_after_per_h"] = t.buses_midday_per_h
     t["lta_bay_size_buses"] = lta_bay_size(t[["buses_am_per_h", "buses_pm_per_h"]].max(axis=1))
     return t
+
+
+def schedule_note(t):
+    """How far the plain rule of corridors.py is above the buses that run, over all stops."""
+    note = {}
+    for period in ("am", "pm"):
+        rule, runs = t[f"buses_{period}_repo_rule_per_h"], t[f"buses_{period}_per_h"]
+        less = 1 - (runs / rule.where(rule > 0))
+        note[period] = {"sum_over_stops_repo_rule": float(rule.sum()), "sum_over_stops": float(runs.sum()),
+                        **{f"stops_lower_by_more_than_{x}_percent": int((less > x / 100).sum()) for x in (10, 25, 50)}}
+    return note
 
 
 def speed_table(net, data, a, last=None, cache=CACHE):
@@ -587,12 +656,13 @@ def speed_table(net, data, a, last=None, cache=CACHE):
             "first_snapshot": str(times.min()) if len(times) else None, "last_snapshot": str(times.max()) if len(times) else None,
             "snapshots_in_archive": int(len(times)), "needed_mornings_per_stop": math.ceil(len(mornings) / 2),
             "mornings_in_school_holidays": int(late.sum()), "school_year_ended": SCHOOL_YEAR_END.isoformat(),
-            "median_change_in_school_holidays_kmh": float(change.median()) if len(change) else None}
+            "mean_change_in_school_holidays_kmh": float(change.mean()) if len(change) else None}
     return out, note
 
 
-def observed_table(minutes, t, a, lookup):
-    """Per live stop and period: what was watched, the shares, what random arrivals would give, and the estimates."""
+def observed_table(minutes, t, a, lookup, plain):
+    """Per live stop and period: what was watched, the shares, what random arrivals would give, and the estimates.
+    plain: demand_table by the rule of corridors.py, for the columns ending in _repo_rule."""
     frames = []
     names = {"am_peak": "am", "am_offpeak": "after"}
     for period, m in minutes[minutes.period.isin(names)].groupby("period"):
@@ -608,6 +678,8 @@ def observed_table(minutes, t, a, lookup):
         e = berth_columns(t.reindex(o.index), a, lookup, s)
         e.columns = [x.replace(f"_{s}", "") for x in e.columns]
         o["scheduled_buses_per_h"] = t[f"buses_{s}_per_h"]
+        o["scheduled_buses_per_h_repo_rule"] = plain[f"buses_{s}_per_h"]
+        o["berth_load_repo_rule"] = berth_columns(plain.reindex(o.index), a, lookup, s)[f"berth_load_{s}"]
         dwell = e.berth_time_s - a.clearance_s
         o["handbook_z_2_berths"] = handbook_margin(o.scheduled_buses_per_h, dwell, 2, a)
         frames.append(o.join(e))
@@ -615,17 +687,20 @@ def observed_table(minutes, t, a, lookup):
 
 
 def check_against_buses(minutes, observed, corridors, draws=BOOTSTRAP):
-    """The check fixed beforehand (morning peak), the same for the hours after it, and how far timing choices matter."""
+    """The check fixed beforehand (morning peak), the same for the hours after it, and how far timing choices matter.
+    berth_load_repo_rule and scheduled_buses_repo_rule are the check exactly as it was first run."""
     out = {}
     for period in ("am_peak", "am_offpeak"):
         o, m = observed[observed.period == period].set_index("stop_code"), minutes[minutes.period == period]
         if len(o) < 3:
             continue
         per_day = count_minutes(m, ["stop", "day"])
-        est = pd.DataFrame({"berth_load": o.berth_load, "handbook": -o.handbook_z_2_berths, "scheduled_buses": o.scheduled_buses_per_h})
+        est = pd.DataFrame({"berth_load": o.berth_load, "handbook": -o.handbook_z_2_berths, "scheduled_buses": o.scheduled_buses_per_h,
+                            "berth_load_repo_rule": o.berth_load_repo_rule,
+                            "scheduled_buses_repo_rule": o.scheduled_buses_per_h_repo_rule})
         block = {"minutes": int(o.minutes.sum()), "buses": int(o.buses.sum()), "mornings": int(m.day.nunique()),
-                 "observed_over_scheduled_buses": float((o.observed_buses_per_h * o.minutes).sum()
-                                                        / (o.scheduled_buses_per_h * o.minutes).sum())}
+                 **{f"observed_over_scheduled_buses{r}": float(60 * o.buses.sum() / (o[f"scheduled_buses_per_h{r}"] * o.minutes).sum())
+                    for r in ("", "_repo_rule")}}
         for k, hits in (("2plus", "two"), ("3plus", "three")):
             seen, rand = (float((o[f"{w}_{k}"] * o.minutes).sum() / o.minutes.sum()) for w in ("observed", "random"))
             block[k] = {
@@ -674,14 +749,16 @@ def finish(t):
     for c, (_, unit) in COLUMNS.items():
         if unit in DECIMALS:
             t[c] = t[c].astype(float).round(DECIMALS[unit])
-    for c in ("speed_am_mornings", "lta_bay_size_buses", "observed_minutes_am"):
+    for c in ("speed_am_mornings", "lta_bay_size_buses", "observed_minutes", "observed_minutes_am"):
         t[c] = t[c].astype("Int64")
     return t
 
 
 def run(data, out, db=DB, last=None, workers=3, cache=CACHE, flags=FLAGS, draws=BOOTSTRAP):
     a, lookup, net = read_assumptions(), pd.read_csv(LOOKUP), read_network(db)
-    t = demand_table(net)
+    t, plain = demand_table(net), demand_table(net, always=True)
+    for period in ("am", "midday", "pm"):
+        t[f"buses_{period}_repo_rule_per_h"] = plain[f"buses_{period}_per_h"]
     flag = pd.read_csv(flags, dtype={"stop": str}).set_index("stop").flag.fillna("none")
     t["volume_flag"] = flag.reindex(t.index).fillna("not tested")
     speeds, speed_note = speed_table(net, data, a, last, cache)
@@ -690,7 +767,10 @@ def run(data, out, db=DB, last=None, workers=3, cache=CACHE, flags=FLAGS, draws=
     t["road_matched_share"] = t.road_matched_share.fillna(0)
     t = pd.concat([t, berth_columns(t, a, lookup, "am"), berth_columns(t, a, lookup, "pm")], axis=1)
     minutes = watch(Path(data) / "data" / "raw" / "busarrival", last, workers)
-    seen = observed_table(minutes, t, a, lookup)
+    seen = observed_table(minutes, t, a, lookup, plain)
+    whole = count_minutes(minutes, "stop")
+    t["observed_minutes"], t["observed_2plus"], t["observed_3plus"] = (
+        whole.minutes, whole.two / whole.minutes, whole.three / whole.minutes)
     am = seen[seen.period == "am_peak"].set_index("stop_code")
     t["observed_minutes_am"], t["observed_buses_am_per_h"] = am.minutes, am.observed_buses_per_h
     t["observed_2plus_am"], t["observed_3plus_am"] = am.observed_2plus, am.observed_3plus
@@ -707,7 +787,8 @@ def run(data, out, db=DB, last=None, workers=3, cache=CACHE, flags=FLAGS, draws=
                                   "first_minute": str(minutes.minute.min()), "last_minute": str(minutes.minute.max())},
                    "last_day_asked": last},
         "columns": {c: {"meaning": m, "unit": u, "missing": int(table[c].isna().sum())} for c, (m, u) in COLUMNS.items()},
-        "check": check_against_buses(minutes, seen, corridors, draws), "sensitivity": sensitivity(t, a, lookup)}
+        "observed_file": OBSERVED_KEY, "schedule": schedule_note(t), "check": check_against_buses(minutes, seen, corridors, draws),
+        "sensitivity": sensitivity(t, a, lookup)}
     out.parent.mkdir(parents=True, exist_ok=True)
     body = table.to_csv(index=False, lineterminator="\n").encode("utf-8")
     meta["csv_sha256"] = hashlib.sha256(body).hexdigest()
@@ -733,4 +814,8 @@ if __name__ == "__main__":
     else:
         done, live, info = run(p.data, p.out, p.db, p.last, p.workers)
         print(f"{len(done):,} stops -> {p.out}; {live.stop_code.nunique()} with live data")
-        print(json.dumps(info["check"], indent=1))
+        for when, block in info["check"].items():
+            for many in ("2plus", "3plus"):
+                for name, r in block[many]["rank"].items():
+                    print(f"{when}, minutes with {many[0]}+ buses, ranked by {name}: tau {r['kendall_tau']:.2f} "
+                          f"({r['tau_low']:.2f} to {r['tau_high']:.2f}), {r['verdict']}")
