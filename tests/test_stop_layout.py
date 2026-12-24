@@ -291,8 +291,8 @@ def test_bus_lane_kind_break_start_and_end():
     assert (r["bus_lane"], r["bus_lane_line"]) == ("full-day", "broken")
     assert np.isnan(r["bus_lane_starts_m"]) and np.isnan(r["bus_lane_ends_m"])          # beyond 100 m both ways
     assert sl.bus_lane(cross(("L", 0.0, 30, 110)), FLAT)["bus_lane"] == "nearby: normal"
-    for code, kind in sl.BUS_LANE.items():
-        r = sl.bus_lane(cross((code, 0.0, -60, 40)), FLAT); assert (r["bus_lane"], r["bus_lane_line"]) == (kind, "broken" if code in sl.BROKEN else "solid")
+    for code, kind, line in (("L", "normal", "solid"), ("A1", "normal", "broken"), ("Q", "full-day", "solid"), ("Q1", "full-day", "solid"), ("Q2", "full-day", "broken"), ("A6", "full-day", "broken")):
+        r = sl.bus_lane(cross((code, 0.0, -60, 40)), FLAT); assert (r["bus_lane"], r["bus_lane_line"]) == (kind, line)
 
 
 def test_a_red_line_beside_the_yellow_one_makes_a_full_day_lane():
@@ -322,6 +322,8 @@ def test_box_outline_in_one_piece_or_three():
     parts = [(-18, 3.4), (-18, 0.6)], [(-18, 0.6), (0, 0.6)], [(0, 0.6), (0, 3.4)]
     for code, lines in (painted(("G", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)])), painted(*[("G", q) for q in parts])):
         assert sl.boxes(code, lines, FLAT)[0]["code"] == "G"        # outline painted, but not coded as a bus zone
+    code, lines = painted(*zip(("G", "G", "S"), parts)); z, = sl.boxes(code, lines, FLAT)
+    assert (z["code"], z["from"], z["to"]) == ("S", -18, 0)         # one part coded S is enough
 
 
 @pytest.mark.parametrize("deep, by_code", [(1.3, {"S": True, "G": False}), (2.8, {"S": True, "G": True}), (5.6, {"S": True, "G": False}), (7.0, {"S": False, "G": False})])
