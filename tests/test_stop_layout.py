@@ -1,0 +1,373 @@
+"""Road layout at stops (src/stop_layout.py) on hand-made kerbs and one small made-up street with known answers."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+import shapely
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import stop_layout as sl  # noqa: E402
+import stop_layout_check as ck  # noqa: E402
+
+S = sl.STN
+FLAT = np.full(len(S), 3.5)
+RIGHT = np.full(len(S), -3.5)
+SINGLE = [-42, -17, 1, 21]          # LTA single bus bay: 25 m in, 18 m straight, 20 m out
+
+
+def recess(at, depth=3.7):
+    return np.interp(S, at, [0, depth, depth, 0])
+
+
+def judge(left, right=RIGHT):
+    return sl.set_back({"left": np.asarray(left, float), "right": np.asarray(right, float)})
+
+
+# ---------------------------------------------------------------- set-back
+@pytest.mark.parametrize("name, at", [("single", SINGLE), ("double", [-56, -31, 1, 21]), ("triple", [-70, -45, 1, 21])])
+def test_standard_lta_bays_are_measured_to_the_metre(name, at):
+    r = judge(FLAT + recess(at))
+    assert r["kerb_type"] == "bay"
+    assert r["set_back_m"] == pytest.approx(3.7, abs=0.01) and r["deepest_m"] == pytest.approx(3.7, abs=0.01)
+    assert r["straight_m"] == sl.BAY_STRAIGHT[name]
+    assert r["taper_in_m"] == pytest.approx(25, abs=2) and r["taper_out_m"] == pytest.approx(20, abs=2)
+    # room for the widest legal vehicle: the straight part plus the ends of the tapers that are still 2.6 m deep
+    assert r["room_m"] == pytest.approx(at[2] - at[1] + (25 + 20) * (1 - 2.6 / 3.7), abs=2)
+
+
+def test_straight_kerb_is_in_lane():
+    r = judge(FLAT)
+    assert r["kerb_type"] == "in-lane" and r["set_back_m"] == pytest.approx(0, abs=0.01)
+
+
+@pytest.mark.parametrize("depth, kind", [(1.8, "in-lane"), (2.3, "bay")])
+def test_depth_limit_is_two_metres(depth, kind):
+    assert judge(FLAT + recess(SINGLE, depth))["kerb_type"] == kind
+
+
+def test_a_shallow_bay_gives_no_room_for_the_widest_vehicle():
+    assert judge(FLAT + recess(SINGLE, 2.3))["room_m"] == 0
+
+
+def test_a_recess_shorter_than_a_bus_is_not_a_bay():
+    assert judge(FLAT + recess([-14, -10, -4, 0]))["kerb_type"] == "in-lane"
+
+
+def test_a_long_shallow_recess_is_a_wide_lane_but_a_deep_one_is_a_bay():
+    at = [-80, -60, 5, 25]                             # 65 m straight: longer than LTA's longest bay (46 m)
+    assert judge(FLAT + recess(at, 2.3))["kerb_type"] != "bay"
+    assert judge(FLAT + recess(at, 3.4))["kerb_type"] == "bay"
+
+
+def test_a_bay_away_from_the_stop_does_not_count():
+    assert judge(FLAT + recess([30, 45, 63, 80]))["kerb_type"] == "in-lane"
+
+
+def test_road_that_shifts_sideways_is_not_a_bay_but_a_bay_on_it_is():
+    bulge = 3.0 * np.exp(-((S + 5) / 28) ** 2)         # both kerbs swing out by 3 m and back
+    assert judge(FLAT + bulge, RIGHT + bulge)["kerb_type"] == "in-lane"
+    dip = -bulge                                       # both kerbs swing the other way and hide part of the bay
+    r = judge(FLAT + dip + recess(SINGLE), RIGHT + dip)
+    assert r["kerb_type"] == "bay" and r["reference"] == "opposite kerb" and r["set_back_m"] == pytest.approx(3.7, abs=0.2)
+
+
+def test_a_bay_on_the_other_side_of_the_road_does_not_make_one_here():
+    assert judge(FLAT, RIGHT - recess(SINGLE))["kerb_type"] == "in-lane"
+
+
+def test_kerb_that_steps_out_and_stays_out_is_an_added_lane_and_the_mirror_case_ends_one():
+    assert judge(FLAT + np.interp(S, [-55, -35], [0, 3.3]))["kerb_type"] == "lane added"
+    assert judge(FLAT + np.interp(S, [20, 40], [3.3, 0]))["kerb_type"] == "lane ends"
+
+
+def test_recess_that_runs_into_a_side_road_is_an_added_lane():
+    left = FLAT + np.interp(S, [-60, -40, 30, 31], [0, 3.5, 3.5, 0]); left[(S > 30) & (S < 48)] = np.nan
+    r = judge(left)
+    assert r["kerb_type"] == "lane added" and r["runs_into_side_road"]
+
+
+def test_bay_that_opens_from_a_side_road_stays_a_bay():
+    left = FLAT + np.interp(S, [-31, -30, 1, 21], [0, 3.7, 3.7, 0]); left[(S > -45) & (S < -30)] = np.nan
+    r = judge(left)
+    assert r["kerb_type"] == "bay" and r["opens_from_side_road"] and not r["runs_into_side_road"]
+
+
+def test_two_recesses_joined_by_a_shallower_part_are_cut_at_the_deeper_one():
+    left = FLAT + np.interp(S, [-125, -110, -60, -45, -30, -20, 5, 25], [0, 6, 6, 2.6, 2.6, 6, 6, 0])
+    r = judge(left)
+    assert r["kerb_type"] == "bay" and r["bay_from_m"] > -45 and r["bay_to_m"] < 25
+
+
+def test_unknown_when_the_kerb_is_missing_at_the_stop():
+    left = FLAT.copy(); left[(S > -50) & (S < 40)] = np.nan
+    assert judge(left)["kerb_type"] == "unknown"
+
+
+def test_string_touches_a_straight_kerb_and_spans_a_recess():
+    line = sl.string_line(FLAT + recess(SINGLE))
+    assert np.allclose(line, 3.5)
+    assert np.isnan(sl.string_line(np.where(S < 0, np.nan, FLAT))[S < 0]).all()
+
+
+def test_driveway_notches_are_removed_and_a_bay_is_kept():
+    kerb = FLAT + recess(SINGLE); kerb[(S >= 40) & (S < 47)] += 5
+    clean = sl.without_notches(kerb)
+    assert clean[(S >= 40) & (S < 47)].max() == pytest.approx(3.5)
+    assert clean[(S >= -15) & (S <= 0)].min() == pytest.approx(7.2)
+
+
+# ---------------------------------------------------------------- following the kerb
+def lines_at(offsets):
+    """Station crossings (k, d) from {offset array or constant: (first, last)}."""
+    k, d = [], []
+    for y, a, b in offsets:
+        m = (S >= a) & (S <= b); k.append(S[m].astype(int)); d.append(np.broadcast_to(y, len(S))[m] if np.ndim(y) else np.full(m.sum(), y))
+    return np.concatenate(k), np.concatenate(d)
+
+
+def test_follower_bridges_a_side_road_and_takes_the_kerb_that_lines_up():
+    k, d = lines_at([(3.5, -130, 10), (3.6, 25, 110), (-1.2, 11, 60)])       # an island edge 4.7 m to the right starts in the gap
+    kerb = sl.follow_kerb(k, d, 0, 3.5)
+    assert np.isnan(kerb[(S > 10) & (S < 25)]).all()
+    assert np.allclose(kerb[S >= 25], 3.6)
+
+
+def test_follower_never_crosses_to_the_other_side_of_the_road():
+    k, d = lines_at([(3.0, -130, 10), (-1.0, 11, 110)])
+    floor = np.full(len(S), 0.0)
+    assert np.isnan(sl.follow_kerb(k, d, 0, 3.0, floor)[S > 10]).all()
+
+
+def test_carriageway_is_the_strip_that_holds_the_road_line_with_the_pole_at_its_left():
+    k, d = lines_at([(-12.0, -20, 20), (-4.0, -20, 20), (4.0, -20, 20), (9.0, -20, 20)])
+    q, left, right, cost = sl.carriageway(k, d, 5.0)
+    assert (left, right) == (4.0, -4.0)
+
+
+def test_a_stop_on_a_parallel_road_is_not_given_the_main_road_kerb():
+    # main road -4..5.5, separator 5.5..7.3, side strip 7.3..12.7 with the pole just behind it
+    k, d = lines_at([(-4.0, -20, 20), (5.5, -20, 20), (7.3, -20, 20), (12.7, -20, 20)])
+    assert sl.carriageway(k, d, 13.0)[1] == 12.7
+
+
+def test_small_islands_are_told_from_medians_and_kerbs():
+    ring = lambda x, w: shapely.linestrings([(0, 0), (x, 0), (x, w), (0, w), (0, 0)])
+    got = sl.small_islands([ring(30, 0.6), ring(200, 1.5), ring(30, 12), shapely.linestrings([(0, 0), (30, 0)])])
+    assert list(got) == [True, False, False, False]
+
+
+def test_stations_interpolate_offsets_between_points():
+    piece = np.array([0, 0, 0, 1, 1]); s = np.array([-1.5, 0.5, 1.4, 3.2, 4.1]); d = np.array([0.0, 2.0, 2.0, 9.0, 9.0])
+    k, off, slope, _ = sl.cross_stations(piece, s, d)
+    assert dict(zip(k, off.round(6))) == {-1: 0.5, 1: 2.0, 4: 9.0}     # nothing is joined across two lines
+
+
+# ---------------------------------------------------------------- frame, lanes, painted lines
+def test_frame_left_is_positive_and_heading_is_from_north():
+    f = sl.Frame([(0, 0), (100, 0), (100, 100)], (40, 2))
+    s, d = f.sd([(50, 3), (60, -4), (97, 50)])
+    assert s == pytest.approx([10, 20, 110]) and d == pytest.approx([3, -4, 3])
+    assert f.heading() == pytest.approx(90) and sl.compass(f.heading()) == "E" and sl.compass(f.heading() - 90) == "N"
+
+
+def cross(*lines):
+    """(code, offset, first, last) -> crossings as marks() returns them; the source number is the position in the list"""
+    q, d, src, code = [], [], [], []
+    for i, (c, y, a, b) in enumerate(lines):
+        n = np.arange(a, b + 1); q.append(n); d.append(np.full(len(n), float(y))); src.append(np.full(len(n), i)); code += [c] * len(n)
+    return {"q": np.concatenate(q), "d": np.concatenate(d), "src": np.concatenate(src), "code": np.array(code)}
+
+
+LONG = np.ones(9, bool)
+
+
+def test_lanes_are_counted_between_the_left_edge_and_the_median():
+    c = cross(("B", 0.0, -60, 60), ("B", -3.4, -60, 60), ("I", 3.1, -60, 60))
+    n, share, width = sl.count_lanes(c, FLAT, np.full(len(S), -6.9), False, LONG)
+    assert (n, share) == (3, 1.0) and width == pytest.approx(10.4)
+
+
+def test_a_centre_line_ends_the_count_even_where_osm_says_one_way():
+    c = cross(("B", 0.0, -60, 60), ("F", -3.4, -60, 60), ("B", -6.8, -60, 60))
+    assert sl.count_lanes(c, FLAT, np.full(len(S), -10.2), False, LONG)[0] == 2
+    short = np.array([True, False, True])                      # an F line shorter than 8 m is hatching, not a centre line
+    assert sl.count_lanes(c, FLAT, np.full(len(S), -10.2), False, short)[0] == 3
+
+
+def test_lane_count_needs_a_visible_centre_line_on_a_wide_two_way_road():
+    c = cross(("I", 3.1, -60, 60))
+    assert np.isnan(sl.count_lanes(c, FLAT, np.full(len(S), -6.9), True, LONG)[0])
+
+
+def test_bus_lane_kind_break_start_and_end():
+    r = sl.bus_lane(cross(("L", 0.0, -60, 40)), FLAT)
+    assert (r["bus_lane"], r["bus_lane_line"], r["bus_lane_starts_m"], r["bus_lane_ends_m"]) == ("normal", "solid", -60, 40)
+    r = sl.bus_lane(cross(("Q", 0.0, -130, -40), ("A6", 0.0, -39, 110)), FLAT)
+    assert (r["bus_lane"], r["bus_lane_line"]) == ("full-day", "broken")
+    assert np.isnan(r["bus_lane_starts_m"]) and np.isnan(r["bus_lane_ends_m"])          # beyond 100 m both ways
+    assert sl.bus_lane(cross(("L", 0.0, 30, 110)), FLAT)["bus_lane"] == "nearby: normal"
+
+
+def test_yellow_band_on_the_kerb_and_box_outline_are_not_a_bus_lane():
+    assert sl.bus_lane(cross(("L", 3.2, -60, 40)), FLAT)["bus_lane"] == "none"
+    assert sl.bus_lane(cross(("L", 0.4, -18, 0)), FLAT, skip=[0])["bus_lane"] == "none"
+
+
+def painted(*lines):
+    """(code, [(s, d), ...]) -> codes and points as marks() returns them"""
+    src, s, d = [], [], []
+    for i, (_, p) in enumerate(lines):
+        xy = shapely.get_coordinates(shapely.segmentize(shapely.linestrings(p), 1.0)); src += [i] * len(xy); s += list(xy[:, 0]); d += list(xy[:, 1])
+    return np.array([c for c, _ in lines], object), (np.array(src), np.array(s), np.array(d))
+
+
+def test_box_outline_in_one_piece_or_three():
+    one = painted(("S", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]))
+    three = painted(("G", [(-18, 0.6), (0, 0.6)]), ("S", [(-18, 3.4), (-18, 0.6)]), ("S", [(0, 0.6), (0, 3.4)]), ("I", [(-60, 3.1), (40, 3.1)]))
+    for code, lines in (one, three):
+        z, = sl.boxes(code, lines, FLAT)
+        assert (z["code"], z["from"], z["to"]) == ("S", -18, 0)
+    code, lines = painted(("G", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]))
+    assert sl.boxes(code, lines, FLAT)[0]["code"] == "G"            # outline painted, but not coded as a bus zone
+
+
+def test_lines_along_the_kerb_and_lane_lines_are_not_boxes():
+    code, lines = painted(("L", [(-30, 3.2), (10, 3.2)]), ("L", [(-30, 0.0), (30, 0.0)]))
+    assert sl.boxes(code, lines, FLAT) == []
+
+
+def test_two_end_bars_make_one_box():
+    code, lines = painted(("S", [(-18, 3.4), (-18, 0.6)]), ("S", [(0, 0.6), (0, 3.4)]))
+    z, = sl.boxes(code, lines, FLAT)
+    assert (z["from"], z["to"]) == (-18, 0)
+
+
+def test_a_box_goes_to_the_stop_it_lies_nearest_to():
+    rows = [{"stop": "1", "status": "ok"}, {"stop": "2", "status": "ok"}, {"stop": "3", "status": "no road within 45 m"}]
+    claims = [("S", 7, "1", 12.0, "S", 12.0, 30.0), ("S", 7, "2", 0.0, "S", -18.0, 0.0), ("Y", 9, "1", 2.0, "Y", 5.0, 23.0)]
+    t = sl.settle(rows, claims)
+    assert list(t.bus_zone) == ["no", "yes", "unknown"] and t.bus_zone_m["2"] == 18
+    assert list(t.give_way_box) == ["yes", "no", "unknown"] and list(t.give_way_line) == ["no", "no", "unknown"]
+
+
+@pytest.mark.parametrize("roof, expected", [("B01", "yes"), ("B02a", "yes"), ("RWS8", "yes"), ("NIL", "no number"), ("nil", "no number"),
+                                            ("NIL\r\nNIL", "no number"), ("NA", "no number"), ("0", "unknown"), ("UNK", "unknown"),
+                                            (None, "unknown"), ("", "unknown")])
+def test_shelter_from_roof_number(roof, expected):
+    assert sl.shelter(roof) == expected
+
+
+# ---------------------------------------------------------------- a small street
+def street(bay=True, box=False, osm_at=(0.0, 9.0), lta_at=(0.0, 8.6), busway=True):
+    """Main Rd runs east along y = 0 as a one-way road of two 3.5 m lanes; Cross St meets it at x = 60, with signals.
+    The kerb stops at the corner of Cross St. All answers can be read off the numbers below."""
+    x = list(range(-700, 701, 20)); node = {v: 1000 + i for i, v in enumerate(x)}
+    ways = [(1, {"highway": "primary", "name": "Main Road", "oneway": "yes", "lanes": "2", **({"busway:left": "lane"} if busway else {})}, [node[v] for v in x]),
+            (2, {"highway": "secondary", "name": "Cross Street"}, [1, node[60], 2]),
+            (3, {"highway": "service"}, [3, node[-60]]),
+            (4, {"highway": "primary", "name": "Main Road", "oneway": "yes", "lanes": "2"}, [4, 5])]            # the other carriageway
+    nodes = pd.DataFrame([(node[v], v, 0.0) for v in x] + [(1, 60, 200.0), (2, 60, -200.0), (3, -60, 60.0), (4, 700, -14.0), (5, -700, -14.0)],
+                         columns=["node", "x", "y"])
+    tagged = pd.DataFrame([(node[40], json.dumps({"highway": "traffic_signals"})), (node[-200], json.dumps({"highway": "crossing", "crossing": "zebra"}))],
+                          columns=["node", "tags"])
+    roads = sl.Roads(pd.DataFrame([(w, json.dumps(t), r) for w, t, r in ways], columns=["way", "tags", "refs"]), nodes, tagged)
+    left = [(-400, 3.5), *([(-42, 3.5), (-17, 7.2), (1, 7.2), (21, 3.5)] if bay else []), (50, 3.5), (54, 5), (56, 20)]
+    kerb = [left, [(64, 20), (66, 5), (70, 3.5), (400, 3.5)], [(-400, -3.5), (400, -3.5)], [(-400, -10.5), (400, -10.5)], [(-400, -17.5), (400, -17.5)]]
+    mark = [("L", [(-90, 0), (30, 0)]), ("A1", [(30, 0), (44, 0)]), ("B", [(-400, 0), (-90, 0)]), ("J", [(45, -3.4), (45, 3.4)]), ("A4", [(48, -3.5), (48, 3.5)]), ("A4", [(51, -3.5), (51, 3.5)]),
+            ("J", [(-130, -17), (-130, -11)])]
+    if bay:
+        mark += [("A", [(-42, 3.5), (21, 3.5)]), ("Y", [(5, 1.8), (23, 1.8)]), ("D1", [(3, 0.4), (3, 3.1)]), ("L", [(-17, 7.0), (1, 7.0)])]
+    if box:
+        mark += [("S", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)])]
+    ctx = type("Ctx", (), {})(); g = np.array([shapely.linestrings(p) for _, p in mark]); c = np.array([m for m, _ in mark], object)
+    ctx.roads = roads; ctx.kerb = sl.Layer([shapely.linestrings(p) for p in kerb]); ctx.mark = sl.Layer(g, c); ctx.mark_long = shapely.length(g) >= 8
+    k = np.isin(c, ["J", "M", "D", "A4", "A8"]); ctx.cross = sl.Layer(g[k], c[k])
+    ctx.lta = {"10001": np.array(lta_at)}; ctx.osm = {"10001": np.array(osm_at)}; ctx.road_name = {"10001": "MAIN ROAD"}; ctx.ways = {"10001": [np.array([1.0, 0.0])]}
+    ctx.stop_codes = list(ctx.lta); ctx.stop_tree = shapely.STRtree(shapely.points(np.array(list(ctx.lta.values()))))
+    return ctx
+
+
+def test_whole_chain_on_a_bus_bay():
+    r, claims = sl.describe(street(), "10001")
+    assert (r["status"], r["kerb_type"], r["straight_m"]) == ("ok", "bay", 18) and r["set_back_m"] == pytest.approx(3.7, abs=0.1)
+    assert (r["heading"], r["side"], r["osm_road"], r["osm_way"], r["position_from"]) == ("E", "N", "Main Road", 1, "LTA")
+    assert (r["lanes"], r["lanes_from"], r["osm_lanes"]) == (2, "LTA markings", 2)
+    assert (r["bus_lane"], r["bus_lane_line"], r["osm_bus_lane"]) == ("normal", "solid", True)
+    assert (r["bus_lane_starts_m"], r["bus_lane_ends_m"]) == pytest.approx((-90, 44), abs=1)
+    assert r["signal_ahead_m"] == pytest.approx(45, abs=1) and (r["signal_ahead_seen"], r["signal_ahead_at"]) == ("LTA+OSM", "junction")
+    assert r["stop_line_ahead_m"] == pytest.approx(45, abs=1) and np.isnan(r["stop_line_behind_m"])       # the other carriageway's line is ignored
+    assert r["junction_ahead_m"] == pytest.approx(60, abs=1) and np.isnan(r["junction_behind_m"])          # a service road is not a junction
+    assert r["crossing_m"] == pytest.approx(48, abs=1) and r["crossing_type"] == "signals" and r["junction_position"] == "just before"
+    assert r["mouth_line"] == "yes" and r["pole_to_kerb_m"] == pytest.approx(1.4, abs=0.1)
+    assert sorted(c[0] for c in claims) == ["D1", "Y"]
+
+
+def test_whole_chain_on_an_in_lane_stop_with_a_bus_zone():
+    r, claims = sl.describe(street(bay=False, box=True, busway=False), "10001")
+    assert (r["kerb_type"], r["mouth_line"], r["osm_bus_lane"]) == ("in-lane", "no", False)
+    assert [(c[0], round(c[5]), round(c[6])) for c in claims] == [("S", -18, 0)]
+
+
+def test_pole_on_the_wrong_carriageway_gives_way_to_the_osm_node():
+    ctx = street(lta_at=(0.0, -12.0)); site, info = sl.locate(ctx, "10001")
+    assert info["position_from"] == "OSM" and info["osm_same_carriageway"] == "no" and site.d_pole > 0
+
+
+def test_osm_node_at_the_bay_beats_a_pole_40_m_past_it_unless_the_bay_is_taken():
+    ctx = street(lta_at=(-60.0, 4.6)); site, info = sl.locate(ctx, "10001")
+    assert info["position_from"] == "OSM" and info["osm_along_m"] == pytest.approx(60, abs=1) and "bay" in info["position_why"]
+    ctx.lta["10002"] = np.array([-5.0, 8.6]); ctx.stop_codes = list(ctx.lta); ctx.stop_tree = shapely.STRtree(shapely.points(np.array(list(ctx.lta.values()))))
+    assert sl.locate(ctx, "10001")[1]["position_from"] == "LTA"
+
+
+def test_traffic_keeps_left_and_the_route_direction_counts():
+    ctx = street(); m = sl.match_road(ctx.roads, (0, 5), "MAIN ROAD", [np.array([1.0, 0.0])])
+    assert ctx.roads.way_id[ctx.roads.w[m["edge"]]] == 1 and m["left"] and m["same_name"] and m["agree"] == pytest.approx(1)
+    m = sl.match_road(ctx.roads, (0, -7), "MAIN ROAD", [np.array([-1.0, 0.0])])           # between the two: the routes run west
+    assert ctx.roads.way_id[ctx.roads.w[m["edge"]]] == 4
+
+
+def test_walk_stays_on_the_road_and_stops_at_its_end():
+    r = street().roads; m = sl.match_road(r, (0, 5), "MAIN ROAD", [np.array([1.0, 0.0])]); pts, met = r.walk(m["edge"], m["foot"], 2000)
+    assert np.allclose([p[1] for p in pts], 0) and met[-1][0] == pytest.approx(700)
+
+
+def test_route_directions_point_from_stop_to_stop():
+    r = pd.DataFrame({"ServiceNo": "1", "Direction": 1, "StopSequence": [1, 2, 3], "BusStopCode": ["a", "b", "c"]})
+    d = sl.route_directions(r, {"a": (0, 0), "b": (0, 10), "c": (10, 10)})
+    assert sorted(map(tuple, np.round(d["b"], 6))) == [(0.0, 1.0), (1.0, 0.0)] and len(d["a"]) == 1
+
+
+# ---------------------------------------------------------------- the check by eye
+def table(n=400):
+    codes = [f"{10000 + i}" for i in range(n)]; rng = np.random.default_rng(1)
+    return pd.DataFrame({"stop": codes, "status": "ok", "kerb_type": rng.choice(["bay", "in-lane"], n), "set_back_m": 1.0,
+                         "road_class": rng.choice(["primary", "tertiary", "residential"], n), "heading_deg": 0.0})
+
+
+def test_check_sample_leaves_out_development_stops_and_is_repeatable():
+    t = table(); a, b = ck.sample(t, 60, 5), ck.sample(t, 60, 5)
+    assert a.equals(b) and len(a) == 60 and not a.stop.map(sl.is_development).any()
+    assert a.group.value_counts().min() == a.group.value_counts().max() == 10          # six groups of equal size
+    assert not ck.sample(t, 60, 6).stop.equals(a.stop) and list(a.number) == list(range(1, 61))
+
+
+def test_wilson_interval_known_value():
+    assert ck.wilson(45, 50) == pytest.approx((0.7864, 0.9565), abs=1e-4)
+
+
+def test_agreement_is_weighted_by_the_size_of_the_groups():
+    est, lo, hi = ck.stratified([1, 1, 1, 1, 0, 0, 0, 0], list("aaaabbbb"), [900] * 4 + [100] * 4)
+    assert est == pytest.approx(0.9) and lo < 0.9 < hi
+
+
+def test_score_counts_cannot_tell_apart_and_lists_disagreements():
+    t = pd.DataFrame({"stop": list("abcd"), "kerb_type": ["bay", "bay", "in-lane", "lane added"], "set_back_m": 3.0, "road_class": "primary"})
+    key = pd.DataFrame({"number": [1, 2, 3, 4], "stop": list("abcd"), "group": "g", "group_size": 10})
+    lab = pd.DataFrame({"number": [1, 2, 3, 4], "label": ["bay", "in-lane", "cannot tell", "in-lane"], "note": ""})
+    s = ck.score(t, key, lab)
+    assert (s["labelled"], s["cannot_tell"], s["bay_or_not"]["agree"], s["bay_or_not"]["of"], s["all_classes"]["agree"]) == (4, 1, 2, 3, 1)
+    assert s["bay"]["predicted_only"] == 1 and [d["stop"] for d in s["disagreements"]] == ["b", "d"]
