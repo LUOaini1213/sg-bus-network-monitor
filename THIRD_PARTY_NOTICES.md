@@ -26,3 +26,14 @@ available under the terms of the Singapore Open Data Licence version 1.0:
 Stop positions and the walking network contain data from OpenStreetMap,
 © OpenStreetMap contributors, under the Open Database License 1.0:
 <https://www.openstreetmap.org/copyright>.
+
+## Other sources of `data/reference/`
+
+- `lta_stop_design_rules.csv` restates numbers from two published documents of the
+  Land Transport Authority, with the page of each: Civil Design Criteria
+  E/GD/09/106/A3 (December 2025) and Infrastructure Design Criteria Volume C
+  E/GD/09/130/VOLC/A1 (November 2022). The documents remain LTA's; use them, not
+  this file, for design work.
+- `stops_with_b_signal_second_hand.csv` and `bus_hub_stops_second_hand.csv` hold
+  only stop codes and short stop names from <https://landtransportguru.net>, read
+  on 25 December 2026. They are second-hand and incomplete, and serve as a check.
