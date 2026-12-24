@@ -196,6 +196,45 @@ def test_a_bay_behind_a_long_island_keeps_its_own_kerb():
     assert sl.kerbs(k, d, [13.5, 13.5, 5.5])["left"][130] == 12.0
 
 
+def test_a_median_that_ends_does_not_hand_over_to_the_left_kerb():
+    # one lane beside a median that ends 13 m after the stop; there the left kerb comes back to within 4 m of its line
+    left = np.interp(S, [-36, -12, 8, 22], [-0.3, 3.0, 3.9, -0.3]); k, d = lines_at([(left, -130, 110), (-4.0, -130, 13), (-10.6, -130, 110)])
+    got = sl.kerbs(k, d, [7.1]); r = sl.set_back(got)
+    assert np.allclose(got["left"][S >= 22], -0.3) and not (np.abs(got["right"] + 0.3) < 0.5).any() and r["kerb_type"] == "bay"
+
+
+def named(offsets):
+    """lines_at plus the line number of each crossing; offsets carry (y, first, last, line)"""
+    k, d = lines_at([o[:3] for o in offsets]); return k, d, np.concatenate([np.full(int(((S >= a) & (S <= b)).sum()), i) for _, a, b, i in offsets])
+
+
+def test_a_strip_between_two_sides_of_one_kerb_line_is_a_divider():
+    # road -7.5..0, divider 0..4.3 (one kerb line around it), road 4.3..11.6 with the pole at its left kerb
+    k, d, line = named([(-7.5, -20, 20, 0), (0.0, -20, 20, 1), (4.3, -20, 20, 1), (11.6, -20, 20, 2)]); q = np.arange(-20, 21); lanes = np.r_[q, q], np.r_[q * 0 + 8.0, q * 0 - 3.5]
+    assert sl.carriageway(k, d, 10.6, line, lanes)[1:3] == (11.6, 4.3)
+    assert sl.carriageway(k, d, 10.6, line, (np.empty(0), np.empty(0)))[1:3] == (4.3, 0.0)           # no paint anywhere: nothing to go by
+    k, d, line = named([(-4.0, -20, 20, 0), (5.5, -20, 20, 1), (7.3, -20, 20, 2), (12.7, -20, 20, 3)])
+    assert sl.carriageway(k, d, 13.0, line, (q, q * 0 + 1.0))[1] == 12.7                             # a side strip of one lane has no lane line either
+
+
+def test_a_wide_road_with_a_painted_median_is_one_road():
+    k, d = lines_at([(-23.0, -20, 20), (9.6, -20, 20)])
+    assert sl.carriageway(k, d, 14.0)[1:3] == (9.6, -23.0)
+
+
+@pytest.mark.parametrize("lta, osm", [((0.0, 8.6), (0.0, 9.0)), ((0.0, 4.0), (0.0, 3.9)), ((0.0, -1.5), (0.0, -1.5))])
+def test_a_former_kerb_across_the_mouth_does_not_hide_the_bay(lta, osm):
+    r, _ = sl.describe(street(old_kerb=True, lta_at=lta, osm_at=osm), "10001")         # pole behind the bay, at the former kerb, on the road
+    assert (r["kerb_type"], r["straight_m"], r["lanes"], r["lanes_from"]) == ("bay", 18, 2, "LTA markings") and r["set_back_m"] == pytest.approx(3.7, abs=0.1)
+
+
+def test_a_line_behind_a_bay_does_not_make_the_bay_deeper():
+    ctx = street(); behind = shapely.linestrings([(-46, 3.5), (-17, 9.9), (1, 9.9), (25, 3.5)])
+    ctx.kerb = sl.Layer(list(shapely.linestrings([[(-400, 3.5), (-42, 3.5), (-17, 7.2)], [(-17, 7.2), (1, 7.2), (1, 7.2)]])) + [shapely.linestrings([(1, 7.2), (21, 3.5), (400, 3.5)]), behind, shapely.linestrings([(-400, -3.5), (400, -3.5)])])
+    r, _ = sl.describe(ctx, "10001")
+    assert r["kerb_type"] == "bay" and r["set_back_m"] == pytest.approx(3.7, abs=0.1)
+
+
 def test_small_islands_are_told_from_medians_and_kerbs():
     ring = lambda x, w: shapely.linestrings([(0, 0), (x, 0), (x, w), (0, w), (0, 0)])
     got = sl.small_islands([ring(30, 0.6), ring(200, 1.5), ring(30, 12), shapely.linestrings([(0, 0), (30, 0)])])
@@ -256,6 +295,11 @@ def test_bus_lane_kind_break_start_and_end():
         r = sl.bus_lane(cross((code, 0.0, -60, 40)), FLAT); assert (r["bus_lane"], r["bus_lane_line"]) == (kind, "broken" if code in sl.BROKEN else "solid")
 
 
+def test_a_red_line_beside_the_yellow_one_makes_a_full_day_lane():
+    r = sl.bus_lane(cross(("L", 0.0, -60, 40), ("L", 0.1, -60, 40), ("Q1", -0.3, -60, 40)), FLAT)
+    assert (r["bus_lane"], r["bus_lane_line"]) == ("full-day", "solid")
+
+
 def test_yellow_band_on_the_kerb_and_box_outline_are_not_a_bus_lane():
     assert sl.bus_lane(cross(("L", 3.2, -60, 40)), FLAT)["bus_lane"] == "none"
     assert sl.bus_lane(cross(("L", 0.4, -18, 0)), FLAT, skip=[0])["bus_lane"] == "none"
@@ -278,6 +322,21 @@ def test_box_outline_in_one_piece_or_three():
     parts = [(-18, 3.4), (-18, 0.6)], [(-18, 0.6), (0, 0.6)], [(0, 0.6), (0, 3.4)]
     for code, lines in (painted(("G", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)])), painted(*[("G", q) for q in parts])):
         assert sl.boxes(code, lines, FLAT)[0]["code"] == "G"        # outline painted, but not coded as a bus zone
+
+
+@pytest.mark.parametrize("deep, by_code", [(1.3, {"S": True, "G": False}), (2.8, {"S": True, "G": True}), (5.6, {"S": True, "G": False}), (7.0, {"S": False, "G": False})])
+def test_code_s_needs_no_standard_depth_other_yellow_lines_do(deep, by_code):
+    for c, expected in by_code.items():
+        code, lines = painted((c, [(-18, 3.4), (-18, 3.5 - deep), (0, 3.5 - deep), (0, 3.4)]))
+        assert bool(sl.boxes(code, lines, FLAT)) == expected, c
+
+
+def test_a_line_of_code_s_along_the_kerb_is_reported_apart():
+    code, lines = painted(("S", [(-17, 3.4), (1, 3.4)]), ("G", [(-40, 3.2), (30, 3.2)]), ("S", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]))
+    z, = sl.kerb_bands(code, lines, FLAT)
+    assert (z["src"], z["from"], z["to"]) == ([0], -17, 1)
+    t = sl.settle([{"stop": "1", "status": "ok"}, {"stop": "2", "status": "ok"}], [("band", 0, "1", 0.0, "S", -17.0, 1.0), ("band", 0, "2", 9.0, "S", -57.0, -39.0)])
+    assert t.bus_zone_kerb_m["1"] == 18 and np.isnan(t.bus_zone_kerb_m["2"]) and list(t.bus_zone) == ["no", "no"]
 
 
 def test_a_yellow_line_that_touches_a_bus_zone_does_not_lengthen_it():
@@ -335,7 +394,7 @@ def test_shelter_from_roof_number(roof, expected):
 
 
 # ---------------------------------------------------------------- a small street
-def street(bay=True, box=False, osm_at=(0.0, 9.0), lta_at=(0.0, 8.6), busway=True):
+def street(bay=True, box=False, osm_at=(0.0, 9.0), lta_at=(0.0, 8.6), busway=True, old_kerb=False):
     """Main Rd runs east along y = 0 as a one-way road of two 3.5 m lanes; Cross St meets it at x = 60, with signals.
     The kerb stops at the corner of Cross St. All answers can be read off the numbers below."""
     x = list(range(-700, 701, 20)); node = {v: 1000 + 10 * i for i, v in enumerate(x)}
@@ -350,6 +409,7 @@ def street(bay=True, box=False, osm_at=(0.0, 9.0), lta_at=(0.0, 8.6), busway=Tru
     roads = sl.Roads(pd.DataFrame([(w, json.dumps(t), r) for w, t, r in ways], columns=["way", "tags", "refs"]), nodes, tagged)
     left = [(-400, 3.5), *([(-42, 3.5), (-17, 7.2), (1, 7.2), (21, 3.5)] if bay else []), (50, 3.5), (54, 5), (56, 20)]
     kerb = [left, [(64, 20), (66, 5), (70, 3.5), (400, 3.5)], [(-400, -3.5), (400, -3.5)], [(-400, -10.5), (400, -10.5)], [(-400, -17.5), (400, -17.5)]]
+    kerb += [[(-42, 3.5), (21, 3.5)]] if old_kerb else []
     mark = [("L", [(-90, 0), (30, 0)]), ("A1", [(30, 0), (44, 0)]), ("B", [(-400, 0), (-90, 0)]), ("J", [(45, -3.4), (45, 3.4)]), ("A4", [(48, -3.5), (48, 3.5)]), ("A4", [(51, -3.5), (51, 3.5)]),
             ("J", [(-130, -17), (-130, -11)]), ("J", [(30, -1.0), (30, -0.2)])]          # the last two: other carriageway; a short dash
     if bay:
@@ -388,8 +448,31 @@ def test_whole_chain_on_an_in_lane_stop_with_a_bus_zone():
 
 def test_mouth_line_must_leave_the_kerb_beside_the_stop():
     ctx = street(bay=False)
-    for line, expected in (([(-30, 3.2), (15, 3.2)], "no"), ([(-30, 3.4), (-15, 0.8), (2, 0.8), (15, 3.4)], "yes")):
-        ctx.mark = sl.Layer([shapely.linestrings(line)], ["A"]); assert sl.mouth_line(ctx, sl.locate(ctx, "10001")[0].measure(ctx)) == expected
+    for line, expected in (([(-30, 3.2), (15, 3.2)], False), ([(-30, 3.4), (-15, 0.8), (2, 0.8), (15, 3.4)], True)):
+        ctx.mark = sl.Layer([shapely.linestrings(line)], ["A"]); got = sl.mouth_line(ctx, sl.locate(ctx, "10001")[0].measure(ctx)); assert (got is not None) == expected
+    assert got[S == 0] == pytest.approx(0.8) and np.isnan(got[S == 20])
+
+
+def test_give_way_marks_lie_in_the_next_lane_and_never_on_the_other_half_of_the_road():
+    ctx = street(bay=False); ctx.mark = sl.Layer(list(shapely.linestrings([[(5, -1.8), (23, -1.8)], [(3, -3.3), (3, -0.4)]])), ["Y", "D1"]); site = sl.locate(ctx, "10001")[0].measure(ctx)
+    assert [x[1] for x in sl.give_way(ctx, site, FLAT, 7.0)] == ["Y", "D1"]        # second lane beside a bus that stops in the first
+    assert sl.give_way(ctx, site, FLAT, 3.5) == []                                  # one lane each way: the mark is on the other half
+    assert sl.give_way(ctx, site, FLAT + 2.0, 12.0) == []                           # third lane
+
+
+def test_lanes_are_counted_from_line_a_where_the_kerb_alone_is_unclear():
+    ctx = street(bay=False); ctx.kerb = sl.Layer([shapely.linestrings([(-400, 3.5), (-76, 3.5), (-70, 6.9), (56, 6.9), (62, 3.5), (400, 3.5)]), shapely.linestrings([(-400, -3.5), (400, -3.5)])])
+    ctx.mark = sl.Layer(list(shapely.linestrings([[(-76, 3.5), (62, 3.5)], [(-400, 0), (400, 0)]])), ["A", "B"]); ctx.mark_long = np.ones(2, bool)
+    r, _ = sl.describe(ctx, "10001")
+    assert (r["kerb_type"], r["mouth_line"], r["lanes"], r["lanes_from"]) == ("unclear", "yes", 2, "LTA markings")
+
+
+def test_one_lane_where_osm_has_three_is_a_cut_strip():
+    ctx = street(); ctx.mark = sl.Layer([shapely.linestrings([(-400, 0), (400, 0)])], ["F"]); ctx.mark_long = np.ones(1, bool)       # lane line coded as centre line
+    for t in ctx.roads.tags:
+        t["lanes"] = "3"
+    r, _ = sl.describe(ctx, "10001")
+    assert (r["lanes_marked"], r["osm_lanes"], r["lanes"], r["lanes_from"]) == (1, 3, 3, "OSM tag")
 
 
 def test_pole_on_the_wrong_carriageway_gives_way_to_the_osm_node():

@@ -56,6 +56,7 @@ BUS_LANE_WINDOW = 100  # metres each way in which a bus lane's start or end is r
 LO, HI = -130, 110     # stretch of kerb examined, metres from the stop
 POLE_REACH = 10.0      # a left kerb further than this from both LTA's pole and the OSM node is not the stop's kerb: some
                        # new roads and most interchanges are not in LTA's kerb layer
+WIDEST_ROAD = 40.0     # metres between two kerbs of one road: five lanes each way and a painted median
 POLE_SLACK = 15        # the pole may be this far outside the straight part and still belong to the bay
 LONGEST_BAY = 50.0     # LTA's longest single bay has 46 m of straight kerb; 4 m allowed for reading it off the kerb line
 MAX_ROOM = 110.0       # longest set-back that is still a bay: LTA's largest set (32 + 10 + 46 m straight) plus tapers
@@ -288,20 +289,27 @@ def cross_stations(piece, s, d, lo=LO, hi=HI):
 
 
 # ============================================================ kerbs beside the stop
-def carriageway(k, d, stands, first=-12, last=3):
+def carriageway(k, d, stands, line=None, lanes=None, first=-12, last=3):
     """The strip between two kerbs that the stop is served from. -> (station, left kerb, right kerb, cost) or None
 
     ``stands``: offset of the stop position, or of several; the best fit counts. Cost in metres: 1.5 x the distance from
     the road line to the strip, the distance from the position to the strip's left kerb (1.3 x when the position is on
     the road side), and 5 for every other kerb between the two.
+    ``line``: source line of each crossing, ``lanes``: stations and offsets of painted lane lines. A strip with the same
+    kerb line on both sides and no lane line inside, while another strip here has one, is a central divider, not a road.
     """
     best = None
     for q in range(first, last + 1):
-        c = np.sort(d[k == q])
-        if not len(c):
+        o = np.flatnonzero(k == q); o = o[np.argsort(d[o], kind="stable")]
+        if not len(o):
             continue
-        c = c[np.r_[True, np.diff(c) > 0.3]]
-        for a, b in [(-np.inf, c[0])] + [(a, b) for a, b in zip(c[:-1], c[1:]) if 2.8 <= b - a <= 32]:
+        o = o[np.r_[True, np.diff(d[o]) > 0.3]]; c = d[o]; name = np.arange(len(o)) if line is None else line[o]
+        strips = [(-np.inf, c[0], False)] + [(a, b, u == v) for a, b, u, v in zip(c[:-1], c[1:], name[:-1], name[1:]) if 2.8 <= b - a <= WIDEST_ROAD]
+        paint = np.empty(0) if lanes is None else lanes[1][np.abs(lanes[0] - q) <= 6]
+        painted = [bool(np.any((paint > a + 1.5) & (paint < b - 1.5))) for a, b, _ in strips]
+        for (a, b, wraps), has in zip(strips, painted):
+            if wraps and not has and any(painted):
+                continue
             fit = min((p - b if p >= b else 1.3 * (b - p)) + 5 * np.sum((c > min(b, p) + 0.5) & (c < max(b, p) - 0.5)) for p in np.atleast_1d(stands))
             cost = 1.5 * max(a, -b, 0.0) + fit + 0.05 * abs(q + 3) + 3 * np.isinf(a)
             if best is None or cost < best[3]:
@@ -309,10 +317,10 @@ def carriageway(k, d, stands, first=-12, last=3):
     return best
 
 
-def follow_kerb(k, d, q0, d0, floor=None, jump=5.0, lo=LO, hi=HI):
+def follow_kerb(k, d, q0, d0, floor=None, jump=5.0, longest=60, lo=LO, hi=HI):
     """Offset of the kerb through (q0, d0) at every whole metre; NaN where it turns off or is missing.
 
-    From one metre to the next the kerb may move 0.6 m. When it is lost (a side road, a driveway) the next 60 m are
+    From one metre to the next the kerb may move 0.6 m. When it is lost (a side road, a driveway) the next ``longest`` m are
     searched for a line within ``jump`` m of the last steady offset that runs on for 4 m; the best has the smallest
     sideways jump plus 0.06 m per metre of gap. ``floor``: offsets at or below this are the other side of the road.
     """
@@ -349,7 +357,7 @@ def follow_kerb(k, d, q0, d0, floor=None, jump=5.0, lo=LO, hi=HI):
                     break
                 out[z - lo] = np.nan
             best = None
-            for gap in range(1, 61):
+            for gap in range(1, longest + 1):
                 z = q + step * (gap - 1)
                 if best is not None and 0.06 * gap >= best[0]:
                     break
@@ -385,23 +393,62 @@ def bridge(v, longest=40):
     return out
 
 
-def kerbs(k, d, stands):
-    """Left and right kerb offsets per station, or None when there is no kerb by the stop.
+def unbroken(k, d, q0, d0):
+    """The kerb through (q0, d0) as far as it runs on without a gap of more than 3 m."""
+    return follow_kerb(k, d, q0, d0, jump=1.8, longest=3)
+
+
+def between_meetings(one, two, q0, reach=75, touch=0.6):
+    """Stations between the last place before ``q0`` and the first after it where two kerb lines meet, or None."""
+    gap = np.abs(one - two); i = q0 - LO; u = np.flatnonzero(gap[max(i - reach, 0):i + 1] <= touch); v = np.flatnonzero(gap[i:i + reach + 1] <= touch)
+    return (max(i - reach, 0) + u[-1] + LO, q0 + v[0]) if len(u) and len(v) else None
+
+
+def crossings_of(k, d, course, span):
+    """Mask of the crossings that belong to the line ``course`` strictly between two stations."""
+    return (k > span[0]) & (k < span[1]) & (np.abs(d - course[np.clip(k, LO, HI) - LO]) < 0.3)
+
+
+def old_kerb(k, d, start):
+    """Some new bays have the former straight kerb still drawn across their mouth. -> (its crossings as a mask, station and
+    offset of the bay's own kerb), or None
+
+    Seen from the line taken as the left kerb: a second line, at most 8 m behind it, meets it before and after the stop.
+    """
+    q0, b = start; c = np.sort(d[k == q0]); c = c[(c > b + 0.5) & (c < b + 8)]
+    if not len(c):
+        return None
+    front = unbroken(k, d, q0, b); span = between_meetings(front, unbroken(k, d, q0, float(c[0])), q0)
+    return None if span is None else (crossings_of(k, d, front, span), (q0, float(c[0])))
+
+
+def kerbs(k, d, stands, line=None, lanes=None, start=None):
+    """Left and right kerb offsets per station, or None when there is no kerb by the stop. ``start``: a known point of the
+    left kerb (station, offset); without it the strip is chosen by ``carriageway``.
 
     ``stands``: offset of the position used, then of LTA's pole and OSM's node. Normally the first one decides. A left
     kerb to the right of the road line cannot be the stop's (traffic keeps left): then the position is drawn on the road
     and the central divider was taken for the carriageway, so the other positions are asked as well.
     """
-    c = carriageway(k, d, stands[0])
-    if c is not None and c[1] < -1:
-        c = carriageway(k, d, stands)
-    if c is None:
-        return None
-    q0, b, a, cost = c; right = np.full(len(STN), np.nan)
+    if start is None:
+        c = carriageway(k, d, stands[0], line, lanes)
+        if c is not None and c[1] < -1:
+            c = carriageway(k, d, stands, line, lanes)
+        if c is None:
+            return None
+        q0, b, a, _ = c
+    else:
+        q0, b = start; c = d[(k == q0) & (d < b - 2.8)]; a = float(c.max()) if len(c) else -np.inf
+    right = np.full(len(STN), np.nan)
     if np.isfinite(a):
-        right = -without_notches(follow_kerb(k, -d, q0, -a, jump=4.0))
+        own, other = unbroken(k, d, q0, b), -unbroken(k, -d, q0, -a); span = between_meetings(own, other, q0)
+        if span:                                           # former kerb across the mouth of the bay the stop stands in
+            keep = ~crossings_of(k, d, other, span)
+            return kerbs(k[keep], d[keep], stands, start=(q0, b))
+        # what runs on from the stop without a break is the left kerb; it cannot be the right one too (where a median ends)
+        right = -without_notches(follow_kerb(k, -d, q0, -a, np.nan_to_num(2.4 - own, nan=-np.inf), jump=4.0))
     floor = np.nan_to_num(bridge(right) + 2.4, nan=-np.inf)
-    return {"left": without_notches(follow_kerb(k, d, q0, b, floor)), "right": right, "cost": cost}
+    return {"left": without_notches(follow_kerb(k, d, q0, b, floor)), "right": right, "start": (q0, b)}
 
 
 # ============================================================ set-back
@@ -616,8 +663,10 @@ class Site:
         self.frame = Frame(smooth_line(line[i]), self.pt)
         self.d_pole = float(self.frame.sd([self.pt])[1][0])
         src, a, b, piece = ctx.kerb.near(self.frame, 34); self.kerb_lines = (src, a, b, piece)
-        self.k, self.d, _, _ = cross_stations(piece, a, b)
-        s, d = self.frame.sd(self.stands); self.kerbs = kerbs(self.k, self.d, np.r_[self.d_pole, d[np.abs(s) <= 60]])
+        self.k, self.d, _, at = cross_stations(piece, a, b); self.lines, self.cross = marks(ctx, self)
+        s, d = self.frame.sd(self.stands); lane = np.isin(self.cross["code"], list(LANE_CODES) + ["E", "F", "H"])
+        self.offsets = np.r_[self.d_pole, d[np.abs(s) <= 60]]; self.lane_lines = self.cross["q"][lane], self.cross["d"][lane]
+        self.line = src[at]; self.kerbs = kerbs(self.k, self.d, self.offsets, self.line, self.lane_lines)
 
     def fit_of_position(self):
         """Lower is better: how well this position sits just behind the left kerb of its road."""
@@ -644,7 +693,11 @@ class Site:
         if not hasattr(self, "sb"):
             seen = self.kerbs is not None and np.isnan(self.kerbs["left"][-30 - LO:21 - LO]).mean() <= 0.6 and self.near_kerb()
             self.sb = set_back(self.kerbs) if seen else {"kerb_type": "unknown", "depth": None}
-            self.lines, self.cross = marks(ctx, self)
+            old = old_kerb(self.k, self.d, self.kerbs["start"]) if seen and self.sb["kerb_type"] != "bay" else None
+            if old is not None:
+                again = kerbs(self.k[~old[0]], self.d[~old[0]], self.offsets, start=old[1]); sb = set_back(again)
+                if sb["kerb_type"] == "bay":
+                    self.kerbs, self.sb = again, sb
             self.boxes = boxes(ctx.mark.code, self.lines, bridge(self.kerbs["left"], 60)) if seen else []
         return self
 
@@ -723,9 +776,10 @@ def boxes(code, lines, left, touch=0.8):
     """Yellow outlines painted against the left kerb. -> list of dicts: src (source lines), code, from, to
 
     One outline may be one line or several (long side and two ends, not always with the same code), so lines whose ends
-    touch are joined first. An outline starts at the kerb, reaches 1.8 to 5 m into the road, is 5 to 70 m long and has a
-    long side at least 1.6 m from the kerb. Two separate end bars of code S less than 60 m apart also make one.
-    ``code`` is S when any part is coded S (bus zone), otherwise the commonest code of the parts.
+    touch are joined first. An outline starts at the kerb, is 5 to 70 m long and has a long side out in the road: 1.8 to
+    5.2 m from the kerb, or 1 to 6 m when it is coded S (bus zone), because that code has no other meaning. Two separate
+    end bars of code S less than 60 m apart also make one. ``code`` is S when any part is coded S, otherwise the commonest
+    code of the parts.
     """
     src, s, d = lines; part = []
     for i in np.unique(src):
@@ -735,7 +789,8 @@ def boxes(code, lines, left, touch=0.8):
         if x.min() < LO + 2 or x.max() > HI - 2 or np.ptp(x) > 70:
             continue
         off = left[np.round(x).astype(int) - LO] - y                 # metres from the kerb into the road
-        if np.isnan(off).mean() < 0.5 and np.nanmin(off) > -1.2 and 1.4 <= np.nanmax(off) <= 5.2:
+        least, most = (1.0, 6.0) if code[i] == "S" else (1.4, 5.2)
+        if np.isnan(off).mean() < 0.5 and np.nanmin(off) > -1.2 and least <= np.nanpercentile(off, 90) <= most:
             part.append((i, x, y, off))
     group = list(range(len(part)))
     for i in range(len(part)):
@@ -750,8 +805,8 @@ def boxes(code, lines, left, touch=0.8):
         size = np.ptp(x); codes = [code[q[0]] for q in p]; one = "S" if "S" in codes else max(set(codes), key=codes.count)
         own = np.concatenate([q[1] for q, c in zip(p, codes) if c == one]); own = own if np.ptp(own) >= 5 else x    # not a yellow line that touches it
         box = {"src": [int(q[0]) for q in p], "code": one, "from": float(own.min()), "to": float(own.max())}
-        side = len(np.unique(np.round(x[off >= 1.6]))) / max(size, 1)
-        if np.nanmin(off) <= 1.5 and np.nanmax(off) >= 1.8 and size >= 5 and side >= 0.5:
+        deep = np.nanpercentile(off, 90); side = len(np.unique(np.round(x[off >= 0.55 * deep]))) / max(size, 1)
+        if np.nanmin(off) <= 1.5 and deep >= (1.0 if one == "S" else 1.8) and size >= 5 and side >= 0.5:
             out.append(box)
         elif one == "S" and size < 5 and np.nanmax(off) >= 1.8:
             bars.append(box)
@@ -762,6 +817,17 @@ def boxes(code, lines, left, touch=0.8):
             out.append({"src": a["src"] + b["src"], "code": "S", "from": a["from"], "to": b["to"]}); bars = bars[2:]
         else:
             bars = bars[1:]
+    return out
+
+
+def kerb_bands(code, lines, left):
+    """Lines of code S painted along the kerb itself, mostly at the back of a bay: at most 1 m from it. Same dicts as boxes."""
+    src, s, d = lines; out = []
+    for i in np.unique(src):
+        if code[i] == "S":
+            m = src == i; x, y = s[m], d[m]; off = np.abs(left[np.clip(np.round(x).astype(int), LO, HI) - LO] - y)
+            if np.ptp(x) >= 5 and np.isnan(off).mean() < 0.5 and np.nanpercentile(off, 90) <= 1.0:
+                out.append({"src": [int(i)], "code": "S", "from": float(x.min()), "to": float(x.max())})
     return out
 
 
@@ -803,6 +869,7 @@ def bus_lane(cross, left, skip=(), window=BUS_LANE_WINDOW):
     """Bus lane beside the left edge: its kind at the stop, solid or broken there, where it starts and ends.
 
     Codes L, Q, Q1 (solid) and A1, A6, Q2 (broken: other traffic may enter to turn), 2.3 to 5.4 m from the left edge.
+    A full-day lane is drawn as a yellow line and a red one side by side, so a red line decides.
     The same code L is also used for bus boxes and for the yellow band on the platform kerb; those are left out.
     """
     out = {"bus_lane": "none", "bus_lane_line": "", "bus_lane_starts_m": np.nan, "bus_lane_ends_m": np.nan}
@@ -816,7 +883,8 @@ def bus_lane(cross, left, skip=(), window=BUS_LANE_WINDOW):
     gap = [max(a, -12 - b, 0) for a, b in runs]
     if not runs or min(gap) > window:
         return out
-    a, b = runs[int(np.argmin(gap))]; on = (q >= a) & (q <= b); kinds = [BUS_LANE[c] for c in code[on]]; kind = max(set(kinds), key=kinds.count)
+    a, b = runs[int(np.argmin(gap))]; on = (q >= a) & (q <= b); red = np.array([BUS_LANE[c] == "full-day" for c in code[on]])
+    kind = "full-day" if len(np.unique(q[on][red])) >= 0.3 * len(np.unique(q[on])) else "normal"
     if min(gap) <= 3:
         here = code[on & (q >= -15) & (q <= 3)]; here = here if len(here) else code[on]
         out.update(bus_lane=kind, bus_lane_line="broken" if np.isin(here, list(BROKEN)).mean() > 0.5 else "solid")
@@ -831,7 +899,8 @@ def bus_lane(cross, left, skip=(), window=BUS_LANE_WINDOW):
 
 def mouth_line(ctx, site):
     """Broken white line A (edge of the carriageway beside a lay-by or bus bay) that leaves the kerb before the stop and
-    meets it again after it. Independent evidence for a bay: the kerb test does not use it. -> yes / no"""
+    meets it again after it. Independent evidence for a bay: the kerb test does not use it. -> its offsets per station
+    (NaN elsewhere), or None"""
     src, s, d = site.lines; left = bridge(site.kerbs["left"], 60)
     for i in np.unique(src):
         if ctx.mark.code[i] == "A":
@@ -841,20 +910,22 @@ def mouth_line(ctx, site):
             q = np.round(x[ok]).astype(int); off = left[q - LO] - y[ok]; near = off[(q >= -15) & (q <= 3)]
             a, b = off[q <= q.min() + 3], off[q >= q.max() - 3]
             if len(near) and np.nanmedian(near) >= 2.0 and np.nanmin(np.abs(a), initial=9) <= 1.5 and np.nanmin(np.abs(b), initial=9) <= 1.5:
-                return "yes"
-    return "no"
+                j = np.argsort(x[ok]); return np.interp(STN, x[ok][j], y[ok][j], left=np.nan, right=np.nan)
+    return None
 
 
-def give_way(ctx, site, left, right_reach=5.0, first=-30, last=70):
-    """Give-way-to-buses marks in the lane beside the stop: yellow box Y and double line D1 (code meanings: GIS Data
-    Hub specification V2.9). -> [(source line, code, from, to)]"""
-    src, s, d = site.lines; out = []
+def give_way(ctx, site, left, strip, first=-30, last=70):
+    """Give-way-to-buses marks beside the stop: yellow box Y and double line D1 (code meanings: GIS Data Hub specification
+    V2.9). They lie in the lane next to the bus: the first one beside a bay, the second one beside a bus that stops in
+    the first. So the middle of the mark is at most 6.5 m from the left edge and within the ``strip`` of lanes in the bus's
+    direction. -> [(source line, code, from, to)]"""
+    src, s, d = site.lines; out = []; reach = min(6.5, strip + 0.5) if strip == strip else 5.0
     for i in np.unique(src):
         c = ctx.mark.code[i]
         if c not in ("Y", "D1"):
             continue
         m = src == i; x, y = float(np.mean(s[m])), float(np.mean(d[m]))
-        if first <= x <= last and -1.0 <= left[int(round(x)) - LO] - y <= right_reach:
+        if first <= x <= last and -1.0 <= left[int(round(x)) - LO] - y <= reach:
             out.append((int(i), c, float(s[m].min()), float(s[m].max())))
     return out
 
@@ -996,18 +1067,23 @@ def describe(ctx, code):
     near = site.kerbs["left"][-8 - LO:5 - LO]
     row["pole_to_kerb_m"] = float(site.d_pole - np.nanmedian(near)) if not np.isnan(near).all() else np.nan
     row["kerb_seen"] = float(1 - np.isnan(site.kerbs["left"][-60 - LO:51 - LO]).mean())
-    edge = left_edge(site); skip = [i for z in site.boxes for i in z["src"]]
+    edge = left_edge(site); skip = [i for z in site.boxes for i in z["src"]]; mouth = mouth_line(ctx, site)
+    if mouth is not None and site.sb["kerb_type"] != "bay":
+        edge = np.fmin(edge, mouth)                        # LTA's line A is the edge of the carriageway, whatever the kerb does
     n, _, strip = count_lanes(site.cross, edge, bridge(site.kerbs["right"], 60), tag["two_way"], ctx.mark_long, skip)
     row.update(lanes_marked=n, strip_m=strip)
-    # over 5.5 m without any lane line, or over 7 m a lane: a line is missing from the layer, so take OSM's number
-    if n == n and not (osm_lanes == osm_lanes and strip / n > (5.5 if n == 1 else 7.0)):
+    # over 5.5 m without any lane line, or over 7 m a lane: a line is missing from the layer; one lane where OSM has three or
+    # more: the strip is cut short by a lane line coded as centre line or by lines of a viaduct. Both times take OSM's number.
+    if n == n and not (osm_lanes == osm_lanes and (strip / n > (5.5 if n == 1 else 7.0) or n == 1 and osm_lanes >= 3)):
         row.update(lanes=n, lanes_from="LTA markings")
-    row.update(bus_lane(site.cross, edge, skip)); row["mouth_line"] = mouth_line(ctx, site)
+    row.update(bus_lane(site.cross, edge, skip)); row["mouth_line"] = "no" if mouth is None else "yes"
     claims = []
-    for kind, pick in (("S", nearest_box([z for z in site.boxes if z["code"] == "S"])), ("other", nearest_box([z for z in site.boxes if z["code"] != "S"]))):
+    band = kerb_bands(ctx.mark.code, site.lines, bridge(site.kerbs["left"], 60))
+    for kind, pick in (("S", nearest_box([z for z in site.boxes if z["code"] == "S"])), ("other", nearest_box([z for z in site.boxes if z["code"] != "S"])),
+                       ("band", nearest_box(band))):
         if pick:
             z, gap = pick; claims.append((kind, min(z["src"]), code, gap, z["code"], z["from"], z["to"]))
-    for i, c, a, b in give_way(ctx, site, edge):
+    for i, c, a, b in give_way(ctx, site, edge, strip):
         claims.append((c, i, code, abs(a - 7), c, a, b))
     return {**row, "status": "ok"}, claims
 
@@ -1017,7 +1093,7 @@ def settle(rows, claims):
     t = pd.DataFrame(rows).set_index("stop", drop=False)
     for c in ("bus_zone", "bus_zone_other_code", "give_way_box", "give_way_line"):
         t[c] = "" if c == "bus_zone_other_code" else np.where(t.status.eq("ok"), "no", "unknown")
-    for c in ("bus_zone_m", "bus_zone_from_m", "bus_zone_to_m", "bus_zone_other_m", "give_way_box_from_m"):
+    for c in ("bus_zone_m", "bus_zone_from_m", "bus_zone_to_m", "bus_zone_kerb_m", "bus_zone_other_m", "give_way_box_from_m"):
         t[c] = np.nan
     c = pd.DataFrame(claims, columns=["kind", "line", "stop", "gap", "code", "from", "to"])
     c = c.sort_values(["kind", "line", "gap", "stop"]).drop_duplicates(["kind", "line"]).sort_values(["kind", "stop", "gap"]).drop_duplicates(["kind", "stop"])
@@ -1025,6 +1101,8 @@ def settle(rows, claims):
         k, line, stop, gap, code, a, b = x
         if k == "S":
             t.loc[stop, ["bus_zone", "bus_zone_m", "bus_zone_from_m", "bus_zone_to_m"]] = ["yes", b - a, a, b]
+        elif k == "band":
+            t.loc[stop, "bus_zone_kerb_m"] = b - a
         elif k == "other":
             t.loc[stop, ["bus_zone_other_code", "bus_zone_other_m"]] = [code, b - a]
         elif k == "Y":
@@ -1089,8 +1167,9 @@ COLUMNS = {
     "bus_lane": ("bus lane beside the stop: none, normal, full-day, or nearby (within 100 m)", ""), "bus_lane_line": ("its line at the stop: solid or broken", ""),
     "bus_lane_starts_m": ("where the bus lane starts, if within 100 m", "m"), "bus_lane_ends_m": ("where the bus lane ends, if within 100 m", "m"),
     "osm_bus_lane": ("bus lane tagged in OpenStreetMap on the matched way", ""),
-    "bus_zone": ("yellow bus zone outline, code S, at the stop", ""), "bus_zone_m": ("length of that outline", "m"),
+    "bus_zone": ("yellow bus zone outline in the road, code S, at the stop", ""), "bus_zone_m": ("length of that outline", "m"),
     "bus_zone_from_m": ("where it starts", "m"), "bus_zone_to_m": ("where it ends", "m"),
+    "bus_zone_kerb_m": ("length of a line of code S along the kerb itself, mostly the back of a bay", "m"),
     "bus_zone_other_code": ("the same outline drawn with another yellow line code (G or L)", ""), "bus_zone_other_m": ("its length", "m"),
     "give_way_box": ("yellow box of the give-way-to-buses scheme, code Y", ""), "give_way_box_from_m": ("where that box starts", "m"),
     "give_way_line": ("give-way-to-buses lines, code D1", ""),
