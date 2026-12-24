@@ -650,7 +650,8 @@ def locate(ctx, code):
     """Choose between LTA's pole and OpenStreetMap's stop node. -> (Site or None, facts about the two positions)
 
     LTA's pole is used, except when
-    - the two lie on different carriageways and OSM's fits its road, the route direction and the kerb better, or
+    - the two lie on different carriageways and OSM's runs with the bus routes while LTA's runs against them, or, if the
+      routes do not tell, OSM's fits its road and kerb better, or
     - they are more than 10 m apart along the road and only OSM's stands at a bus bay or painted bus box that no other
       stop uses. (Neither source is better in general: see position_why in the table.)
     """
@@ -675,9 +676,10 @@ def locate(ctx, code):
                 return B, {**info, "position_from": "OSM", "position_why": "only the OSM node is at a bay or bus box"}
         return A, info
     B = Site(ctx, osm, b, both); info["osm_same_carriageway"] = "no"
-    if b["cost"] - b["dist"] + B.fit_of_position() < a["cost"] - a["dist"] + A.fit_of_position():
-        return B, {**info, "position_from": "OSM", "position_why": "the LTA pole is on another carriageway"}
-    return A, info
+    with_routes, against = max(a["agree"], b["agree"]) > 0.3, min(a["agree"], b["agree"]) < -0.3
+    better = b["agree"] > a["agree"] if with_routes and against else \
+        b["cost"] - b["dist"] + B.fit_of_position() < a["cost"] - a["dist"] + A.fit_of_position()
+    return (B, {**info, "position_from": "OSM", "position_why": "the LTA pole is on another carriageway"}) if better else (A, info)
 
 
 # ============================================================ markings beside the stop
@@ -727,7 +729,8 @@ def boxes(code, lines, left, touch=0.8):
     for g in sorted(set(group)):
         p = [part[i] for i in range(len(part)) if group[i] == g]; x = np.concatenate([q[1] for q in p]); off = np.concatenate([q[3] for q in p])
         size = np.ptp(x); codes = [code[q[0]] for q in p]; one = "S" if "S" in codes else max(set(codes), key=codes.count)
-        box = {"src": [int(q[0]) for q in p], "code": one, "from": float(x.min()), "to": float(x.max())}
+        own = np.concatenate([q[1] for q, c in zip(p, codes) if c == one]); own = own if np.ptp(own) >= 5 else x    # not a yellow line that touches it
+        box = {"src": [int(q[0]) for q in p], "code": one, "from": float(own.min()), "to": float(own.max())}
         side = len(np.unique(np.round(x[off >= 1.6]))) / max(size, 1)
         if np.nanmin(off) <= 1.5 and np.nanmax(off) >= 1.8 and size >= 5 and side >= 0.5:
             out.append(box)
@@ -977,7 +980,8 @@ def describe(ctx, code):
     edge = left_edge(site); skip = [i for z in site.boxes for i in z["src"]]
     n, _, strip = count_lanes(site.cross, edge, bridge(site.kerbs["right"], 60), tag["two_way"], ctx.mark_long, skip)
     row.update(lanes_marked=n, strip_m=strip)
-    if n == n and not (n == 1 and strip > 5.5 and osm_lanes == osm_lanes):   # one unmarked wide strip: the layer may lack the line
+    # over 5.5 m without any lane line, or over 7 m a lane: a line is missing from the layer, so take OSM's number
+    if n == n and not (osm_lanes == osm_lanes and strip / n > (5.5 if n == 1 else 7.0)):
         row.update(lanes=n, lanes_from="LTA markings")
     row.update(bus_lane(site.cross, edge, skip)); row["mouth_line"] = mouth_line(ctx, site)
     claims = []

@@ -246,6 +246,12 @@ def test_box_outline_in_one_piece_or_three():
     assert sl.boxes(code, lines, FLAT)[0]["code"] == "G"            # outline painted, but not coded as a bus zone
 
 
+def test_a_yellow_line_that_touches_a_bus_zone_does_not_lengthen_it():
+    code, lines = painted(("S", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]), ("G", [(0, 0.6), (40, 1.4)]))
+    z, = sl.boxes(code, lines, FLAT)
+    assert (z["code"], z["from"], z["to"]) == ("S", -18, 0)
+
+
 def test_lines_along_the_kerb_and_lane_lines_are_not_boxes():
     code, lines = painted(("L", [(-30, 3.2), (10, 3.2)]), ("L", [(-30, 0.0), (30, 0.0)]))
     assert sl.boxes(code, lines, FLAT) == []
@@ -360,6 +366,20 @@ def test_a_kerb_far_from_both_positions_is_not_the_stops_kerb():
     r, claims = sl.describe(street(lta_at=(0.0, 21.0), osm_at=(3.0, 20.0)), "10001")
     assert (r["status"], r["kerb_type"], claims) == ("no kerb line at the stop", "unknown", [])
     assert sl.describe(street(lta_at=(0.0, 21.0), osm_at=(3.0, 9.0)), "10001")[0]["kerb_type"] == "bay"      # OSM's node is at the kerb
+
+
+def test_the_route_direction_decides_between_two_carriageways():
+    west = [np.array([-1.0, 0.0])]; ctx = street(lta_at=(0.0, 8.6), osm_at=(0.0, -20.5)); ctx.ways = {"10001": west}      # the routes run west
+    site, info = sl.locate(ctx, "10001")
+    assert info["position_from"] == "OSM" and site.m["agree"] == pytest.approx(1)
+    ctx.ways = {"10001": [np.array([1.0, 0.0])]}
+    assert sl.locate(ctx, "10001")[1]["position_from"] == "LTA"
+
+
+def test_lanes_come_from_osm_where_the_layer_lacks_a_lane_line():
+    ctx = street(); ctx.mark = sl.Layer([shapely.linestrings([(-42, 3.5), (21, 3.5)])], ["A"]); ctx.mark_long = np.array([True])      # 7 m, no line
+    r, _ = sl.describe(ctx, "10001")
+    assert (r["lanes_marked"], r["lanes"], r["lanes_from"]) == (1, 2, "OSM tag")
 
 
 def test_osm_node_at_the_bay_beats_a_pole_40_m_past_it_unless_the_bay_is_taken():
