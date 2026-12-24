@@ -37,7 +37,7 @@ import shapely
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stop_layout as sl  # noqa: E402
-from stop_demand import buses_between, calls_at_stops  # noqa: E402
+from timetable import buses_between, calls_at_stops  # noqa: E402
 
 # ---- Limits fixed on 25 December 2026, before any turn, box or gap was counted for the screen.
 STRAIGHT = 45.0                  # degrees: a smaller change of direction is straight on; half-way between 0 and a right angle

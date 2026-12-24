@@ -86,5 +86,5 @@
   "min_mornings_per_link": 7,
   "min_valid_coverage": 0.5,
   "eligible_links": 3378,
-  "csv_sha256": "d480e35dc2482e58e00ca92b40c9ad81c751ba1354d7aa4595a54371a760072b"
+  "csv_sha256": "73c40291a76ed25a856f1baa720357d52ff431aaa373b93a67da944169265621"
 }

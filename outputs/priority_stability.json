@@ -2,718 +2,718 @@
   "summary": {
     "mornings": 14,
     "median_pairwise_top20_overlap": 0.5,
-    "median_pairwise_kendall_tau": 0.7964136310206874,
-    "combined_top20_in_daily_top20_on_half_or_more_mornings": 13
+    "median_pairwise_kendall_tau": 0.7959569371248514,
+    "combined_top20_in_daily_top20_on_half_or_more_mornings": 16
   },
   "pairs": [
     {
       "a": "2026-10-16",
       "b": "2026-10-19",
       "common_links": 3378,
-      "top20_overlap": 0.4,
-      "kendall_tau": 0.7210437895744802
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7213438310261405
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-20",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7246017559846554
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7242052447756163
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-21",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7148693901147646
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7152810098585645
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-22",
       "common_links": 3378,
-      "top20_overlap": 0.6,
-      "kendall_tau": 0.72477038658812
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7248248778122716
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-23",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.7304273515386337
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.7305165494782865
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-26",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.712930482889891
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7132128158693736
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-27",
       "common_links": 3378,
-      "top20_overlap": 0.4,
-      "kendall_tau": 0.7182688085414226
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7184612391773901
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-28",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.7185627418993131
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.719045653209713
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7198627422986974
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7200807683236398
     },
     {
       "a": "2026-10-16",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7171003558304845
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7171768840850477
     },
     {
       "a": "2026-10-16",
       "b": "2026-11-02",
       "common_links": 3378,
       "top20_overlap": 0.4,
-      "kendall_tau": 0.7060171682572757
+      "kendall_tau": 0.7057045436656395
     },
     {
       "a": "2026-10-16",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.2,
-      "kendall_tau": 0.6854984126548307
+      "top20_overlap": 0.25,
+      "kendall_tau": 0.6857428572332541
     },
     {
       "a": "2026-10-16",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.4,
-      "kendall_tau": 0.7094413746389608
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7094312920426535
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-20",
       "common_links": 3378,
       "top20_overlap": 0.55,
-      "kendall_tau": 0.7964136310206874
+      "kendall_tau": 0.7959569371248514
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-21",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.7963282781644845
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.7966610223046118
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-22",
       "common_links": 3378,
       "top20_overlap": 0.55,
-      "kendall_tau": 0.7917096745797169
+      "kendall_tau": 0.791322759515307
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-23",
       "common_links": 3378,
       "top20_overlap": 0.35,
-      "kendall_tau": 0.7948312247162336
+      "kendall_tau": 0.7944814914240794
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-26",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.793259143510078
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7936445735106927
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-27",
       "common_links": 3378,
       "top20_overlap": 0.4,
-      "kendall_tau": 0.799084522971367
+      "kendall_tau": 0.7985424074343134
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-28",
       "common_links": 3378,
       "top20_overlap": 0.5,
-      "kendall_tau": 0.7959566582983685
+      "kendall_tau": 0.7957718303684477
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7870223679762515
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7864708183230665
     },
     {
       "a": "2026-10-19",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.4,
-      "kendall_tau": 0.786836726165922
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7869312730266073
     },
     {
       "a": "2026-10-19",
       "b": "2026-11-02",
       "common_links": 3378,
       "top20_overlap": 0.3,
-      "kendall_tau": 0.7804139250709358
+      "kendall_tau": 0.7799570964753401
     },
     {
       "a": "2026-10-19",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.25,
-      "kendall_tau": 0.7626733895062495
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7629181264906187
     },
     {
       "a": "2026-10-19",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7617352865307924
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7613455474054838
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-21",
       "common_links": 3378,
       "top20_overlap": 0.8,
-      "kendall_tau": 0.822332391284135
+      "kendall_tau": 0.8224098077981152
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-22",
       "common_links": 3378,
-      "top20_overlap": 0.75,
-      "kendall_tau": 0.826189237375853
+      "top20_overlap": 0.7,
+      "kendall_tau": 0.8254413908913134
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-23",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8146363122333065
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8137119525717508
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-26",
       "common_links": 3378,
-      "top20_overlap": 0.6,
-      "kendall_tau": 0.8134848363794978
+      "top20_overlap": 0.65,
+      "kendall_tau": 0.8130400804508046
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-27",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8173115260701964
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.817012338202328
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-28",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.8081789450146342
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.8078679534324035
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8007084397212817
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8001636497336696
     },
     {
       "a": "2026-10-20",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8001496354872352
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.7996082436038427
     },
     {
       "a": "2026-10-20",
       "b": "2026-11-02",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8063031111520792
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.8059050527138606
     },
     {
       "a": "2026-10-20",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.35,
-      "kendall_tau": 0.7597290878390685
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7594317693622579
     },
     {
       "a": "2026-10-20",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.7596373125500816
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.759367414677957
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-22",
       "common_links": 3378,
-      "top20_overlap": 0.6,
-      "kendall_tau": 0.8184162110795862
+      "top20_overlap": 0.7,
+      "kendall_tau": 0.8182395384749259
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-23",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8132842957379898
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8126743090991522
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-26",
       "common_links": 3378,
-      "top20_overlap": 0.65,
-      "kendall_tau": 0.8152487275616737
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.8153083324351053
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-27",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.818069928560854
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8176145780689524
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-28",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.808798233422164
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8092356460596499
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.6,
-      "kendall_tau": 0.7995112339819872
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.7992258336929352
     },
     {
       "a": "2026-10-21",
       "b": "2026-10-30",
       "common_links": 3378,
       "top20_overlap": 0.45,
-      "kendall_tau": 0.7964720336698898
+      "kendall_tau": 0.7961029440521629
     },
     {
       "a": "2026-10-21",
       "b": "2026-11-02",
       "common_links": 3378,
       "top20_overlap": 0.55,
-      "kendall_tau": 0.8001144974750845
+      "kendall_tau": 0.8005079919139645
     },
     {
       "a": "2026-10-21",
+      "b": "2026-11-04",
+      "common_links": 3378,
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7622098007750819
+    },
+    {
+      "a": "2026-10-21",
+      "b": "2026-11-05",
+      "common_links": 3378,
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.7688683729464304
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-10-23",
+      "common_links": 3378,
+      "top20_overlap": 0.65,
+      "kendall_tau": 0.8143950472948247
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-10-26",
+      "common_links": 3378,
+      "top20_overlap": 0.75,
+      "kendall_tau": 0.8152220323026547
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-10-27",
+      "common_links": 3378,
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8147664706177525
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-10-28",
+      "common_links": 3378,
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8107794442574766
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-10-29",
+      "common_links": 3378,
+      "top20_overlap": 0.7,
+      "kendall_tau": 0.8003187984947651
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-10-30",
+      "common_links": 3378,
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.805617260278719
+    },
+    {
+      "a": "2026-10-22",
+      "b": "2026-11-02",
+      "common_links": 3378,
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.8040286943447332
+    },
+    {
+      "a": "2026-10-22",
       "b": "2026-11-04",
       "common_links": 3378,
       "top20_overlap": 0.3,
-      "kendall_tau": 0.7627337032262166
-    },
-    {
-      "a": "2026-10-21",
-      "b": "2026-11-05",
-      "common_links": 3378,
-      "top20_overlap": 0.35,
-      "kendall_tau": 0.7692387946202145
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-10-23",
-      "common_links": 3378,
-      "top20_overlap": 0.7,
-      "kendall_tau": 0.814914298199634
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-10-26",
-      "common_links": 3378,
-      "top20_overlap": 0.75,
-      "kendall_tau": 0.8153661578317576
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-10-27",
-      "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8149486354378982
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-10-28",
-      "common_links": 3378,
-      "top20_overlap": 0.6,
-      "kendall_tau": 0.8108405615149472
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-10-29",
-      "common_links": 3378,
-      "top20_overlap": 0.65,
-      "kendall_tau": 0.8012856525896691
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-10-30",
-      "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.805999304039809
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-11-02",
-      "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8043393763679899
-    },
-    {
-      "a": "2026-10-22",
-      "b": "2026-11-04",
-      "common_links": 3378,
-      "top20_overlap": 0.25,
-      "kendall_tau": 0.7576464189154959
+      "kendall_tau": 0.7569951404093279
     },
     {
       "a": "2026-10-22",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7590819625278359
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7586970279870339
     },
     {
       "a": "2026-10-23",
       "b": "2026-10-26",
       "common_links": 3378,
       "top20_overlap": 0.6,
-      "kendall_tau": 0.81581813525986
+      "kendall_tau": 0.8149490226570746
     },
     {
       "a": "2026-10-23",
       "b": "2026-10-27",
       "common_links": 3378,
-      "top20_overlap": 0.35,
-      "kendall_tau": 0.8065183669335313
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.8058143347433016
     },
     {
       "a": "2026-10-23",
       "b": "2026-10-28",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8092797591543932
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.808889234721948
     },
     {
       "a": "2026-10-23",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.65,
-      "kendall_tau": 0.7967302563039826
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.7958154787769174
     },
     {
       "a": "2026-10-23",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.8015275767521538
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8013724495079978
     },
     {
       "a": "2026-10-23",
       "b": "2026-11-02",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7992222824785311
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.7987009309606106
     },
     {
       "a": "2026-10-23",
       "b": "2026-11-04",
       "common_links": 3378,
       "top20_overlap": 0.25,
-      "kendall_tau": 0.7520970804047116
+      "kendall_tau": 0.7511135693042557
     },
     {
       "a": "2026-10-23",
       "b": "2026-11-05",
       "common_links": 3378,
       "top20_overlap": 0.35,
-      "kendall_tau": 0.7550204519445726
+      "kendall_tau": 0.7541260505821218
     },
     {
       "a": "2026-10-26",
       "b": "2026-10-27",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.818365507364148
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8180350282419484
     },
     {
       "a": "2026-10-26",
       "b": "2026-10-28",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.8110834735302527
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8105755819435264
     },
     {
       "a": "2026-10-26",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.55,
-      "kendall_tau": 0.8007151492647587
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.8001181798441943
     },
     {
       "a": "2026-10-26",
       "b": "2026-10-30",
       "common_links": 3378,
       "top20_overlap": 0.55,
-      "kendall_tau": 0.8039383489800831
+      "kendall_tau": 0.8035248847393314
     },
     {
       "a": "2026-10-26",
       "b": "2026-11-02",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8125818073868049
+      "top20_overlap": 0.6,
+      "kendall_tau": 0.8117498796192664
     },
     {
       "a": "2026-10-26",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.25,
-      "kendall_tau": 0.7637988436824773
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7634198810142189
     },
     {
       "a": "2026-10-26",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.35,
-      "kendall_tau": 0.7581746858584911
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7575900060122879
     },
     {
       "a": "2026-10-27",
       "b": "2026-10-28",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8166596869862006
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8169240995660337
     },
     {
       "a": "2026-10-27",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8082530431938708
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8077975138950084
     },
     {
       "a": "2026-10-27",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.35,
-      "kendall_tau": 0.8036739999320489
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8031513126274132
     },
     {
       "a": "2026-10-27",
       "b": "2026-11-02",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8084452252200379
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8084344340717842
     },
     {
       "a": "2026-10-27",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.2,
-      "kendall_tau": 0.7770486093279342
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7768275437375574
     },
     {
       "a": "2026-10-27",
       "b": "2026-11-05",
       "common_links": 3378,
       "top20_overlap": 0.5,
-      "kendall_tau": 0.7779510950244726
+      "kendall_tau": 0.7776330244580054
     },
     {
       "a": "2026-10-28",
       "b": "2026-10-29",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8042707461548524
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.8042222474552165
     },
     {
       "a": "2026-10-28",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.8009797915425803
+      "top20_overlap": 0.55,
+      "kendall_tau": 0.8010224802260182
     },
     {
       "a": "2026-10-28",
       "b": "2026-11-02",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.8057409396551624
+      "top20_overlap": 0.5,
+      "kendall_tau": 0.8052767973733558
     },
     {
       "a": "2026-10-28",
       "b": "2026-11-04",
       "common_links": 3378,
       "top20_overlap": 0.4,
-      "kendall_tau": 0.7594394861750547
+      "kendall_tau": 0.7599343641296528
     },
     {
       "a": "2026-10-28",
       "b": "2026-11-05",
       "common_links": 3378,
       "top20_overlap": 0.5,
-      "kendall_tau": 0.7609895890200533
+      "kendall_tau": 0.7609513141159713
     },
     {
       "a": "2026-10-29",
       "b": "2026-10-30",
       "common_links": 3378,
-      "top20_overlap": 0.5,
-      "kendall_tau": 0.7975941927591144
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7972297105513939
     },
     {
       "a": "2026-10-29",
       "b": "2026-11-02",
       "common_links": 3378,
-      "top20_overlap": 0.6,
-      "kendall_tau": 0.7914553674213809
+      "top20_overlap": 0.65,
+      "kendall_tau": 0.7917592428331298
     },
     {
       "a": "2026-10-29",
       "b": "2026-11-04",
       "common_links": 3378,
       "top20_overlap": 0.25,
-      "kendall_tau": 0.773600375041637
+      "kendall_tau": 0.7730402835216134
     },
     {
       "a": "2026-10-29",
       "b": "2026-11-05",
       "common_links": 3378,
       "top20_overlap": 0.5,
-      "kendall_tau": 0.7662731769267934
+      "kendall_tau": 0.7659551667960245
     },
     {
       "a": "2026-10-30",
       "b": "2026-11-02",
       "common_links": 3378,
       "top20_overlap": 0.5,
-      "kendall_tau": 0.7971773936308884
+      "kendall_tau": 0.7966775867015902
     },
     {
       "a": "2026-10-30",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.25,
-      "kendall_tau": 0.7576421309055748
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.7568386108329811
     },
     {
       "a": "2026-10-30",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.3,
-      "kendall_tau": 0.7626553810266568
+      "top20_overlap": 0.45,
+      "kendall_tau": 0.7618669703777119
     },
     {
       "a": "2026-11-02",
       "b": "2026-11-04",
       "common_links": 3378,
-      "top20_overlap": 0.3,
-      "kendall_tau": 0.7506382340784697
+      "top20_overlap": 0.35,
+      "kendall_tau": 0.750304760064924
     },
     {
       "a": "2026-11-02",
       "b": "2026-11-05",
       "common_links": 3378,
       "top20_overlap": 0.35,
-      "kendall_tau": 0.7574833114011276
+      "kendall_tau": 0.7576339352934996
     },
     {
       "a": "2026-11-04",
       "b": "2026-11-05",
       "common_links": 3378,
-      "top20_overlap": 0.45,
-      "kendall_tau": 0.7484846533619436
+      "top20_overlap": 0.4,
+      "kendall_tau": 0.748768001707361
     }
   ],
   "vs_combined": [
     {
       "morning": "2026-10-16",
-      "top20_overlap_with_combined": 0.65,
-      "kendall_tau_with_combined": 0.766747946330769
+      "top20_overlap_with_combined": 0.45,
+      "kendall_tau_with_combined": 0.767135403810923
     },
     {
       "morning": "2026-10-19",
       "top20_overlap_with_combined": 0.6,
-      "kendall_tau_with_combined": 0.850292297228243
+      "kendall_tau_with_combined": 0.8502948676782836
     },
     {
       "morning": "2026-10-20",
-      "top20_overlap_with_combined": 0.75,
-      "kendall_tau_with_combined": 0.8727900592482406
+      "top20_overlap_with_combined": 0.8,
+      "kendall_tau_with_combined": 0.8722339358785512
     },
     {
       "morning": "2026-10-21",
       "top20_overlap_with_combined": 0.75,
-      "kendall_tau_with_combined": 0.8725982013274063
+      "kendall_tau_with_combined": 0.8724739798259471
     },
     {
       "morning": "2026-10-22",
       "top20_overlap_with_combined": 0.8,
-      "kendall_tau_with_combined": 0.8725047157868926
+      "kendall_tau_with_combined": 0.8721470925747644
     },
     {
       "morning": "2026-10-23",
-      "top20_overlap_with_combined": 0.55,
-      "kendall_tau_with_combined": 0.8674206812495097
+      "top20_overlap_with_combined": 0.6,
+      "kendall_tau_with_combined": 0.8666290144159566
     },
     {
       "morning": "2026-10-26",
       "top20_overlap_with_combined": 0.8,
-      "kendall_tau_with_combined": 0.8720985409672406
+      "kendall_tau_with_combined": 0.8718363845470262
     },
     {
       "morning": "2026-10-27",
-      "top20_overlap_with_combined": 0.65,
-      "kendall_tau_with_combined": 0.8749771118279569
+      "top20_overlap_with_combined": 0.6,
+      "kendall_tau_with_combined": 0.8747887723547187
     },
     {
       "morning": "2026-10-28",
-      "top20_overlap_with_combined": 0.6,
-      "kendall_tau_with_combined": 0.8677677559435336
+      "top20_overlap_with_combined": 0.65,
+      "kendall_tau_with_combined": 0.8677759342728263
     },
     {
       "morning": "2026-10-29",
       "top20_overlap_with_combined": 0.65,
-      "kendall_tau_with_combined": 0.8574095871597955
+      "kendall_tau_with_combined": 0.857042103422024
     },
     {
       "morning": "2026-10-30",
-      "top20_overlap_with_combined": 0.6,
-      "kendall_tau_with_combined": 0.8577099897361214
+      "top20_overlap_with_combined": 0.65,
+      "kendall_tau_with_combined": 0.857122524913573
     },
     {
       "morning": "2026-11-02",
       "top20_overlap_with_combined": 0.6,
-      "kendall_tau_with_combined": 0.8576189518184326
+      "kendall_tau_with_combined": 0.8574073423822156
     },
     {
       "morning": "2026-11-04",
-      "top20_overlap_with_combined": 0.25,
-      "kendall_tau_with_combined": 0.8120737736767862
+      "top20_overlap_with_combined": 0.35,
+      "kendall_tau_with_combined": 0.8118061846756813
     },
     {
       "morning": "2026-11-05",
-      "top20_overlap_with_combined": 0.5,
-      "kendall_tau_with_combined": 0.814369412874003
+      "top20_overlap_with_combined": 0.55,
+      "kendall_tau_with_combined": 0.8141335987557297
     }
   ]
 }

@@ -20,8 +20,8 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from corridors import buses_per_hour
 from demand import HOLIDAYS_2026, day_counts
+from timetable import buses_per_hour
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data" / "processed" / "sgbus.duckdb"
