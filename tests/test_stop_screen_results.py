@@ -162,7 +162,8 @@ def test_counts_before_and_after_the_change_of_the_rules():
                 f"| {old['near_signals_yes']} yes, {old['near_signals_cannot_tell']} cannot tell in all | {b['yes']} yes, {b['cannot tell']} cannot tell in all |",
                 f"| {n(old['too_short_yes'])} yes, {old['too_short_by_the_estimate_alone']} of them by our estimate alone | {c['yes']} yes; {c['our_estimate_only']['stops']} \"our estimate only\"; {c['cannot_tell_because']['buses may also stand on the tapers']} cannot tell because",
                 f"| {old['slow_no_bus_lane_yes']} yes | {d['yes']} yes |", f"| {n(old['too_short_rated_best'])} of {n(old['too_short_yes'])} \"good\" | {c['sure']['clear']} of {c['yes']} \"clear\" |",
-                "| give-way box {}, stop in the lane {}, bus lane {}, move the stop {} | {}, {}, {}, {} |".format(*(n(old[f"measure: {m}"]) for m in names), *(n(M[m]) for m in names)), f"| {n(old['stops_with_a_flag'])} | {n(s['stops_with_a_flag'])} |"):
+                "| give-way box {}, stop in the lane {}, bus lane {}, move the stop {} | {}, {}, {}, {} |".format(*(n(old[f"measure: {m}"]) for m in names), *(n(M[m]) for m in names)), f"| {n(old['stops_with_a_flag'])} | {n(s['stops_with_a_flag'])} |",
+                f"(Distance to signals was {old['check V5: distance to signals, right readings of 32']} of 32 at first:"):
         assert row in page, row
 
 

@@ -17,7 +17,7 @@ The mutants of the scripts that describe and screen bus stops run only the test 
 | `src/stop_layout.py`, `src/stop_layout_check.py` | `test_stop_layout.py`, 115 | 84 | hand-made kerbs and one small made-up street with known answers |
 | `src/stop_demand.py` | `test_stop_demand.py`, 75 | 49 | small schedules, passenger counts and speed tables worked out by hand, and the published table of the US capacity manual |
 | `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 175 | 125 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
-| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 268 | 215 | made-up stops on a two-lane road, each with one or two facts changed |
+| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 271 | 217 | made-up stops on a two-lane road, each with one or two facts changed |
 
 `test_stop_screen_results.py` rebuilds the committed screen from the committed tables and compares the page and the README with it. The mutants do not run it, because a comparison of whole files would hide gaps in the tests of the rules.
 
@@ -25,7 +25,7 @@ None of these tests reads LTA's or OpenStreetMap's files. What the scripts answe
 
 ## Test gaps the check has found
 
-The check has found test gaps seven times, and each was closed:
+The check has found test gaps eight times, and each was closed:
 
 - the first test set let 3 of 13 bugs through;
 - the anomaly rules let 3 of 18 through;
@@ -34,3 +34,4 @@ The check has found test gaps seven times, and each was closed:
 - the morning-loop tests let 1 of 12 through: a manual run's first pull must ignore a pull made just before it.
 - the first tests of `src/stop_facts.py` let 9 of 97 through, among them a bus that turns round on the spot in a dead end and a signal mapped on the junction itself. Two later rounds let 2 and 3 more through. The test written for one of them also found a real error: a stop without a junction ahead was given the distance to the next pedestrian crossing.
 - the first tests of `src/stop_screen_check.py` let 2 of its 13 through: a label "cannot tell" that is read as a number, and give-way lines without a box. One of the bugs planted in `src/stop_screen.py` could change nothing; the redundant condition behind it was removed.
+- the tests for the second round of the stop screen (25 December 2026) let 9 of 215 through. Four changed only the reason given or a measure at stops where two rules meet, four a count or a sample that the made-up stops could not tell apart, and one could change nothing in the measures; that redundant condition was removed. Before that, a reviewer had planted 13 other bugs and found two gaps: the evening passengers in the check for more than 40 people per bus, and the ranking of short stops by share instead of by buses. Both now have a test and a planted bug.

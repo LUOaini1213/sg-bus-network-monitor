@@ -587,7 +587,7 @@ def measures(r, answers, R, short_by=math.nan):
             out.append(("Give-way box", (f"{free:.0f} m of road lie between the start of the way out and the next painted line across the road" if free <= 200 else
                                         "no stop line or crossing is near the way out") + f"; the box needs about {R['box_room']:.0f} m.", ""))
         k = lane_changes(r, R)[0]
-        if known(gap) and 0 <= gap < R[f"yellow_box_within_{k}"]:
+        if known(gap) and gap < R[f"yellow_box_within_{k}"]:
             width = "one lane" if not turns_right(r) else {1: "the whole carriageway", 2: "at least one lane", 3: "at least two lanes"}[k]
             if box_fits(r, R):
                 out.append(("Yellow box at the bay exit", f"the next junction with signals is {number(gap)} m ahead, and LTA's design table asks for a box across {width} at a bay next to such a junction.", ""))

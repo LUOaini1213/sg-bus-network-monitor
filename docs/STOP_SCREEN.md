@@ -23,7 +23,7 @@ One row per stop, with the reasons in plain sentences: [`stop_screen.csv`](../ou
 
 The "data" column rates how clear the data are. It does not say whether the problem is real.
 
-- **Where to start:** the stops with more than 40 buses an hour, and the 108 of the 254 stops too close to signals where buses turn right in the peaks and must change lanes first. 99 of these are bays.
+- **Where to start:** the stops with more than 40 buses an hour, and the 108 of the 254 stops too close to signals where buses turn right in the peaks. 99 of these are bays.
 - **Our estimate only:** at 994 more stops (561 bays, 433 stops in the lane) LTA's size table is satisfied or does not apply, but we estimate that at least 15% of the buses find the stop full. That is no flag. The number depends on the time a bus is assumed to need: 354 stops with all times at the low end of their range, 2,012 at the high end.
 - **Pedestrian crossings:** at 352 stops a crossing with signals lies beside the way out or less than 20 m after it. LTA says that a stop shall not lie right before one unless the signals can hang on an arm over the road. The rule gives no distance and the data do not show such arms, so this is a fact in the row, not a flag.
 - **Shown without a flag:** one lane under 6.5 m, so that cars cannot pass a standing bus without crossing the centre line (524 stops) or at all (146); a shallow bay (205); a bus lane that ends just after the stop (211); a stop just after a junction with signals (295).
@@ -54,10 +54,10 @@ V1 to V5 were fixed before the first count, V6 before its stops were drawn. All 
 | Check | Result | What it says |
 |---|---|---|
 | V1. The bus safety taskforce counted about 1,600 stops without any help (March 2025) | 1,238 if a yellow box counts as help, 1,978 if not | The taskforce's figure lies between our two counts. Its report does not say whether a yellow box counts. LTA counted 340 give-way boxes and its map layer has 233, so our counts should be about 100 too high |
-| V2. Bays that LTA gave a box (218) against bays without (2,299); 0.5 = no difference | Buses 0.56 (0.52 to 0.59), lanes 0.52 (0.49 to 0.55), distance to signals 0.52 (0.48 to 0.55), morning speed 0.51 (0.47 to 0.55), speed limit 0.47 (0.45 to 0.50) | LTA's boxes stand at slightly busier stops and almost never above 60 km/h. The other things do not tell them apart |
+| V2. Bays that LTA gave a box (218) against bays without (2,299); 0.5 = no difference | Buses 0.56 (0.52 to 0.59), lanes 0.52 (0.49 to 0.55), distance to signals 0.52 (0.48 to 0.55), morning speed 0.51 (0.47 to 0.55), speed limit 0.47 (0.45 to 0.50) | LTA's boxes stand at slightly busier stops and almost never above 60 km/h. The other things do not tell them apart. The speed limit was added after the reviews |
 | V3. Stops with a signal for buses (B-signal) on a second-hand list | Flagged 10 of 31 (32%, 95% interval 19 to 50%), more than the 7% elsewhere. But no bus turns right in the peaks at 10 of these 10, and the screen names a B-signal at 0 of the 31 | It does not find the places LTA chose. Each miss is listed in the JSON file |
 | V4. Long stops ("bus hubs") on a second-hand list | **Failed:** 2 of 35 have room for 3 buses or more, 4 if deep tapers count | The source says these stops were lengthened for up to three buses. So our reading of the room is probably too low at many stops, and no "too short" answer is rated "clear" |
-| V5. 60 stops, half of them flagged, read again from numbered drawings without codes or answers | Bay or lane 55 of 56; give-way box 60 of 60 (only 1 has one); yellow box 27 of 27 (12 have one); bus lane 60 of 60 (only 3 have one); lanes 56 of 60; buses that fit 52 of 52 (only 4 have room for two or more); distance to signals 29 of 32. All four answers stay the same at 57 of 60 stops | A second reading of the same drawings gave nearly the same facts. The reader was the same AI agent that wrote the screen. For boxes, bus lanes and long stops the sample says very little. Where the stop is and which way the bus runs were taken from the table |
+| V5. 60 stops, half of them flagged, read again from numbered drawings without codes or answers | Bay or lane 55 of 56; give-way box 60 of 60 (only 1 has one); yellow box 27 of 27 (12 have one); bus lane 60 of 60 (only 3 have one); lanes 56 of 60; buses that fit 52 of 52 (only 4 have room for two or more); distance to signals 29 of 32. All four answers stay the same at 57 of 60 stops | A second reading of the same drawings gave nearly the same facts. (Distance to signals was 28 of 32 at first: a right reading more than 170 m ahead had been counted as wrong.) The reader was the same AI agent that wrote the screen. For boxes, bus lanes and long stops the sample says very little. Where the stop is and which way the bus runs were taken from the table |
 | V6. 60 more stops, 12 each with a give-way box, a yellow box, a bus lane, room for two or more buses, or a distance near a limit | **Not labelled yet.** The drawings and an empty sheet are ready for another reader | It will show how well boxes, bus lanes and long stops are read |
 | Site visits | None yet | |
 
@@ -81,7 +81,8 @@ V1 to V5 were fixed before the first count, V6 before its stops were drawn. All 
 ```bash
 python src/stop_screen.py          # from the three committed tables, a few seconds, no raw files
 python src/stop_screen_check.py score             # check V5 again from the committed labels
-python src/stop_screen_check.py score --second    # check V6, once its labels are in data/reference/
+python src/stop_screen_check.py open --second --folder <pictures and labels> --key-folder <key>    # check V6: joins the final labels to the key
+python src/stop_screen_check.py score --second    # and compares them; it prints the line for this page
 ```
 
 The three tables (`stop_layout.csv`, `stop_demand.csv`, `stop_facts.csv` in `outputs/`) are shortened copies of what `src/stop_layout.py`, `src/stop_demand.py` and `src/stop_facts.py` write. Those three need LTA's map layers, the OpenStreetMap extract and the network database. `python src/stop_screen.py --tables <folder>` copies them again.

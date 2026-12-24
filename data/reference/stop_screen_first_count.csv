@@ -20,3 +20,4 @@ measure: Move the stop,277,"outputs/stop_screen_summary.json at commit db7feb5, 
 measure: Yellow box at the bay exit,174,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Bus goes first at the signals,138,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Close the gap in the bus lane,18,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
+"check V5: distance to signals, right readings of 32",28,"outputs/stop_screen_by_eye.json at commit db7feb5, 25 December 2026"
