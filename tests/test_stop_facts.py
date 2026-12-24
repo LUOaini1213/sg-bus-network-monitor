@@ -285,6 +285,26 @@ def test_ways_out_of_a_t_junction():
     enter = [(8, {"highway": "tertiary", "name": "In Street", "oneway": "yes"}, [(-H, 200), (-H, H)])]; assert a(town(slip=False, cross_ends=("S",), extra=enter)) == "straight right"      # traffic only comes out of it
 
 
+def test_a_road_that_only_splits_beside_a_crossing_is_no_junction():
+    """Main Road is one line up to x = -150 and two carriageways from there; a signalised crossing stands at x = -160, the first real junction at x = 0."""
+    one = {"highway": "primary", "name": "Main Road", "oneway": "yes"}; xy, ways = {}, []
+    for number, tags, points in ((1, {"highway": "primary", "name": "Main Road"}, [(-400, 0), (-250, 0), (-160, 0), (-150, 0)]), (2, one, [(-150, 0), (-100, 6), (-20, 6), (0, 6), (100, 6), (300, 6)]),
+                                 (3, one, [(300, -6), (100, -6), (20, -6), (0, -6), (-100, -6), (-140, -4), (-150, 0)]), (4, {"highway": "secondary", "name": "Side Street"}, [(0, 200), (0, 20), (0, 6), (0, -6), (0, -200)])):
+        ways.append((number, json.dumps(tags), [xy.setdefault(q, 100 + len(xy)) for q in points]))
+    nodes = pd.DataFrame([(n, *map(float, q)) for q, n in xy.items()], columns=["node", "x", "y"]); lights = [(-160, 0), (-140, -4), (-20, 6), (20, -6), (0, 20)]
+    tagged = pd.DataFrame([(xy[q], json.dumps({"highway": "crossing", "crossing": "traffic_signals"} if q[0] < -100 else {"highway": "traffic_signals"})) for q in lights], columns=["node", "tags"])
+    ctx = SimpleNamespace(roads=sl.Roads(pd.DataFrame(ways, columns=["way", "tags", "refs"]), nodes, tagged), cross=sl.Layer([shapely.linestrings([(0, 900), (5, 900)])], ["J"]))
+    a = next(i for i in range(len(ctx.roads.u)) if tuple(ctx.roads.a[i]) == (-250, 0) and tuple(ctx.roads.b[i]) == (-160, 0)), np.array([-240.0, 0.0]); r = turn_between(ctx, a, spot(ctx, 0, -150, 4))
+    assert r["turn"] == "right" and r["signals_m"] == pytest.approx(220, abs=2)
+
+
+@pytest.mark.parametrize("name, highway, angle, only_divides", [("Main Road", "primary", 30, True), ("Other Road", "primary", 30, False), ("Main Road", "primary_link", 30, False), ("Main Road", "primary", 60, False)])
+def test_a_street_divides_where_only_its_own_halves_meet_at_a_narrow_angle(name, highway, angle, only_divides):
+    end = (100 + 200 * np.cos(np.radians(angle)), H + 200 * np.sin(np.radians(angle))); ctx = town(extra=[(9, {"highway": highway, "name": name, "oneway": "yes"}, [(100, H), end])])
+    way = sf.Way(ctx.roads, driven(ctx, a := spot(ctx, 50, H, 1), b := spot(ctx, 250, H, 1)), a[1], b[1]); fork = next(p for p in way.met if p[1] == ctx.node[(100.0, H)])
+    assert sf.Junctions(ctx).divides(fork) == only_divides
+
+
 def test_painted_lines_before_a_turn_are_found_and_those_of_the_other_carriageway_are_not():
     ctx = town(); way = sf.Way(ctx.roads, driven(ctx, a := spot(ctx, -200, H, 1), b := spot(ctx, H, -250, 3)), a[1], b[1])
     got = sf.painted_across(ctx, way.pts, way.point(0.0), lambda s: False)

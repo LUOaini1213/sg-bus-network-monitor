@@ -379,6 +379,12 @@ class Junctions:
         e = np.r_[self.r.out(n), self.r.inn(n)]; w = self.r.w[e]
         return set(self.r.name[w][~self.r.service[w]]) - {""}
 
+    def divides(self, p):
+        """Is node p only the place where the bus's own street splits into two carriageways or becomes one again? Then every public road there
+        has its name and lies within STRAIGHT degrees of its line."""
+        r = self.r; _, n, before, _ = p; e = np.r_[r.out(n), r.inn(n)]; e = e[~r.service[r.w[e]]]
+        return bool(np.all(r.name[r.w[e]] == r.name[r.w[before]]) and not r.link[r.w[e]].any() and np.all(np.abs(r.h[e] @ r.h[before]) > np.cos(np.radians(STRAIGHT))))
+
     def whole(self, points, i):
         """Index of the last crossing point that belongs to the same junction as point i: the next one follows within SAME_JUNCTION
         metres, or within SAME_NAME metres on a street of the same name (its other carriageway)."""
@@ -422,7 +428,7 @@ class Junctions:
         r = self.r; until = min(way.length, limit + STOP_LINE_TO_JUNCTION + 30); pts = way.pts[way.s <= until + 60]
         painted = [(s, c) for s, c in painted_across(self.ctx, pts, way.point(0.0), self.two_way(way)) if s < until] if len(pts) > 1 else []
         # crossing points: public roads meet, or the bus itself turns into or out of a service road (a bus interchange)
-        points = [p for p in way.met if p[0] < until and (r.arms(p[1]) >= 3 or r.service[r.w[p[2]]] != r.service[r.w[p[3]]])]; found = None
+        points = [p for p in way.met if p[0] < until and (r.arms(p[1]) >= 3 and not self.divides(p) or r.service[r.w[p[2]]] != r.service[r.w[p[3]]])]; found = None
         own = set(way.edges) | {int(k) for e in way.edges for k in r.out(r.v[e]) if r.v[k] == r.u[e]}
         for line, early, source in signals(painted, [s for s, n, _, _ in way.met if n in r.signal and s < until]):
             i = next((i for i, p in enumerate(points) if early - 5 <= p[0] <= line + STOP_LINE_TO_JUNCTION), None)

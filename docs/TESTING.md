@@ -14,7 +14,7 @@ The mutants of the three scripts that describe bus stops run only the test file 
 |---|---|---|---|
 | `src/stop_layout.py`, `src/stop_layout_check.py` | `test_stop_layout.py`, 115 | 84 | hand-made kerbs and one small made-up street with known answers |
 | `src/stop_demand.py` | `test_stop_demand.py`, 75 | 54 | small schedules, passenger counts and speed tables worked out by hand, and the published table of the US capacity manual |
-| `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 155 | 110 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
+| `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 160 | 114 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
 
 None of these tests reads LTA's or OpenStreetMap's files. What the scripts answer for real stops was checked apart from the tests: by eye on drawn stops with the answer hidden (`python src/stop_layout_check.py draw`, `python src/stop_facts_check.py draw`), and against sources that the scripts do not use.
 
@@ -27,4 +27,4 @@ The check has found test gaps six times, and each was closed:
 - the tests for this round's modules let 2 of 51 through: the AM window within a morning, and the cache's link alignment. A third mutant looped forever against the paging test double, which now ends.
 - the first Bus Arrival tests let 1 of 23 through: the tie rule in the list alignment. A fixture with a tie now pins it.
 - the morning-loop tests let 1 of 12 through: a manual run's first pull must ignore a pull made just before it.
-- the first tests of `src/stop_facts.py` let 9 of 97 through, among them a bus that turns round on the spot in a dead end and a signal mapped on the junction itself. A second round, for the solid crossing lines, let 2 of 107 through; the test written for one of them also found a real error, a missing junction that was given the distance of the next pedestrian crossing.
+- the first tests of `src/stop_facts.py` let 9 of 97 through, among them a bus that turns round on the spot in a dead end and a signal mapped on the junction itself. Two later rounds let 2 and 3 more through. The test written for one of them also found a real error: a stop without a junction ahead was given the distance to the next pedestrian crossing.
