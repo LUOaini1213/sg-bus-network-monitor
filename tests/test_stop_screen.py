@@ -408,6 +408,7 @@ def label(**changes):
     ("lanes", {"lanes": "3"}, False), ("buses that fit", {"room_m": "30"}, False), ("buses that fit", {"room_m": "29"}, True), ("length within 5 m", {"room_m": "23.1"}, False), ("length within 5 m", {"room_m": "13"}, True)])
 def test_one_wrong_fact_is_counted_once(fact, changes, ok):
     got = sc.agree(stop(), label(**changes)); assert got[fact] == ok and (ok or fact in ("buses that fit", "length within 5 m") or [k for k, v in got.items() if not v] == [fact])
+    assert sc.agree(stop(give_way_box="no", give_way_line="yes"), label())["give-way box"] is True                        # its line alone counts, too
     assert set(sc.agree(stop(), label()).values()) == {True} and fact not in sc.agree(stop(), label(**dict.fromkeys(changes, "cannot tell")))
 
 
@@ -420,6 +421,7 @@ def test_labels_go_through_the_same_rules():
     after = lambda r, **c: ss.judge(sc.with_labels(r, label(**c)), R, ADVICE)
     assert after(stop(give_way_box="no"))["no_help_out"] == "no" and after(stop(), give_way_box="no")["no_help_out"] == "yes" and after(stop(give_way_line="yes"), give_way_box="no")["no_help_out"] == "yes"
     assert after(stop(), give_way_box="no", yellow_box="yes")["no_help_out"] == "no" and after(stop(), give_way_box="no", bus_lane="yes")["no_help_out"] == "no" and after(stop(give_way_box="no"), give_way_box="cannot tell")["no_help_out"] == "yes"
+    r = stop(give_way_box="no", lanes=3.0, room_m=31.0); assert sc.with_labels(r, label(**dict.fromkeys(sc.LABELS, "cannot tell"))).equals(r.astype(object))       # nothing told, nothing changed
     near = stop(**RIGHT, signal_gap_m=60.0, junction_gap_m=60.0); assert after(near, line_gap_m="85")["near_signals"] == "no" and after(near)["near_signals"] == "yes" and after(near, line_gap_m="85", lanes="3")["near_signals"] == "yes"
     assert after(stop(**RIGHT, signal_gap_m=20.0, junction_gap_m=60.0), line_gap_m="85")["near_signals"] == "yes"                              # the line ahead is a crossing, not the junction
     assert after(stop(buses_pm_per_h=45.0), room_m="31")["too_short"] == "no" and after(stop(buses_pm_per_h=45.0))["too_short"] == "yes"

@@ -113,6 +113,7 @@ def test_numbers_on_the_page():
     has(f"**Failed:** {v4['room_for_3_or_more']} of {v4['listed']} have room for 3 buses or more, {v4['room_for_3_or_more_counting_deep_tapers']} if deep tapers count")
     has(f"{e['stops']} random stops"); has(f"Bay or lane {of('bay or in the lane')}, give-way box {of('give-way box')}, yellow box {of('yellow box at the bay exit')}, bus lane {of('bus lane at the stop')}, lanes {of('lanes')}, "
         f"buses that fit {of('buses that fit')}, distance to signals {of('distance to the signals')}. All four answers stay the same at {e['stops_with_all_answers_unchanged']['yes']} of {e['stops_with_all_answers_unchanged']['of']} stops")
+    k = j("schedule_check.json"); has(f"At {k['stops']} stops with live data, {100 * k['seen_over_scheduled']:.1f}% of the scheduled morning-peak buses were seen.")
     has(f"{n(P['slow_no_bus_lane']['cannot tell'])} stops have none"); has(f"{n(short['sure']['good'])} good, {short['sure']['fair']} fair, {short['sure']['look first']} look first |"); assert s["site_visits"] == 0; has("No stop has been visited yet.")
 
 

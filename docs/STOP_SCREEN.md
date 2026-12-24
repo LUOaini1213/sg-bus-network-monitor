@@ -40,7 +40,7 @@ They were fixed before the count and are reported as they came out.
 ## Limits
 
 - The drawings are LTA's of September 2026. "No box" means not in that layer.
-- Buses are scheduled, not counted. Passengers are those of August 2026.
+- Buses are scheduled, not counted. At 41 stops with live data, 94.5% of the scheduled morning-peak buses were seen. Passengers are those of August 2026.
 - How often a stop is full is an estimate. Nobody has counted it.
 - Traffic speeds are of general traffic. 890 stops have none that could decide the question.
 - LTA's distances are for new stops. An old stop that misses them is not unsafe for that reason.
