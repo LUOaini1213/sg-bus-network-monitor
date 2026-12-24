@@ -83,12 +83,230 @@ One row per origin stop, destination stop, day type and hour.
 ### `stop_pa`
 Each stop's URA MP2019 planning area and SVY21 position (x, y). The four stops in Johor Bahru are labelled "JOHOR BAHRU (cross-border)".
 
+## Stop tables (one row per bus stop)
+
+Three scripts describe every bus stop. They read files that are not in this repository (LTA's kerb and marking layers, the OpenStreetMap extract, the network database), so their tables are built on demand. The column lists below are those of the scripts; a test compares them.
+
+| Script | Writes | One row per | What it answers |
+|---|---|---|---|
+| `src/stop_layout.py` | `stops_geo.csv` | LTA stop code | which side of which road, bay or in lane, lanes, bus lane, painted boxes, distance to signals and crossings, shelter |
+| `src/stop_demand.py` | `stops_traffic.csv`, with `_assumptions.csv`, `_observed.csv` and `_meta.json` | stop code of the bus network | buses and passengers per hour, road speed beside the stop, how often a bus finds the stop full |
+| `src/stop_facts.py` | `stops_extra.csv`, with `_links.csv` and `_meta.json` | stop of the layout table | front of the stop, yellow box at the bay exit, room for buses, turns at the next junction with signals, speed limit |
+
+Run them in this order: the third reads the table of the first. Distances along the road are metres from the stop position, positive ahead of the bus. "Peak" means a weekday, 06:30-08:30 or 17:00-19:00.
+
+### `stops_geo.csv`: layout, by `src/stop_layout.py`
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `stop` | LTA bus stop code | - |
+| `stop_name` | name on the pole (LTA) | - |
+| `road_name` | road name (LTA DataMall) | - |
+| `osm_road` | name of the matched OpenStreetMap road | - |
+| `osm_way` | OpenStreetMap way number | - |
+| `road_class` | OpenStreetMap road class | - |
+| `two_way` | both directions share one carriageway line in OpenStreetMap | - |
+| `side` | side of the road on which the stop stands | compass |
+| `heading` | direction of travel at the stop | compass |
+| `heading_deg` | direction of travel at the stop, clockwise from north | degrees |
+| `route_cos` | agreement of that direction with previous stop -> stop -> next stop: 1 same way, -1 opposite | - |
+| `position_from` | position used: LTA pole or OSM stop node | - |
+| `position_why` | why the OSM node was used | - |
+| `osm_gap_m` | distance between LTA's pole and the OSM stop node | m |
+| `osm_along_m` | the same along the road, OSM ahead positive | m |
+| `osm_same_carriageway` | both positions lead to the same carriageway and direction | - |
+| `x` | position used, easting SVY21 | m |
+| `y` | position used, northing SVY21 | m |
+| `pole_to_kerb_m` | position used to the left kerb, positive behind the kerb | m |
+| `status` | ok, or why the kerb could not be read | - |
+| `stop_form` | bay, in-lane or unclear: kerb and LTA's paint read together | - |
+| `form_basis` | what stop_form rests on | - |
+| `kerb_type` | bay, in-lane, unclear or unknown, from the kerb line alone (see set_back) | - |
+| `unclear_why` | what the kerb does where kerb_type is unclear | - |
+| `set_back_m` | set-back of the kerb held over 12 m at the stop | m |
+| `deepest_m` | deepest set-back of the bay | m |
+| `straight_m` | length of the straight part of the bay | m |
+| `bay_size` | nearest LTA standard: single 18, double 32, triple 46 m | - |
+| `taper_in_m` | length of the taper into the bay | m |
+| `taper_out_m` | length of the taper out of the bay | m |
+| `room_m` | length set back by at least 2.6 m, the widest legal vehicle | m |
+| `bay_from_m` | where the bay is 1.5 m deep, before the stop | m |
+| `bay_to_m` | where the bay is 1.5 m deep, after the stop | m |
+| `opens_from_side_road` | the bay starts at a side road, without a taper | - |
+| `reference` | what the set-back was measured against | - |
+| `kerb_seen` | share of the kerb found from 60 m before to 50 m after the stop | - |
+| `mouth_line` | broken white line A across the mouth of a bay (paint, not used for kerb_type) | - |
+| `paint_check` | does the paint agree with kerb_type | - |
+| `lanes` | lanes in the direction of travel at the stop, bay not counted | lanes |
+| `lanes_from` | source of lanes | - |
+| `lanes_marked` | lanes counted from LTA's lane markings | lanes |
+| `osm_lanes` | lanes in this direction in OpenStreetMap | lanes |
+| `strip_m` | width of those lanes together | m |
+| `bus_lane` | bus lane beside the stop: none, normal, full-day, or nearby (within 100 m) | - |
+| `bus_lane_line` | its line at the stop: solid or broken | - |
+| `bus_lane_starts_m` | where the bus lane starts, if within 100 m | m |
+| `bus_lane_ends_m` | where the bus lane ends, if within 100 m | m |
+| `osm_bus_lane` | bus lane tagged in OpenStreetMap on the matched way | - |
+| `bus_zone` | yellow bus zone outline in the road, code S, at the stop | - |
+| `bus_zone_m` | length of that outline | m |
+| `bus_zone_from_m` | where it starts | m |
+| `bus_zone_to_m` | where it ends | m |
+| `bus_zone_kerb_m` | length of a line of code S along the kerb itself, mostly the back of a bay | m |
+| `bus_zone_other_code` | the same outline drawn with another yellow line code (G or L) | - |
+| `bus_zone_other_m` | its length | m |
+| `give_way_box` | yellow box of the give-way-to-buses scheme, code Y | - |
+| `give_way_box_from_m` | where that box starts | m |
+| `give_way_line` | give-way-to-buses lines, code D1 | - |
+| `signal_ahead_m` | to the next traffic signal: its painted stop line, or OSM's signal | m |
+| `signal_ahead_at` | junction or crossing only | - |
+| `signal_ahead_seen` | source: LTA lines, OSM or both | - |
+| `stop_line_ahead_m` | to the next line painted across the bus's lanes | m |
+| `junction_ahead_m` | to the next junction with a public road, signalled or not (OSM) | m |
+| `signal_behind_m` | back to the last traffic signal: the crossing at the junction exit, or the stop line | m |
+| `signal_behind_at` | junction or crossing only | - |
+| `signal_behind_seen` | source: LTA lines, OSM or both | - |
+| `stop_line_behind_m` | back to the last line painted across the bus's lanes | m |
+| `junction_behind_m` | back to the last junction with a public road (OSM) | m |
+| `crossing_m` | to the nearest marked pedestrian crossing, negative behind | m |
+| `crossing_type` | signals, zebra or marked | - |
+| `junction_position` | just before, just after or between signalled junctions: stop line within 75 m | - |
+| `shelter` | yes = roof number recorded; no number; unknown = field empty | - |
+| `roof_no` | BUS_ROOF_N as published | - |
+| `osm_shelter` | shelter tag in OpenStreetMap | - |
+| `service_type` | SERVICE_TY as published | - |
+| `place` | interchange or terminal (SERVICE_TY BI, BT, BD), or street | - |
+| `lta_x` | LTA pole, easting SVY21 | m |
+| `lta_y` | LTA pole, northing SVY21 | m |
+| `development` | used to build the rules, not in the accuracy check | - |
+
+### `stops_traffic.csv`: buses, passengers, speed and berth use, by `src/stop_demand.py`
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `stop_code` | LTA bus stop code, 5 characters | text |
+| `services` | Services that call at the stop on any day, at any time | count |
+| `buses_am_per_h` | Scheduled buses, weekday morning peak (06:30-08:30), each service only while it runs | buses per hour |
+| `buses_midday_per_h` | Scheduled buses, weekday 08:31-16:59, each service only while it runs | buses per hour |
+| `buses_pm_per_h` | Scheduled buses, weekday evening peak (17:00-19:00), each service only while it runs | buses per hour |
+| `buses_am_repo_rule_per_h` | Morning peak by the rule of corridors.py: every service runs through the whole period | buses per hour |
+| `buses_midday_repo_rule_per_h` | The same, 08:31-16:59 | buses per hour |
+| `buses_pm_repo_rule_per_h` | The same, evening peak | buses per hour |
+| `terminal_share` | Share of the morning-peak buses that start or end their trip here | 0 to 1 |
+| `services_passing_twice` | Service directions that call here twice on one trip (loops); both calls are counted above | count |
+| `boardings_am_per_h` | Weekday tap-ins per hour, 07:00-08:59 | passengers per hour |
+| `alightings_am_per_h` | Weekday tap-outs per hour, 07:00-08:59 | passengers per hour |
+| `boardings_pm_per_h` | Weekday tap-ins per hour, 17:00-18:59 | passengers per hour |
+| `alightings_pm_per_h` | Weekday tap-outs per hour, 17:00-18:59 | passengers per hour |
+| `boardings_am_per_bus` | Passengers boarding per scheduled bus, 07:00-08:59 | passengers per bus |
+| `alightings_am_per_bus` | Passengers alighting per scheduled bus, 07:00-08:59 | passengers per bus |
+| `boardings_pm_per_bus` | Passengers boarding per scheduled bus, 17:00-18:59 | passengers per bus |
+| `alightings_pm_per_bus` | Passengers alighting per scheduled bus, 17:00-18:59 | passengers per bus |
+| `volume_flag` | August 2026 against the median of February, June and July in the repo's monthly check: surge, drop, none, or not tested (under 300 boardings a day) | text |
+| `road_matched_share` | Share of the road within 100 m of the stop that has speed-band segments | 0 to 1 |
+| `speed_am_kmh` | General-traffic speed beside the stop, 07:30-09:30: median of the daily medians | km/h |
+| `speed_am_q1_kmh` | A quarter of the mornings were slower than this | km/h |
+| `speed_am_q3_kmh` | A quarter of the mornings were faster than this | km/h |
+| `speed_am_mornings` | Weekday mornings with a valid speed beside the stop | count |
+| `speed_night_kmh` | General-traffic speed beside the stop at night, 22:00-05:00: median of all snapshots | km/h |
+| `berth_time_am_s` | Estimated time one bus holds a berth, morning: doors, passengers, clearing the berth | seconds |
+| `berth_time_pm_s` | The same, evening | seconds |
+| `berth_load_am` | Berths in use on average, morning peak: buses per second times berth time | berths |
+| `berth_load_pm` | The same, evening peak | berths |
+| `full_am_1_berth` | Estimated share of buses that find the stop full, morning peak, room for 1 bus | 0 to 1 |
+| `full_am_2_berths` | The same, room for 2 buses | 0 to 1 |
+| `full_am_3_berths` | The same, room for 3 buses | 0 to 1 |
+| `full_pm_1_berth` | Estimated share of buses that find the stop full, evening peak, room for 1 bus | 0 to 1 |
+| `full_pm_2_berths` | The same, room for 2 buses | 0 to 1 |
+| `full_pm_3_berths` | The same, room for 3 buses | 0 to 1 |
+| `handbook_full_am_1_berth` | Failure rate by the US handbook formula, morning peak, room for 1 bus | 0 to 1 |
+| `handbook_full_am_2_berths` | The same, room for 2 buses | 0 to 1 |
+| `handbook_full_am_3_berths` | The same, room for 3 buses | 0 to 1 |
+| `handbook_full_pm_1_berth` | Failure rate by the US handbook formula, evening peak, room for 1 bus | 0 to 1 |
+| `handbook_full_pm_2_berths` | The same, room for 2 buses | 0 to 1 |
+| `handbook_full_pm_3_berths` | The same, room for 3 buses | 0 to 1 |
+| `lta_bay_size_buses` | Buses the bay should hold by LTA's 2015 design table, for the busier peak | buses |
+| `observed_minutes` | Minutes watched on all mornings, 06:30-10:00, live stops only | minutes |
+| `observed_2plus` | Share of those minutes in which 2 or more buses reach the stop | 0 to 1 |
+| `observed_3plus` | Share of those minutes in which 3 or more buses reach the stop | 0 to 1 |
+| `observed_minutes_am` | Minutes watched in the morning peak (06:30-08:30), live stops only | minutes |
+| `observed_buses_am_per_h` | Buses inferred to reach the stop per hour in those minutes | buses per hour |
+| `observed_2plus_am` | Share of those minutes in which 2 or more buses reach the stop | 0 to 1 |
+| `observed_3plus_am` | Share of those minutes in which 3 or more buses reach the stop | 0 to 1 |
+
+### `stops_extra.csv`: more facts per stop, by `src/stop_facts.py`
+
+The turn columns of one peak add up to the buses of that peak in `stops_traffic.csv`.
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `stop` | LTA bus stop code, 5 characters | text |
+| `front_m` | From the stop to the front of the stopping place: the end of the exit taper of a bay, or the front end of the yellow outline of an in-lane stop; 0 where neither is known | m |
+| `front_from` | What front_m is: end of the exit taper, end of the line across the bay (bays that only the paint shows), front of the yellow outline, or stop position (neither known) | text |
+| `back_m` | From the stop back to the start of the entry taper or the back end of the outline (negative); empty where neither is known | m |
+| `exit_taper_m` | Length of the exit taper, from the end of the straight part to front_m (LTA's drawing: 20 m; bays read from the kerb only) | m |
+| `signal_gap_m` | From the front of the stopping place to the stop line of the next traffic signal along the road, at a junction or a crossing; negative: the line lies beside the taper; empty: none within 600 m | m |
+| `signal_from` | Where that signal comes from: layout table, or lines read again (LTA's lines show one more than 10 m nearer, mostly by solid crossing lines, an older code that the layout table does not read) | text |
+| `junction_gap_m` | The same to the stop line of the next junction with signals; signals of a pedestrian crossing alone do not count | m |
+| `junction_from` | How that junction was found: bus route (the first one a bus of this stop passes before its next stop) or road ahead (within 600 m along the road; no bus passes it before its next stop) | text |
+| `junction_seen` | Source of its signals: LTA lines, OSM or both | text |
+| `junction_ways` | Ways out of that junction as the bus sees them: any of left, straight, right | text |
+| `exit_box` | Ordinary yellow box (code N) in the lane next to the kerb beside the exit taper: yes, no, unknown (no kerb beside the box, so it may belong to a side road, or the taper is not known); empty for stops that are not bays | text |
+| `exit_box_from_m` | Where that box starts, from the stop | m |
+| `exit_box_to_m` | Where it ends, from the stop | m |
+| `exit_box_width_m` | Its width across the lanes; a lane is about 3 to 3.5 m | m |
+| `box_past_exit_m` | From the end of the exit taper to the first yellow box that starts past it, up to 25 m; such boxes mostly keep a side road, a junction or a gap in the median clear | m |
+| `room_m` | Length that decides how many buses fit | m |
+| `room_from` | Where room_m comes from: bay (its straight part), outline S, outline G or L (yellow outline of an in-lane stop), or unknown | text |
+| `spaces` | Buses that fit: 1; 2 from 30 m, 3 from 44 m, 4 from 58 m, 5 from 72 m (LTA's lengths less 2 m of reading error) | buses |
+| `turn_left_am_per_h` | Scheduled buses, weekday morning (06:30-08:30) peak, that turn left at the junction with signals that junction_gap_m leads to | buses per hour |
+| `turn_left_pm_per_h` | Scheduled buses, weekday evening (17:00-19:00) peak, that turn left at the junction with signals that junction_gap_m leads to | buses per hour |
+| `turn_straight_am_per_h` | Scheduled buses, weekday morning (06:30-08:30) peak, that go straight on there | buses per hour |
+| `turn_straight_pm_per_h` | Scheduled buses, weekday evening (17:00-19:00) peak, that go straight on there | buses per hour |
+| `turn_right_am_per_h` | Scheduled buses, weekday morning (06:30-08:30) peak, that turn right there | buses per hour |
+| `turn_right_pm_per_h` | Scheduled buses, weekday evening (17:00-19:00) peak, that turn right there | buses per hour |
+| `turn_none_am_per_h` | Scheduled buses, weekday morning (06:30-08:30) peak, that do not pass it: no junction with signals before the next stop, the bus leaves this road first, or the trip ends here | buses per hour |
+| `turn_none_pm_per_h` | Scheduled buses, weekday evening (17:00-19:00) peak, that do not pass it: no junction with signals before the next stop, the bus leaves this road first, or the trip ends here | buses per hour |
+| `turn_unknown_am_per_h` | Scheduled buses, weekday morning (06:30-08:30) peak, that take a way that could not be derived | buses per hour |
+| `turn_unknown_pm_per_h` | Scheduled buses, weekday evening (17:00-19:00) peak, that take a way that could not be derived | buses per hour |
+| `right_services` | Services that turn right there, on any day | text |
+| `speed_limit_kmh` | Speed limit tagged in OpenStreetMap on the stop's road; empty where it is not tagged | km/h |
+| `joins_before` | Does another one-way road join from behind within 50 m before the stop: yes, no, unknown | text |
+| `join_before_m` | How far back it joins | m |
+
+### `stops_extra_links.csv`: one row per drive between two stops, by `src/stop_facts.py`
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `from_stop` | LTA code of the stop | text |
+| `to_stop` | LTA code of the next stop | text |
+| `services` | Services on this drive between the two stops | text |
+| `buses_am_per_h` | Their scheduled buses, weekday morning peak | buses per hour |
+| `buses_pm_per_h` | The same, evening peak | buses per hour |
+| `table_m` | Distance by LTA's route table, in steps of 100 m | m |
+| `drive_m` | Length of the drive found on the road graph | m |
+| `drive` | shortest drive, or drive along the service's own route in OpenStreetMap (mapped route) where the shortest one leaves it | text |
+| `on_route` | Share of the shortest drive that lies on the services' own routes in OpenStreetMap (the lowest over the services) | 0 to 1 |
+| `turn` | Turn at the first junction with signals: left, straight, right, none (no such junction before the next stop), unknown | text |
+| `why` | Why the turn is unknown | text |
+| `change_deg` | Change of direction from 30 m before to 30 m after the junction, to the right positive | degrees |
+| `signals_m` | From the stop to the stop line of that junction, along the drive | m |
+| `signals_seen` | Source of its signals: LTA lines, OSM or both | text |
+| `by_link_road` | The bus passes the junction on a link road | text |
+| `junction_from_m` | First crossing point of the junction, from the stop | m |
+| `junction_to_m` | Last crossing point | m |
+| `ways_out` | Ways out of the junction as the bus sees them | text |
+
 ## Reference data (`data/reference/`, committed)
 
 | File | Contents |
 |---|---|
 | `network_events_2026.csv` | Officially documented events used to verify anomaly causes: event_id, date_from, date_to, kind (stop closure, route change, renumbering, new service, academic term, school holiday), stops, services, description, source |
 | `busroutes_20260422.csv.gz` | DataMall Bus Routes as pulled on 2026-04-22 (ServiceNo, Operator, Direction, StopSequence, BusStopCode, Distance), kept because DataMall serves only the current network |
+| `stop_capacity_assumptions.csv` | Numbers behind the berth estimate of `src/stop_demand.py`: name, value, range, unit, source and link |
+| `stop_full_lookup.csv` | Share of buses that find 1, 2 or 3 berths full, by berth load; simulated once by `src/stop_demand.py` |
+| `lta_stop_design_rules.csv` | LTA's design rules for bus stops, one per row, with document and page: section 10.5.8 and Table 10.21 of the Civil Design Criteria (Dec 2025), Table 2 of the Infrastructure Design Criteria Volume C (Nov 2022). Read as pictures on 25 December 2026 |
+| `stops_with_b_signal_second_hand.csv` | 31 stops with a bus-only signal (B-signal), as listed on landtransportguru.net. Second-hand and incomplete: for checks only |
+| `bus_hub_stops_second_hand.csv` | 35 long stops ("bus hubs"), from the same site. Second-hand and incomplete: for checks only |
 
 ## Processed walking network (`data/processed/`, rebuilt, not committed)
 
