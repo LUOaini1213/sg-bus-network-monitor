@@ -62,6 +62,10 @@ def test_a_long_shallow_recess_is_a_wide_lane_but_a_deep_one_is_a_bay():
     assert judge(FLAT + recess(at, 3.4))["kerb_type"] == "bay"
 
 
+def test_a_recess_longer_than_any_set_of_bays_is_not_a_bay():
+    assert judge(FLAT + recess([-100, -92, 28, 40], 3.4))["kerb_type"] != "bay"         # 120 m straight
+
+
 def test_a_bay_away_from_the_stop_does_not_count():
     assert judge(FLAT + recess([30, 45, 63, 80]))["kerb_type"] == "in-lane"
 
@@ -253,6 +257,19 @@ def test_a_box_goes_to_the_stop_it_lies_nearest_to():
     assert list(t.give_way_box) == ["yes", "no", "unknown"] and list(t.give_way_line) == ["no", "no", "unknown"]
 
 
+@pytest.mark.parametrize("kerb, mouth, box, yellow, expected", [
+    ("bay", "yes", "no", False, "agrees"), ("bay", "no", "yes", False, "agrees"), ("bay", "no", "no", True, "conflicts"),
+    ("in-lane", "no", "no", True, "agrees"), ("in-lane", "yes", "no", False, "conflicts"), ("in-lane", "yes", "no", True, "mixed"),
+    ("bay", "no", "no", False, "no paint"), ("lane added", "no", "no", True, "")])
+def test_paint_check(kerb, mouth, box, yellow, expected):
+    assert sl.paint_check(kerb, mouth, box, yellow) == expected
+
+
+@pytest.mark.parametrize("straight, size", [(8, "shorter"), (18, "single"), (24.9, "single"), (25, "double"), (32, "double"), (46, "triple"), (60, "longer"), (np.nan, "")])
+def test_bay_size_is_the_nearest_lta_standard(straight, size):
+    assert sl.bay_size(straight) == size
+
+
 @pytest.mark.parametrize("roof, expected", [("B01", "yes"), ("B02a", "yes"), ("RWS8", "yes"), ("NIL", "no number"), ("nil", "no number"),
                                             ("NIL\r\nNIL", "no number"), ("NA", "no number"), ("0", "unknown"), ("UNK", "unknown"),
                                             (None, "unknown"), ("", "unknown")])
@@ -311,6 +328,12 @@ def test_whole_chain_on_an_in_lane_stop_with_a_bus_zone():
     assert [(c[0], round(c[5]), round(c[6])) for c in claims] == [("S", -18, 0)]
 
 
+def test_mouth_line_must_leave_the_kerb_beside_the_stop():
+    ctx = street(bay=False)
+    for line, expected in (([(-30, 3.2), (15, 3.2)], "no"), ([(-30, 3.4), (-15, 0.8), (2, 0.8), (15, 3.4)], "yes")):
+        ctx.mark = sl.Layer([shapely.linestrings(line)], ["A"]); assert sl.mouth_line(ctx, sl.locate(ctx, "10001")[0].measure(ctx)) == expected
+
+
 def test_pole_on_the_wrong_carriageway_gives_way_to_the_osm_node():
     ctx = street(lta_at=(0.0, -12.0)); site, info = sl.locate(ctx, "10001")
     assert info["position_from"] == "OSM" and info["osm_same_carriageway"] == "no" and site.d_pole > 0
@@ -351,8 +374,26 @@ def table(n=400):
 def test_check_sample_leaves_out_development_stops_and_is_repeatable():
     t = table(); a, b = ck.sample(t, 60, 5), ck.sample(t, 60, 5)
     assert a.equals(b) and len(a) == 60 and not a.stop.map(sl.is_development).any()
-    assert a.group.value_counts().min() == a.group.value_counts().max() == 10          # six groups of equal size
+    assert a.group.value_counts().min() == a.group.value_counts().max() == 10          # two classes x three road types, equal
     assert not ck.sample(t, 60, 6).stop.equals(a.stop) and list(a.number) == list(range(1, 61))
+    e = t[~t.stop.map(sl.is_development)]; g = "bay / main road"
+    assert (a[a.group == g].group_size == ((e.kerb_type == "bay") & (e.road_class == "primary")).sum()).all()
+
+
+def test_check_sample_takes_all_of_a_small_group_and_keeps_the_class_shares():
+    t = table(); t.loc[t.index[:60], "kerb_type"] = "lane added"; t.loc[t.index[:58], "road_class"] = "primary"; t.loc[t.index[58:60], "road_class"] = "residential"
+    a = ck.sample(t, 100, 3); k = a.group.str.split(" / ").str[0].value_counts()
+    assert k["bay"] == k["in-lane"] == 43 and k["lane added"] == 14                     # 0.4 : 0.4 : 0.125 of 100
+    assert (a.group == "lane added / small road").sum() == (~t.stop[58:60].map(sl.is_development)).sum()
+
+
+def test_paint_score_uses_only_stops_with_one_kind_of_paint():
+    codes = [c for c in (f"{20000 + i}" for i in range(99)) if not sl.is_development(c)][:6]; dev = next(c for c in (f"{20000 + i}" for i in range(99)) if sl.is_development(c))
+    t = pd.DataFrame({"stop": codes + [dev], "status": "ok", "kerb_type": ["bay", "in-lane", "in-lane", "bay", "bay", "in-lane", "in-lane"],
+                      "mouth_line": ["yes", "yes", "no", "no", "yes", "no", "yes"], "give_way_box": "no",
+                      "bus_zone": ["no", "no", "yes", "no", "yes", "no", "no"], "bus_zone_other_code": ["", "", "", "G", "", "", ""]})
+    r = ck.paint_score(t)          # agree, conflict, agree, conflict, both kinds, none, development stop
+    assert (r["stops"], r["with_bay_paint"], r["of_these_bay"], r["with_yellow_outline"], r["of_these_not_bay"], r["both"], r["agree"], r["of"]) == (6, 2, 1, 2, 1, 1, 2, 4)
 
 
 def test_wilson_interval_known_value():
