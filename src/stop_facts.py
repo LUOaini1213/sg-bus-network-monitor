@@ -19,7 +19,8 @@ How it works
   4. Turns: the shortest drive to the next stop on the directed road graph, without banned turns; along the service's own
      route in OpenStreetMap where the shortest drive leaves it. The turn is the change of direction from 30 m before to 30 m
      after the first junction with signals. Unknown where the drive is much longer or shorter than LTA's route table says.
-  5. Speed limit and joining roads from OpenStreetMap.
+  5. Right-turn lanes at that junction: OpenStreetMap's turn:lanes on the last way of the drive before it.
+  6. Speed limit and joining roads from OpenStreetMap.
 """
 import argparse
 import gzip
@@ -59,8 +60,10 @@ SLIP_AHEAD, SLIP_LONG = 120.0, 150.0    # a link road leaves at most this far be
 SIDE_ROAD = 45.0                 # metres of a side road searched for signals
 ON_ROUTE, OFF_ROUTE = 0.95, 15.0 # a drive follows a mapped bus route when this share of it does; weight of other roads in that search
 FAR_ROAD = 200.0                 # a stop with no road within 45 m (stop_layout) is joined to one this near, for the drive only
+APPROACH = 30.0                  # turn lanes are read on a way that reaches at least this near to the stop line; fixed on 25 December 2026, before any was read
 AHEAD = 600.0                    # road ahead searched for a junction where no bus passes one before its next stop, as in stop_layout
 TURNS = ("left", "straight", "right", "none", "unknown")
+LANES = ("approach_tag", "approach_lanes", "right_lanes")
 
 
 # ============================================================ OpenStreetMap: banned turns, bus routes, way tags
@@ -121,6 +124,28 @@ def speed_limit(tag):
     """OpenStreetMap's maxspeed in km/h; missing when it is not tagged or not a plain number from 10 to 110."""
     v = str(tag.get("maxspeed", ""))
     return float(v) if v.isdigit() and 10 <= int(v) <= 110 else np.nan
+
+
+def turn_lanes(roads, tags):
+    """{segment: OpenStreetMap's turn:lanes for traffic that drives along it}, lanes from left to right, split by "|". ``tags``: way number ->
+    all its tags. On a road drawn as one line for both directions only the tags that name a direction count."""
+    out = {}
+    for row, way in enumerate(roads.way_id):
+        tag = tags[way]
+        if not any(k.startswith("turn:lanes") for k in tag):
+            continue
+        a, b = np.searchsorted(roads.w, [row, row + 1]); half = (a + b) // 2          # Roads lists the segments of a way in its own direction first, then those against it
+        if roads.tags[row]["two_way"]:
+            sides = ((a, half, tag.get("turn:lanes:forward")), (half, b, tag.get("turn:lanes:backward")))
+        else:
+            sides = ((a, b, tag.get("turn:lanes") or tag.get(f"turn:lanes:{'backward' if tag.get('oneway') == '-1' else 'forward'}")),)
+        out.update((int(e), text) for first, last, text in sides if text for e in range(first, last))
+    return out
+
+
+def right_lanes(text):
+    """Number of lanes from which the painted arrows let a vehicle turn right: "left|through|through;right|right" -> 2. "merge_to_right" is no turn."""
+    return sum(bool({"right", "slight_right", "sharp_right"} & set(lane.split(";"))) for lane in text.split("|"))
 
 
 # ============================================================ front of the stop, room, yellow box
@@ -368,8 +393,8 @@ def signals(painted, osm):
 class Junctions:
     """Finds the first junction with signals on a drive or on the road ahead."""
 
-    def __init__(self, ctx):
-        self.ctx, self.r, self._side, self._past = ctx, ctx.roads, {}, {}
+    def __init__(self, ctx, lanes=None):
+        self.ctx, self.r, self._side, self._past, self.lanes = ctx, ctx.roads, {}, {}, lanes or {}
 
     def two_way(self, way):
         return lambda s: self.r.tags[self.r.w[way.edge_at(s)]]["two_way"]
@@ -448,6 +473,19 @@ class Junctions:
                 return {"line": p[0] + past["line"], "start": p[0], "end": nxt[0], "source": past["source"], "slip": True}
         return found
 
+    def approach(self, way, junction):
+        """OpenStreetMap's turn lanes where the bus drives up to the junction: those of the last way before its first crossing point that has
+        any, no further back than APPROACH metres before the stop line. -> dict for the pairs table, empty where none is mapped."""
+        ends = [m[0] for m in way.met] + [way.length]
+        for e, end in reversed(list(zip(way.edges, ends))):
+            if end > junction["start"] + 0.5:
+                continue
+            if end < min(junction["line"], junction["start"]) - APPROACH:
+                break
+            if e in self.lanes:
+                text = self.lanes[e]; return {"approach_tag": text, "approach_lanes": text.count("|") + 1, "right_lanes": right_lanes(text)}
+        return {}
+
     def past(self, p):
         """The bus leaves the road at crossing point p by a link road: the junction with signals that the road itself leads to within
         SLIP_AHEAD metres, or None. line: metres from p to its stop line; at: its first crossing point."""
@@ -502,7 +540,7 @@ def read_turn(roads, junctions, edges, foot0, foot1):
         return {"drive_m": way.length, "turn": "none"}
     change = turned(way.direction(j["start"] - READ_AT), way.direction(j["end"] + READ_AT))
     return {"drive_m": way.length, "turn": movement(change), "change_deg": change, "signals_m": j["line"], "signals_seen": j["source"], "by_link_road": j["slip"],
-            "junction_from_m": j["start"], "junction_to_m": j["end"], "ways_out": ways_out(roads, way, j)}
+            "junction_from_m": j["start"], "junction_to_m": j["end"], "ways_out": ways_out(roads, way, j), **junctions.approach(way, j)}
 
 
 def drives(roads, spots, calls, router, junctions, mapped):
@@ -584,6 +622,8 @@ def turns_at_stops(calls, found):
     right = c[c.turn == "right"].groupby("BusStopCode").ServiceNo.agg(lambda v: " ".join(sorted(set(v), key=by_number)))
     here = c[c.turn.isin(["left", "straight", "right"])].sort_values(["BusStopCode", "signals_m"]).drop_duplicates("BusStopCode").set_index("BusStopCode")
     out["right_services"] = right.reindex(out.index).fillna(""); out["line_m"] = near.reindex(out.index)
+    c = c.reindex(columns=[*c.columns, *(k for k in LANES if k not in c)]); busy = c.am.fillna(0) + c.pm.fillna(0)      # turn lanes: from the drive of most buses that turn right there
+    out = out.join(c[(c.turn == "right") & c.approach_tag.notna()].assign(busy=busy).sort_values(["BusStopCode", "busy", "ServiceNo"], ascending=[True, False, True]).drop_duplicates("BusStopCode").set_index("BusStopCode")[list(LANES)])
     return out.join(here[["signals_seen", "ways_out"]].rename(columns={"signals_seen": "junction_seen", "ways_out": "junction_ways"}))
 
 
@@ -613,6 +653,8 @@ COLUMNS = {
                     ("none", "do not pass it: no junction with signals before the next stop, the bus leaves this road first, or the trip ends here"), ("unknown", "take a way that could not be derived"))
        for p, w in (("am", "morning (06:30-08:30)"), ("pm", "evening (17:00-19:00)"))},
     "right_services": ("Services that turn right there, on any day", "text"),
+    "approach_tag": ("Turn lanes that OpenStreetMap maps where these services drive up to that junction, from left to right; empty where no bus turns right or none are mapped", "text"),
+    "approach_lanes": ("Number of these lanes", "lanes"), "right_lanes": ("How many of them turn right", "lanes"),
     "speed_limit_kmh": ("Speed limit tagged in OpenStreetMap on the stop's road; empty where it is not tagged", "km/h"),
     "joins_before": ("Does another one-way road join from behind within 50 m before the stop: yes, no, unknown", "text"),
     "join_before_m": ("How far back it joins", "m"),
@@ -628,6 +670,8 @@ LINK_COLUMNS = {
     "signals_m": ("From the stop to the stop line of that junction, along the drive", "m"), "signals_seen": ("Source of its signals: LTA lines, OSM or both", "text"),
     "by_link_road": ("The bus passes the junction on a link road", "text"), "junction_from_m": ("First crossing point of the junction, from the stop", "m"),
     "junction_to_m": ("Last crossing point", "m"), "ways_out": ("Ways out of the junction as the bus sees them", "text"),
+    "approach_tag": ("Turn lanes that OpenStreetMap maps on the way up to the junction, from left to right", "text"),
+    "approach_lanes": ("Number of these lanes", "lanes"), "right_lanes": ("How many of them turn right", "lanes"),
 }
 DECIMALS = {"m": 1, "buses per hour": 2, "0 to 1": 3, "degrees": 1}
 
@@ -638,7 +682,7 @@ def tidy(t, columns):
     for c, (_, unit) in columns.items():
         if unit in DECIMALS:
             t[c] = t[c].astype(float).round(DECIMALS[unit]) + 0.0            # no -0.0
-        elif unit in ("buses", "km/h"):
+        elif unit in ("buses", "km/h", "lanes"):
             t[c] = t[c].astype(float).astype("Int64")
         else:
             t[c] = [("yes" if v else "no") if isinstance(v, (bool, np.bool_)) else "" if v is None or v != v else v for v in t[c]]
@@ -662,7 +706,7 @@ def build(layout, geo, db, osm, cache=ROOT / "data" / "processed", say=print):
     t = pd.read_csv(layout, dtype={"stop": str}, keep_default_na=False, na_values=[""]).set_index("stop", drop=False)
     ctx = sl.Context(geo, db, osm, cache); roads = ctx.roads; clock("layers read")
     tags = {int(w): json.loads(v) for w, v in sl.read_osm(osm, cache)[0][["way", "tags"]].itertuples(index=False)}
-    bans, lines = read_relations(osm, cache); router = Router(roads, bans, [reluctance(tags[w]) for w in roads.way_id]); junctions = Junctions(ctx)
+    bans, lines = read_relations(osm, cache); router = Router(roads, bans, [reluctance(tags[w]) for w in roads.way_id]); junctions = Junctions(ctx, turn_lanes(roads, tags))
     row_of = pd.Series(np.arange(len(roads.way_id)), index=roads.way_id); mapped = {s: row_of[row_of.index.isin(g.way)].to_numpy() for s, g in lines.groupby("service")}; clock("roads, banned turns and bus routes ready")
 
     spots, rows = {}, []

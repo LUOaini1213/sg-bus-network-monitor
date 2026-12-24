@@ -233,6 +233,29 @@ def turn_between(ctx, a, b):
 H = 6.0
 
 
+# ---------------------------------------------------------------- turn lanes on the way up to the junction
+@pytest.mark.parametrize("text, n", [("left|through|right", 1), ("left|through;right|right", 2), ("through|through", 0), ("right|right|right", 3), ("through|merge_to_right", 0), ("through|slight_right|sharp_right", 2), ("|none|right", 1), ("left;through;right", 1)])
+def test_lanes_that_turn_right(text, n):
+    assert sf.right_lanes(text) == n
+
+
+def test_turn_lanes_belong_to_one_direction_of_travel():
+    ctx = town(); r = ctx.roads; tags = {n: {} for n in r.way_id}; way = lambda n: {i for i in range(len(r.u)) if r.way_id[r.w[i]] == n}
+    tags.update({1: {"turn:lanes": "left|right"}, 3: {"turn:lanes:forward": "through|right"}, 4: {"oneway": "-1", "turn:lanes:backward": "right"}, 5: {"turn:lanes:forward": "F", "turn:lanes:backward": "B", "turn:lanes": "x"}, 2: {"lanes": "2"}})
+    t = sf.turn_lanes(r, tags); assert {t[e] for e in way(1)} == {"left|right"} and {t[e] for e in way(3)} == {"through|right"} and {t[e] for e in way(4)} == {"right"} and not way(2) & set(t) and len(way(5)) == 4
+    assert all(t[e] == ("F" if r.b[e][1] > r.a[e][1] else "B") for e in way(5)) and set(t) == way(1) | way(3) | way(4) | way(5)               # Side Lane is drawn northwards
+
+
+@pytest.mark.parametrize("split, tags, expected", [
+    (None, {1: "left|through;right|right"}, ("left|through;right|right", 3, 2)), (None, {3: "right|right"}, None),                                   # the street it turns into does not count
+    (-60.0, {1: "left|right", 11: "through|right|right"}, ("through|right|right", 3, 2)), (-60.0, {1: "left|right"}, ("left|right", 2, 1)),           # the nearest way that has any
+    (-110.0, {1: "left|right"}, None)])                                                                                                               # it ends 79 m before the stop line
+def test_the_turn_lanes_nearest_to_the_stop_line_count(split, tags, expected):
+    ctx = town(split=split, slip=False); r = ctx.roads; lanes = sf.turn_lanes(r, {n: {"turn:lanes": tags[n]} if n in tags else {} for n in r.way_id}); a, b = spot(ctx, -200, H, 1), spot(ctx, H, -250, 3)
+    got = sf.read_turn(r, sf.Junctions(ctx, lanes), driven(ctx, a, b), a[1], b[1]); assert got["turn"] == "right" and tuple(got.get(k) for k in sf.LANES) == (expected or (None, None, None))
+    assert "approach_tag" not in sf.read_turn(r, sf.Junctions(ctx), driven(ctx, a, b), a[1], b[1])
+
+
 def test_the_four_answers_at_one_junction():
     ctx = town(); a = spot(ctx, -200, H, 1)
     r = turn_between(ctx, a, spot(ctx, 250, H, 1))
@@ -465,6 +488,12 @@ def test_buses_per_hour_by_turn_add_up_and_belong_to_the_nearest_junction():
     assert t.loc["B", "turn_none_am_per_h"] == 6 and np.isnan(t.loc["B", "line_m"]) and t.loc["B", "right_services"] == ""
 
 
+def test_turn_lanes_come_from_the_drive_of_most_buses_that_turn_right_at_this_junction():
+    f = FOUND.assign(approach_tag=["right|right", "right", "right", "x|x|x", "y"], approach_lanes=[2, 1, 1, 3, 1], right_lanes=[2, 1, 1, 0, 0]); a = sf.turns_at_stops(CALLS, f).loc["A"]; assert (a.approach_tag, a.approach_lanes, a.right_lanes) == ("right|right", 2, 2)
+    f.loc[0, ["approach_tag", "approach_lanes", "right_lanes"]] = None, NAN, NAN; a = sf.turns_at_stops(CALLS, f).loc["A"]; assert (a.approach_tag, a.right_lanes) == ("right", 1)                       # the next one that has any
+    assert np.isnan(sf.turns_at_stops(CALLS, f.assign(turn="straight")).loc["A", "right_lanes"]) and np.isnan(sf.turns_at_stops(CALLS, FOUND).loc["A", "approach_tag"])
+
+
 def test_services_that_share_a_drive_share_a_row():
     found = FOUND.assign(drive_m=[410.0, 305.0, 305.0, 880.0, 700.0], why="", drive="shortest", on_route=[1.0, 0.96, 1.0, 1.0, 1.0], by_link_road=False)
     t = sf.links_table(found, CALLS).set_index("to_stop")
@@ -494,7 +523,7 @@ def town_files(tmp_path, monkeypatch, base, stops, trips, no_road=()):
     for c in no_road:
         e = layout.iloc[[0]].copy(); e[["x", "y", "signal_ahead_m", "straight_m"]] = NAN; e["stop"], e["stop_form"], e["kerb_type"], e["bus_zone"] = c, "unclear", "unknown", "unknown"; rows.append(e)
     pd.concat(rows).to_csv(tmp_path / "layout.csv", index=False); r = base.roads
-    ways = pd.DataFrame({"way": r.way_id, "tags": [json.dumps({"highway": t["highway"], **({"maxspeed": "60"} if i == 0 else {})}) for i, t in enumerate(r.tags)]})
+    ways = pd.DataFrame({"way": r.way_id, "tags": [json.dumps({"highway": t["highway"], **({"maxspeed": "60", "turn:lanes:forward": "left|right", "turn:lanes:backward": "through|through;right|right"} if i == 0 else {})}) for i, t in enumerate(r.tags)]})
     monkeypatch.setattr(sl, "Context", lambda *a: base); monkeypatch.setattr(sl, "read_osm", lambda *a: (ways, None, None)); (tmp_path / "x.osm.gz").write_bytes(gzip.compress(b"<osm/>"))
     routes = pd.DataFrame([{"ServiceNo": s, "Direction": 1, "StopSequence": i, "BusStopCode": c, "Distance": d, "WD_FirstBus": "0500", "WD_LastBus": "2300"} for s, (trip, _, _) in trips.items() for i, (c, d) in enumerate(trip, 1)])
     head = pd.DataFrame([{"ServiceNo": s, "Direction": 1, "AM_Peak_Freq": f"{am}-{am}", "AM_Offpeak_Freq": "15-15", "PM_Peak_Freq": f"{pm}-{pm}", "PM_Offpeak_Freq": "15-15"} for s, (_, am, pm) in trips.items()])
@@ -525,7 +554,8 @@ def test_whole_build(tmp_path, monkeypatch):
     assert set(facts["columns"]) == set(sf.COLUMNS) and facts["layout table sha256"] == hashlib.sha256((tmp_path / "layout.csv").read_bytes()).hexdigest()
     assert (a.front_m, a.front_from, a.back_m, a.exit_taper_m) == (20, "end of the exit taper", -41, 19) and a.signal_gap_m == a.junction_gap_m == pytest.approx(45 - 20, abs=0.5) and a.junction_from == "bus route"
     assert (a.exit_box, a.exit_box_from_m, a.exit_box_to_m) == ("yes", 4, 24) and a.exit_box_width_m == pytest.approx(2.8, abs=0.1) and (a.room_m, a.room_from, a.spaces) == (18, "bay", 1)
-    assert (a.turn_straight_am_per_h, a.turn_right_am_per_h, a.turn_unknown_am_per_h, a.turn_right_pm_per_h) == (6 + 2, 5, 3, 4) and a.right_services == "7" and a.speed_limit_kmh == 60 and a.joins_before == "no"
+    assert (a.turn_straight_am_per_h, a.turn_right_am_per_h, a.turn_unknown_am_per_h, a.turn_right_pm_per_h) == (6 + 2, 5, 3, 4) and a.right_services == "7" and a.speed_limit_kmh == 60 and a.joins_before == "no" and (a.approach_tag, a.approach_lanes, a.right_lanes) in (("left|right", 2, 1), ("through|through;right|right", 3, 2))
+    assert np.isnan(t.loc["10002", "right_lanes"]) and links[links.turn == "right"].approach_tag.notna().all()
     b, c = t.loc["10002"], t.loc["10006"]; assert (b.front_from, b.room_from, b.turn_none_am_per_h) == ("stop position", "unknown", 6) and np.isnan(b.exit_box if b.exit_box == b.exit_box else NAN)
     assert (c.junction_from, c.junction_ways, c.turn_none_am_per_h) == ("road ahead", "left straight right", 2) and c.junction_gap_m == pytest.approx(345, abs=1)
     assert (a.signal_from, b.signal_from) == ("layout table", "lines read again") and b.signal_gap_m == pytest.approx(100, abs=0.5) and np.isnan(b.junction_gap_m)

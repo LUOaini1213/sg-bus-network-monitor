@@ -1,4 +1,4 @@
-"""Stop by stop: which bus stops have a problem that public data can show, what would fit, and what to check on site.
+"""Stop by stop: which bus stops have a problem that public data can show, what to consider, and what to check on site.
 
     python src/stop_screen.py                       # outputs/stop_screen.csv and stop_screen_summary.json from the three
                                                     # committed tables: needs no raw files
@@ -10,17 +10,22 @@ data/reference/stop_screen_rules.csv, with its source and page; what speaks agai
 data/reference/stop_screen_measures.csv. docs/STOP_SCREEN.md explains the screen and gives the results.
 
 Four problems, each answered yes, no, cannot tell or left out:
-  no_help_out       a bus bay with nothing that helps the bus back into traffic: no give-way box, bus lane or yellow box
+  no_help_out       a bus bay without a give-way box (LTA: bus priority box), yellow box or bus lane in LTA's road markings
   near_signals      closer to the stop line of the next junction with signals than LTA's distance for new stops
-  too_short         fewer buses fit than LTA's size table asks for (bays), or many buses are estimated to find the stop full
+  too_short         LTA's size table asks for room for more buses than the bay has
   slow_no_bus_lane  morning traffic beside the stop is much slower than at night, and there is no bus lane
 
-The rules were fixed on 25 December 2026, before any flagged stop was counted. A flag asks for a look; it is not a finding.
+"Yes" is given only when the kinder reading of the data says so too. Where two readings or two sources differ and that decides the
+answer, it is "cannot tell". Stops that only our own estimate calls too short have an answer of their own, "our estimate only".
+
+The rules were fixed on 25 December 2026, before any flagged stop was counted, and changed once on the same day after two reviews:
+docs/STOP_SCREEN.md lists every change with the counts before and after. A flag asks for a look; it is not a finding.
 """
 import argparse
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -28,16 +33,16 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT, REF = ROOT / "outputs", ROOT / "data" / "reference"
-YES, NO, UNKNOWN, OUTSIDE = "yes", "no", "cannot tell", "left out"
+YES, NO, UNKNOWN, OUTSIDE, ESTIMATE = "yes", "no", "cannot tell", "left out", "our estimate only"
 PROBLEMS = {"no_help_out": "no help to pull out", "near_signals": "too close to signals", "too_short": "too short for its buses",
             "slow_no_bus_lane": "slow traffic, no bus lane"}
-GOOD, FAIR, LOOK = "good", "fair", "look first"
+CLEAR, WEAK, CHECK = "clear", "one weak fact", "check the data first"      # rates the data, not whether the problem is real
 DRAWS, SEED = 2000, 20261226
 
 # The committed copies: only the columns that someone would use. Meanings: docs/DATA_DICTIONARY.md.
 LAYOUT = ("stop stop_name road_name lat lon heading two_way place status osm_gap_m osm_same_carriageway stop_form paint_check set_back_m "
-          "deep_length_m lanes osm_lanes strip_m bus_lane bus_lane_starts_m bus_lane_ends_m osm_bus_lane give_way_box give_way_line stop_line_ahead_m "
-          "crossing_m signal_behind_m signal_behind_at shelter development").split()
+          "deep_length_m lanes osm_lanes strip_m bus_lane bus_lane_starts_m bus_lane_ends_m osm_bus_lane give_way_box give_way_line signal_ahead_m "
+          "signal_ahead_at stop_line_ahead_m crossing_m signal_behind_m signal_behind_at shelter development").split()
 DEMAND = ("stop services buses_am_per_h buses_midday_per_h buses_pm_per_h terminal_share boardings_am_per_h alightings_am_per_h "
           "boardings_pm_per_h alightings_pm_per_h boardings_am_per_bus alightings_am_per_bus boardings_pm_per_bus alightings_pm_per_bus "
           "volume_flag road_matched_share speed_am_kmh speed_am_q1_kmh speed_am_q3_kmh speed_night_kmh full_am_1_berth full_am_2_berths "
@@ -45,7 +50,7 @@ DEMAND = ("stop services buses_am_per_h buses_midday_per_h buses_pm_per_h termin
 FACTS = ("stop front_m front_from back_m exit_taper_m signal_gap_m junction_gap_m junction_from junction_seen junction_ways exit_box "
          "exit_box_width_m box_past_exit_m room_m room_from spaces turn_left_am_per_h turn_left_pm_per_h turn_straight_am_per_h "
          "turn_straight_pm_per_h turn_right_am_per_h turn_right_pm_per_h turn_none_am_per_h turn_none_pm_per_h turn_unknown_am_per_h "
-         "turn_unknown_pm_per_h right_services speed_limit_kmh joins_before").split()
+         "turn_unknown_pm_per_h right_services approach_tag approach_lanes right_lanes speed_limit_kmh joins_before").split()
 TABLES = {"stop_layout.csv": ("stops_geo.csv", LAYOUT), "stop_demand.csv": ("stops_traffic.csv", DEMAND), "stop_facts.csv": ("stops_extra.csv", FACTS)}
 DATES = {"stop_layout.csv": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 20 September 2026",
          "stop_demand.csv": "LTA DataMall network of 26 September 2026; passengers of August 2026; traffic speeds of 22 weekday mornings, "
@@ -66,31 +71,37 @@ COLUMNS = {
     "lanes": ("Lanes in the bus's direction, bay not counted", "lanes"),
     "bus_lane": ("Bus lane beside the stop: none, normal, full-day, or nearby (within 100 m)", "text"),
     "speed_limit_kmh": ("Speed limit in OpenStreetMap", "km/h"),
+    "lanes_osm": ("The same in OpenStreetMap", "lanes"),
     "services": ("Services that call here", "count"),
     "buses_am_per_h": ("Scheduled buses, weekday 06:30-08:30", "buses per hour"),
     "buses_pm_per_h": ("Scheduled buses, weekday 17:00-19:00", "buses per hour"),
     "buses_per_h": ("The busier of the two", "buses per hour"),
     "left_out": ("Why the stop is not judged; empty where it is", "text"),
-    "no_help_out": ("Bay with nothing that helps the bus back into traffic", "answer"),
+    "no_help_out": ("Bay with no give-way box, yellow box or bus lane in LTA's road markings", "answer"),
     "no_help_out_ignoring_yellow_box": ("The same if an ordinary yellow box beside the way out does not count as help", "answer"),
     "no_help_out_why": ("Reason, for yes and cannot tell", "text"),
-    "no_help_out_sure": ("How sure a yes is: good, fair or look first", "text"),
+    "no_help_out_sure": ("How sure a yes is: clear, one weak fact, or check the data first. This rates the data, not whether the problem is real", "text"),
     "no_help_out_rank": ("Rank among the flagged stops, by buses per hour", "rank"),
     "near_signals": ("Closer to the next junction with signals than LTA's distance for new stops", "answer"),
     "near_signals_why": ("Reason, for yes and cannot tell", "text"),
     "near_signals_sure": ("How sure a yes is", "text"),
     "near_signals_rank": ("Rank, by buses per hour that turn right, then by buses per hour", "rank"),
     "gap_to_signals_m": ("From the front of the stop to the stop line of that junction; negative: the line lies beside the way out", "m"),
-    "design_distance_m": ("LTA's shortest distance for a new stop of this kind", "m"),
+    "design_distance_m": ("LTA's shortest distance for a new stop of this kind; empty where two readings differ and that decides the answer", "m"),
     "short_by_m": ("How much is missing, for flagged stops", "m"),
+    "lane_changes": ("Lanes that buses turning right have to change, by the reading that asks for the shorter distance; empty where no bus turns right", "lanes"),
+    "junction_lanes": ("Lanes at that junction where the right-turning buses drive up to it, from OpenStreetMap", "lanes"),
+    "junction_right_lanes": ("How many of them turn right", "lanes"),
+    "crossing_after_m": ("From the front of the stop to the stop line of a pedestrian crossing with signals, where one comes before the next junction with signals; negative: beside the way out", "m"),
     "right_turning_buses_per_h": ("Buses that turn right there, busier peak", "buses per hour"),
-    "too_short": ("Too short for its buses", "answer"),
-    "too_short_why": ("Reason, for yes and cannot tell", "text"),
-    "too_short_sure": ("How sure a yes is", "text"),
-    "too_short_rank": ("Rank, by the buses an hour that find the stop full", "rank"),
+    "too_short": ("LTA's size table asks for more room than the bay has: yes. our estimate only: the table does not, but we estimate that many buses find the stop full; this is no flag", "answer"),
+    "too_short_why": ("Reason, for yes, our estimate only and cannot tell", "text"),
+    "too_short_sure": ("How sure a yes or an estimate is; never better than one weak fact", "text"),
+    "too_short_rank": ("Rank of the yes stops, by the buses an hour above what the table allows, then by buses per hour", "rank"),
     "too_short_signs": ("strong: LTA's size table and the estimate both say so; size table; estimate", "text"),
     "asks_for_buses": ("Room that LTA's size table asks for, bays only", "buses"),
-    "finds_full_share": ("Estimated share of buses that find the stop full, worse peak; from room for 4 buses on it is an upper limit", "0 to 1"),
+    "above_table_per_h": ("Buses an hour in the busier peak above what the table allows for the room there is", "buses per hour"),
+    "finds_full_share": ("Estimated share of buses that find the stop full, worse peak; from room for 4 buses on it is an upper limit. From 0.85 on, more buses probably fit than the drawing suggests", "0 to 1"),
     "finds_full_per_h": ("The same in buses per hour", "buses per hour"),
     "slow_no_bus_lane": ("Slow morning traffic beside the stop and no bus lane", "answer"),
     "slow_no_bus_lane_why": ("Reason, for yes and cannot tell", "text"),
@@ -100,10 +111,12 @@ COLUMNS = {
     "speed_night_kmh": ("The same at night, 22:00-05:00", "km/h"),
     "bus_min_lost_per_km_h": ("Buses per hour times the extra minutes per km against the night speed", "minutes"),
     "also_seen": ("Facts worth knowing that raise no flag", "text"),
-    "measures": ("Measures that fit by rule, separated by semicolons", "text"),
-    "measures_why": ("Why each one fits", "text"),
+    "measures": ("Measures to consider, separated by semicolons", "text"),
+    "measures_why": ("Why each one", "text"),
+    "measures_against": ("What speaks against each one", "text"),
+    "not_suggested": ("Usual measures that are not suggested here, and why", "text"),
     "why_not_sure": ("Facts that make a flag less sure", "text"),
-    "check_on_site": ("What to look at on site", "text"),
+    "check_on_site": ("At most five numbered checks from the pavement, the most telling first", "text"),
 }
 ROUND = {"m": 1, "buses per hour": 1, "0 to 1": 3, "minutes": 1, "degrees": 6, "km/h": 1}
 
@@ -135,20 +148,51 @@ def copy_tables(folder, out=OUT):
         t[columns].to_csv(Path(out) / name, index=False, lineterminator="\n")
 
 
-def join_tables(folder=OUT):
-    """One row per stop of the layout table, with its buses and its facts."""
+def by_stop(name, folder=REF):
+    """A reference list as {stop: row}."""
+    return read(Path(folder) / name).fillna("").set_index("stop").to_dict("index")
+
+
+def signals_passed_over(r, R):
+    """Does the layout table see signals at a junction, nearer than LTA's distance, that the facts table does not take for a junction? Such stops
+    were looked at one by one: data/reference/stop_junctions_by_eye.csv. The same signals: the two tables agree within 12 m; passed over: the
+    facts table's junction is more than 25 m further on or missing."""
+    near = R["before_bay_t_right_side" if r.stop_form == "bay" else "before_inlane_t_right_side"]
+    return bool(r.signal_ahead_at == "junction" and known(r.signal_gap_m) and r.signal_gap_m < near and abs(r.signal_ahead_m - r.front_m - r.signal_gap_m) < 12
+                and not (known(r.junction_gap_m) and r.junction_gap_m - r.signal_gap_m <= 25))
+
+
+def with_looks(t, R, junctions, notes, b_signals):
+    """The joined rows with what is known about single stops: signals looked at by eye, notes from LTA, the second-hand list of B-signals.
+    A junction found by eye takes the place of the one in the facts table; no bus turns right at any of them."""
+    t = t.copy(); seen = {s: v["decision"] for s, v in junctions.items()}; t["signals_by_eye"] = [seen.get(r.stop, "not looked at") if signals_passed_over(r, R) else "" for r in t.itertuples()]
+    found = t.signals_by_eye == "junction"; t.loc[found, "junction_gap_m"] = t.signal_gap_m[found]; t.loc[found, "junction_ways"] = [junctions[s]["ways_out"] for s in t.stop[found]]
+    t.loc[found, ["right_services", "approach_lanes", "right_lanes"]] = np.nan; t.loc[found, [c for c in t.columns if c.startswith(("turn_right_", "turn_unknown_"))]] = 0.0
+    t["note"], t["note_on"] = ([notes.get(s, {}).get(k, "") for s in t.stop] for k in ("note", "bears_on")); t["b_signal_listed"] = np.where(t.stop.isin(list(b_signals)), YES, NO)
+    return t
+
+
+def join_tables(folder=OUT, R=None):
+    """One row per stop of the layout table, with its buses, its facts and what is known about single stops."""
     layout, demand, facts = (read(Path(folder) / name) for name in TABLES)
     for t in (layout, demand, facts):
         if not t.stop.is_unique:
             raise ValueError("a stop appears twice")
     if set(layout.stop) != set(facts.stop):
         raise ValueError("the layout and the facts table hold different stops")
-    return layout.merge(facts, on="stop", validate="1:1").merge(demand, on="stop", how="left", validate="1:1")
+    t = layout.merge(facts, on="stop", validate="1:1").merge(demand, on="stop", how="left", validate="1:1")
+    return with_looks(t, R or load_rules(), by_stop("stop_junctions_by_eye.csv"), by_stop("stop_notes.csv"), by_stop("stops_with_b_signal_second_hand.csv"))
 
 
 # ------------------------------------------------------------------------------------------- small helpers
 def known(x):
     return x is not None and x == x and x != ""
+
+
+def at(r, gap):
+    """"4 m after the way out", "3 m before the end of the way out", "beside the front of the stop"."""
+    out = "the way out" if r.stop_form == "bay" else "the front of the stop"
+    return f"{number(gap)} m after {out}" if gap >= 1 else f"right at the end of {out}" if gap > -1 and r.stop_form == "bay" else f"right at {out}" if gap > -1 else f"{number(-gap)} m before the end of {out}" if r.stop_form == "bay" else f"{number(-gap)} m before {out}"
 
 
 def number(x):
@@ -200,8 +244,30 @@ def go(n):
     return "goes" if n < 1.5 else "go"
 
 
-def lane_changes(lanes, R):
-    return int(min(max(lanes - 1, 1), R["most_lane_changes"])) if known(lanes) else 1
+def changes(lanes, right, R):
+    """Lanes to change to reach the first of ``right`` right-turn lanes on a road of ``lanes`` lanes; at least 1."""
+    return int(min(max(lanes - right, 1), R["most_lane_changes"]))
+
+
+def turn_lanes_known(r):
+    return known(r.right_lanes) and r.right_lanes > 0
+
+
+def lane_changes(r, R):
+    """The lane changes of a bus that turns right, by every reading there is, each number once, the smallest first. With turn lanes in
+    OpenStreetMap: from the lanes at the stop and from the lanes at the junction. Without: the lanes at the stop, one of them turning right."""
+    if not turn_lanes_known(r):
+        return [changes(r.lanes, 1, R) if known(r.lanes) else 1]
+    return sorted({changes(n, r.right_lanes, R) for n in (r.lanes, r.approach_lanes) if known(n)})
+
+
+def lanes_differ(r):
+    return known(r.lanes) and known(r.osm_lanes) and r.lanes != r.osm_lanes
+
+
+def two_counts(r):
+    """"LTA's paint shows 1 lane beside the stop, OpenStreetMap 2"."""
+    return f"LTA's paint shows {some(r.lanes, 'lane')} beside the stop, OpenStreetMap {r.osm_lanes:.0f}"
 
 
 def fits(room, R):
@@ -243,44 +309,64 @@ def no_help_out(r, R):
         return UNKNOWN, UNKNOWN, "The drawings do not show clearly whether the stop is a bay."
     depth = f" set back {number(r.set_back_m)} m" if known(r.set_back_m) and r.set_back_m > 0 else ""
     plain = f"The stop is a bay{depth}, so a bus has to pull out into the traffic lane. LTA's road markings show no give-way box and no bus lane"
+    lane = r.osm_bus_lane == YES; said = f"{plain}. OpenStreetMap maps a bus lane on this road."
     if r.exit_box == YES:
-        return NO, YES, ""
+        return NO, UNKNOWN if lane else YES, ""
+    if lane:
+        return UNKNOWN, UNKNOWN, said
     if r.exit_box != NO:
         return UNKNOWN, YES, f"{plain}. A yellow box lies near the way out, but it may belong to a side road."
+    if known(r.box_past_exit_m) and r.box_past_exit_m < R["box_just_past"]:
+        return UNKNOWN, YES, f"{plain}. A yellow box starts {number(r.box_past_exit_m)} m past the way out and may help as well."
     return YES, YES, f"{plain}, and no yellow box beside the way out. {stops_here(r)}"
 
 
 def design_distances(r, R):
-    """LTA's shortest distance to the junction with signals: (if a bus turns right there, if none does). Where the kind of stop is
-    not clear, the shorter of the two figures: it can only miss a flag."""
-    n = lane_changes(r.lanes, R); kinds = {"bay": ["bay"], "in-lane": ["inlane"]}.get(r.stop_form, ["bay", "inlane"])
-    right = min(R[f"before_{k}_right_{n}"] for k in kinds)
-    if r.junction_ways == "straight right":
-        return right, min(R[f"before_{k}_t_right_side"] for k in kinds)
-    return right, R["before_other_junction"]
+    """LTA's shortest distances to the junction with signals: (those that hold if a bus turns right there, those if none does), one for every
+    reading of the lanes and, where the kind of stop is not clear, for a bay and for a stop in the lane."""
+    kinds = {"bay": ["bay"], "in-lane": ["inlane"]}.get(r.stop_form, ["bay", "inlane"]); right = {R[f"before_{k}_right_{n}"] for k in kinds for n in lane_changes(r, R)}
+    return sorted(right), sorted({R[f"before_{k}_t_right_side"] for k in kinds}) if r.junction_ways == "straight right" else [R["before_other_junction"]]
+
+
+def lanes_in_words(r, R):
+    """Which lanes the count of lane changes rests on."""
+    n = lane_changes(r, R)[0]
+    if not turn_lanes_known(r):
+        return f"after changing about {some(n, 'lane')}"
+    at_stop = f"{some(r.lanes, 'lane')} at the stop and " if known(r.lanes) else ""
+    return f"after changing at least {some(n, 'lane')} ({at_stop}{some(r.approach_lanes, 'lane')} at the junction, where {r.right_lanes:.0f} {'turns' if r.right_lanes == 1 else 'turn'} right)"
 
 
 def near_signals(r, R):
-    """-> answer, LTA's distance, reason."""
+    """-> answer, LTA's distance, reason. Yes only when the stop is too close by every reading; then the shortest distance is given."""
+    unsure = {"cannot tell": "the drawings do not show whether they belong to a junction or only to a pedestrian crossing", "not looked at": "nobody has looked yet whether they belong to a junction"}.get(r.signals_by_eye)
+    doubt = "" if unsure is None else f"Traffic signals stand {at(r, r.signal_gap_m)}, and {unsure}."
     if not known(r.junction_gap_m):
-        return NO, math.nan, ""
+        return (UNKNOWN, math.nan, doubt) if doubt else (NO, math.nan, "")
     if_right, if_not = design_distances(r, R); need = if_right if turns_right(r) else if_not; gap = r.junction_gap_m
-    if gap >= need:
-        if lost_way(r) > 0 and gap < if_right:                   # so no bus is known to turn right, but one may
-            return UNKNOWN, math.nan, (f"The next junction with signals is {number(gap)} m ahead. LTA asks for {if_right:.0f} m if a bus turns right there. "
+    if gap >= need[0]:
+        if doubt:
+            return UNKNOWN, math.nan, doubt
+        if lost_way(r) > 0 and not turns_right(r) and gap < if_right[-1]:                   # so no bus is known to turn right, but one may
+            return UNKNOWN, math.nan, (f"The next junction with signals is {number(gap)} m ahead. LTA asks for {if_right[-1]:.0f} m if a bus turns right there. "
                                        f"It could not be worked out which way {buses(lost_way(r))} {go(lost_way(r))} at the junction.")
-        return NO, need, ""
+        if gap >= need[-1]:
+            return NO, need[-1], ""
     front = {"end of the exit taper": "The way out of the bay ends", "end of the line across the bay": "The way out of the bay ends",
              "front of the yellow outline": "The yellow outline of the stop ends"}.get(r.front_from, "The stop pole stands")
     where = (f"{front} {number(gap)} m before the stop line of the next junction with signals." if gap >= 0 else
              f"{front} {number(-gap)} m past the stop line of the next junction with signals.")
-    kind = {"bay": "a new bay", "in-lane": "a new stop in the traffic lane"}.get(r.stop_form, "a new stop"); short = f"so this one is {number(need - gap)} m short."
     if turns_right(r):
         names = r.right_services.split(); who = f"Service{'s' * (len(names) > 1)} {', '.join(names[:6])}{' and others' * (len(names) > 6)}"
-        flow = f", {buses(right_buses(r))}" if right_buses(r) > 0 else ", but not in the peak hours"; n = lane_changes(r.lanes, R)
-        return YES, need, (f"{where} {who} turn{'s' * (len(names) == 1)} right there{flow}, after changing about {some(n, 'lane')}. "
-                           f"For {kind} LTA asks for at least {need:.0f} m, {short}")
-    return YES, need, f"{where} {'No bus is known to turn' if lost_way(r) > 0 else 'No scheduled bus turns'} right there. For {kind} LTA asks for at least {need:.0f} m, {short}"
+        flow = f", {buses(right_buses(r))}" if right_buses(r) > 0 else ", but not in the peak hours"
+        turn = f"{who} turn{'s' * (len(names) == 1)} right there{flow}, {lanes_in_words(r, R)}."
+    else:
+        turn = f"{'No bus is known to turn' if lost_way(r) > 0 else 'No scheduled bus turns'} right there."
+    if gap >= need[0]:
+        what = " and ".join(w for w, on in (("how many lanes the buses change", turns_right(r) and len(lane_changes(r, R)) > 1), ("whether the stop is a bay", r.stop_form not in ("bay", "in-lane"))) if on)
+        return UNKNOWN, math.nan, f"{where} {turn} LTA asks for {need[0]:.0f} m or for {need[-1]:.0f} m; which one holds depends on {what}, and the data give two answers."
+    kind = {"bay": "a new bay", "in-lane": "a new stop in the traffic lane"}.get(r.stop_form, "a new stop")
+    return YES, need[0], f"{where} {turn} For {kind} LTA asks for at least {need[0]:.0f} m, so this one is {number(need[0] - gap)} m short."
 
 
 def full_shares(r, places):
@@ -298,9 +384,14 @@ def signs(r, places, R):
     return r.stop_form != "in-lane" and asked(busier(r)[0], R) > places, estimate
 
 
+def filled_up(share, R):
+    """Is the estimate so high that the spaces would be in use nearly all the time? Buses use these stops every day, so then more of them fit."""
+    return known(share) and share >= R["fills_up"]
+
+
 def too_short(r, R):
     """-> dict with the answer, the reason and the numbers behind it."""
-    places = fits(r.room_m, R); out = {"asks": asked(busier(r)[0], R) if r.stop_form == "bay" else math.nan, "share": math.nan, "full": math.nan, "signs": ""}
+    n = busier(r)[0]; places = fits(r.room_m, R); out = {"asks": asked(n, R) if r.stop_form == "bay" else math.nan, "share": math.nan, "full": math.nan, "above": math.nan, "signs": ""}
     if not known(places):
         table, estimate = signs(r, 1, R)
         if not table and estimate is False:                      # room for one bus is enough, and every stop has that
@@ -309,20 +400,28 @@ def too_short(r, R):
         return {**out, "answer": UNKNOWN, "why": f"The room for buses is not known: {what}. {stops_here(r)}"}
     shares = {peak: v for peak, v in full_shares(r, places).items() if known(v[1])}; table, estimate = signs(r, places, R)
     if shares:
-        out["share"] = max(s for _, s in shares.values()); peak, (n, share) = max(shares.items(), key=lambda v: v[1][0] * v[1][1]); out["full"] = n * share
+        out["share"] = max(s for _, s in shares.values()); peak, (many, share) = max(shares.items(), key=lambda v: v[1][0] * v[1][1]); out["full"] = many * share
     if not table and estimate is None:
         what = "Passenger numbers are missing" if places <= 3 else f"The estimate stops at room for 3 buses and this stop has room for {places}"
         return {**out, "answer": UNKNOWN, "why": f"{what}, so it cannot be said how often the stop is full. {stops_here(r)}"}
     if not table and not estimate:
         return {**out, "answer": NO, "why": ""}
-    out["signs"] = "strong" if table and estimate else "size table" if table else "estimate"
     place = "The straight part of the bay" if r.stop_form == "bay" else "The yellow outline"
     why = f"{stops_here(r)} {place} is {number(r.room_m)} m long, room for {some(places, 'bus')}."
     if table:
-        why += f" LTA's size table asks for room for {out['asks']}."
+        why += f" LTA's size table asks for room for {out['asks']}."; more = second_reading(r, R)
+        if known(more) and more >= out["asks"]:
+            return {**out, "answer": UNKNOWN, "why": f"{why} But the kerb is deep enough for a bus over {number(r.deep_length_m)} m; if buses also stand on the tapers, {some(more, 'bus')} fit."}
+        out["above"] = n - R[f"asks_{places + 1}_from"]
+    elif r.stop_form == "bay":
+        why += " LTA's size table is satisfied."
+    else:
+        why += " LTA's size table is for bays only."
+    out["signs"] = "strong" if table and estimate else "size table" if table else "estimate"
     if estimate:
-        why += f" We estimate that {100 * share:.0f}% of the buses in the {peak} peak find the stop full, {buses(out['full'])}."
-    return {**out, "answer": YES, "why": why}
+        why += (f" By our estimate {some(places, 'space')} could not serve these buses, so more buses probably fit than the drawing suggests." if filled_up(out["share"], R) else
+                f" We estimate that {100 * share:.0f}% of the buses in the {peak} peak find the stop full, {buses(out['full'])}.")
+    return {**out, "answer": YES if table else ESTIMATE, "why": why}
 
 
 def bus_lane_gap(r, R):
@@ -336,23 +435,30 @@ def bus_lane_gap(r, R):
 
 def slow_no_bus_lane(r, R):
     """-> answer, reason."""
-    if has_bus_lane(r) or known(r.lanes) and r.lanes < R["slow_lanes"]:
+    wide = {n >= R["slow_lanes"] for n in (r.lanes, r.osm_lanes) if known(n)} if known(r.lanes) else set()       # by LTA's paint and by OpenStreetMap
+    if has_bus_lane(r) or wide == {False}:
         return NO, ""
     if not (known(r.speed_am_kmh) and known(r.speed_night_kmh)):
         return UNKNOWN, "There are no traffic speeds for the road beside the stop."
     if r.speed_night_kmh - r.speed_am_kmh < R["slow_by"] or not r.speed_am_q3_kmh < r.speed_night_kmh:
         return NO, ""
-    if not known(r.lanes):
-        return UNKNOWN, "The number of lanes is not known."
-    return YES, (f"The road has {some(r.lanes, 'lane')} in this direction and no bus lane at the stop. On a typical weekday morning traffic beside the stop "
-                 f"moves at {number(r.speed_am_kmh)} km/h, against {number(r.speed_night_kmh)} km/h at night. {stops_here(r)} {bus_lane_gap(r, R)}").strip()
+    slow = f"On a typical weekday morning traffic beside the stop moves at {number(r.speed_am_kmh)} km/h, against {number(r.speed_night_kmh)} km/h at night."
+    if not wide:
+        return UNKNOWN, f"{slow} The number of lanes is not known."
+    if len(wide) > 1:
+        return UNKNOWN, f"{slow} {two_counts(r)}, and a bus lane needs at least {R['slow_lanes']:.0f}."
+    if r.osm_bus_lane == YES:
+        return UNKNOWN, f"{slow} LTA's markings show no bus lane at the stop, but OpenStreetMap maps one on this road."
+    return YES, f"The road has {some(r.lanes, 'lane')} in this direction and no bus lane at the stop. {slow} {stops_here(r)} {bus_lane_gap(r, R)}".strip()
 
 
 # ------------------------------------------------------------------------------------------- how sure
-def doubts(r, problem, R, short_by=math.nan, signs_seen=""):
-    """-> (facts the flag rests on that are weak, other weak facts), each as sentences. One of the first kind means "look first", one of
-    the second kind "fair", none "good"."""
+def doubts(r, problem, R, short_by=math.nan, found=None):
+    """-> (facts the flag rests on that are weak, other weak facts), each as sentences. One of the first kind means "check the data first",
+    one of the second kind "one weak fact", none "clear". ``found``: the result of too_short."""
     hard, soft = [], []; form = problem != "slow_no_bus_lane"
+    if problem in str(r.note_on).split():
+        hard.append(r.note)
     if known(r.osm_gap_m) and r.osm_gap_m > R["pole_gap"]:
         hard.append(f"LTA's pole and OpenStreetMap's stop are {r.osm_gap_m:.0f} m apart, so distances may be wrong.")
     if r.osm_same_carriageway == NO:
@@ -365,34 +471,38 @@ def doubts(r, problem, R, short_by=math.nan, signs_seen=""):
         hard.append(f"The bay is shallow ({number(r.set_back_m)} m). Shallow bays are the least certain reading of the drawings.")
     if problem in ("no_help_out", "near_signals") and known(r.exit_taper_m) and r.exit_taper_m > R["long_taper"]:
         hard.append(f"The way out was read as {r.exit_taper_m:.0f} m long, which is unusual, so its end is uncertain.")
-    if problem in ("no_help_out", "slow_no_bus_lane") and r.osm_bus_lane == YES:
-        soft.append("OpenStreetMap has a bus lane on this road, LTA's markings show none at the stop.")
-    if problem == "no_help_out" and known(r.box_past_exit_m) and r.box_past_exit_m < R["box_just_past"]:
-        soft.append(f"A yellow box starts {number(r.box_past_exit_m)} m past the way out and may help as well.")
     if problem == "near_signals":
         if r.stop_form not in ("bay", "in-lane"):
             hard.append("It is not clear whether the stop is a bay; the shorter of LTA's two distances was used.")
-        if r.junction_seen != "LTA+OSM":
+        if r.signals_by_eye == "junction":
+            soft.append("The road map does not show this junction; it was found by eye in LTA's drawings.")
+        elif r.junction_seen != "LTA+OSM":
             hard.append(f"The traffic signals were seen in one source only ({'the road markings' if r.junction_seen == 'LTA' else 'OpenStreetMap'}).")
         if lost_way(r) > 0:
             (soft if turns_right(r) else hard).append(f"It could not be worked out which way {buses(lost_way(r))} {go(lost_way(r))} at the junction.")
         if r.front_from == "stop position":
             soft.append("The front of the stop is not drawn; the distance was measured from the pole.")
-        if turns_right(r) and not (known(r.lanes) and known(r.osm_lanes) and r.lanes == r.osm_lanes):
-            soft.append("The number of lanes is not known or differs between LTA's markings and OpenStreetMap.")
+        if turns_right(r) and not turn_lanes_known(r):
+            soft.append("OpenStreetMap does not show which lanes turn right there; one was assumed.")
+        if turns_right(r) and lanes_differ(r):
+            decides = near_signals(pd.Series({**r, "lanes": r.osm_lanes}, dtype=object), R)[0] != YES
+            (hard if decides else soft).append(f"{two_counts(r)}{'; with that number the stop would not surely be too close' * decides}.")
+        elif turns_right(r) and not known(r.lanes):
+            soft.append("The number of lanes at the stop is not known.")
         if short_by < R["near_design_distance"]:
             soft.append("The shortfall is within the reading error of about 10 m.")
     if problem == "too_short":
+        soft.append("In a check against long stops our reading of the room came out too low at most of them.")
+        if filled_up(found["share"], R):
+            hard.append("By the estimate the stop would be full nearly all the time, which cannot be.")
         people = max([v for v in (r.boardings_am_per_bus, r.alightings_am_per_bus, r.boardings_pm_per_bus, r.alightings_pm_per_bus) if known(v)], default=0.0)
         odd = [f"Passenger numbers here {'jumped' if r.volume_flag == 'surge' else 'fell'} in August 2026 against earlier months."] if r.volume_flag in ("surge", "drop") else []
         odd += [f"The data give {people:.0f} passengers per bus, which is hard to believe."] if people > R["people_per_bus"] else []
-        (soft if signs_seen in ("strong", "size table") else hard).extend(odd)
+        (soft if found["answer"] == YES else hard).extend(odd)
         places, more = fits(r.room_m, R), second_reading(r, R)
-        if known(more) and more > places:
-            table, estimate = signs(r, more, R)
-            if not table and estimate is not True:
-                hard.append(f"The kerb is deep enough for a bus over {number(r.deep_length_m)} m, so buses may also stand on the tapers; read that way {more} buses fit.")
-        if known(places) and places < 5 and fits(r.room_m + R["near_next_size"], R) > places:
+        if found["answer"] == ESTIMATE and known(more) and more > places and signs(r, more, R)[1] is not True:
+            hard.append(f"The kerb is deep enough for a bus over {number(r.deep_length_m)} m, so buses may also stand on the tapers; read that way {some(more, 'bus')} fit.")
+        if places < 5 and fits(r.room_m + R["near_next_size"], R) > places:
             soft.append("With a little more length it would count for one more bus.")
     if problem == "slow_no_bus_lane" and r.road_matched_share < R["speed_cover"]:
         soft.append(f"The traffic speeds cover {100 * r.road_matched_share:.0f}% of the road beside the stop.")
@@ -400,13 +510,25 @@ def doubts(r, problem, R, short_by=math.nan, signs_seen=""):
 
 
 def sureness(hard, soft):
-    return LOOK if hard else FAIR if soft else GOOD
+    return CHECK if hard else WEAK if soft else CLEAR
 
 
 # ------------------------------------------------------------------------------------------- facts, measures, site check
+def crossing_gap(r):
+    """Metres from the front of the stop to the stop line of a pedestrian crossing with signals that comes before the next junction with
+    signals; missing where there is none, or where the signals ahead may belong to a junction (signals_by_eye). Within 10 m of the junction's
+    own line it is the crossing of that junction."""
+    alone = known(r.signal_gap_m) and r.signals_by_eye in ("", "crossing only") and not (known(r.junction_gap_m) and r.junction_gap_m - r.signal_gap_m <= 10)
+    return r.signal_gap_m if alone else math.nan
+
+
 def also_seen(r, R):
     """Facts that raise no flag."""
-    out = []
+    out = [r.note] if known(r.note) else []
+    if known(crossing_gap(r)) and crossing_gap(r) < R["crossing_near"]:
+        out.append(f"A pedestrian crossing with signals is {at(r, crossing_gap(r))}.")
+    if r.b_signal_listed == YES:
+        out.append("A second-hand list names a signal for buses (B-signal) at or near this stop.")
     if r.stop_form == "in-lane" and r.lanes == 1 and known(r.strip_m) and 0 < r.strip_m < R["pass_width"]:
         out.append(f"The road has one lane this way, {number(r.strip_m)} m wide, so cars cannot pass a standing bus"
                    f"{' without crossing the centre line' * (r.two_way == YES)}. LTA asks for {number(R['pass_width'])} m.")
@@ -421,6 +543,9 @@ def also_seen(r, R):
     return out
 
 
+AT_STATION = re.compile(r"\bStn\b")
+
+
 def room_for_box(r, R):
     """Metres from the start of the exit taper to the next painted stop line or crossing ahead; infinite where none is known."""
     start = r.front_m - (r.exit_taper_m if known(r.exit_taper_m) else R["exit_taper"])
@@ -428,56 +553,123 @@ def room_for_box(r, R):
     return min(ahead, default=math.inf) - start
 
 
+def box_fits(r, R):
+    """Does a give-way box or a yellow box end before the next painted line, whether it stands at the start of the way out, as LTA's own boxes do,
+    or reaches to its end?"""
+    taper = r.exit_taper_m if known(r.exit_taper_m) else R["exit_taper"]
+    return room_for_box(r, R) >= max(R["box_room"], taper + R["box_end"])
+
+
 def measures(r, answers, R, short_by=math.nan):
-    """[(measure, why it fits)] for the flagged problems of one stop."""
-    out = []; bay, gap = r.stop_form == "bay", r.junction_gap_m; n = lane_changes(r.lanes, R)
+    """-> [(measure to consider, why, what speaks against it here)] and [usual measure that is not suggested: why], for the yes answers of one stop."""
+    out, left = [], []; n = busier(r)[0]; bay, gap, limit = r.stop_form == "bay", r.junction_gap_m, r.speed_limit_kmh; taper = r.exit_taper_m if known(r.exit_taper_m) else R["exit_taper"]
+    if YES not in answers.values():
+        return out, left
+    if n < R["measure_buses"]:
+        return out, [f"All measures: fewer than {R['measure_buses']:.0f} buses an hour stop here in the busier peak."]
     if answers["no_help_out"] == YES:
-        free = room_for_box(r, R)
-        if free >= R["box_room"]:
+        free = room_for_box(r, R); reach = f"it would reach the line painted across the road {at(r, free - taper)}."
+        if not known(limit):
+            left.append("Give-way box: the speed limit is not known.")
+        elif limit > R["box_speed"]:
+            left.append(f"Give-way box: the speed limit is {limit:.0f} km/h. LTA's road markings show a box at {R['fast_bays_with_box']:.0f} of {R['fast_bays']:.0f} bays with a limit above {R['box_speed']:.0f} km/h.")
+        elif not box_fits(r, R):
+            left.append(f"Give-way box: {reach}")
+        else:
             out.append(("Give-way box", (f"{free:.0f} m of road lie between the start of the way out and the next painted line across the road" if free <= 200 else
-                                        "no stop line or crossing is near the way out") + f"; the box needs about {R['box_room']:.0f} m."))
-        if known(gap) and 0 <= gap < R[f"yellow_box_within_{n}"]:
-            width = "one lane" if not turns_right(r) else {1: "the whole carriageway", 2: "at least one lane", 3: "at least two lanes"}[n]
-            out.append(("Yellow box at the bay exit", f"the next junction with signals is {number(gap)} m ahead, and LTA's design table asks for a box across {width} at a bay next to such a junction."))
-    if bay and YES in (answers["no_help_out"], answers["near_signals"]) and known(r.speed_limit_kmh) and r.speed_limit_kmh <= R["inlane_speed"] and known(r.lanes) \
-            and r.lanes >= R["inlane_lanes"] and r.joins_before != YES:
-        why = f"the speed limit is {r.speed_limit_kmh:.0f} km/h, the road has {some(r.lanes, 'lane')} this way, and no other road joins just before the stop."
-        if answers["near_signals"] == YES:
-            need = design_distances(pd.Series({**r, "stop_form": "in-lane"}), R)[0 if turns_right(r) else 1]
-            left = gap + (r.exit_taper_m if known(r.exit_taper_m) else R["exit_taper"])
-            why += f" The bus would leave from about {number(left)} m before the stop line. For a stop in the lane LTA asks for {need:.0f} m, so that is {'enough' if left >= need else 'still too close'}."
-        out.append(("Stop in the lane instead of the bay", why))
+                                        "no stop line or crossing is near the way out") + f"; the box needs about {R['box_room']:.0f} m.", ""))
+        k = lane_changes(r, R)[0]
+        if known(gap) and 0 <= gap < R[f"yellow_box_within_{k}"]:
+            width = "one lane" if not turns_right(r) else {1: "the whole carriageway", 2: "at least one lane", 3: "at least two lanes"}[k]
+            if box_fits(r, R):
+                out.append(("Yellow box at the bay exit", f"the next junction with signals is {number(gap)} m ahead, and LTA's design table asks for a box across {width} at a bay next to such a junction.", ""))
+            else:
+                left.append(f"Yellow box at the bay exit: {reach}")
+    if bay and YES in (answers["no_help_out"], answers["near_signals"]) and known(limit) and limit <= R["inlane_speed"] and known(r.lanes) and r.joins_before != YES:
+        name = "Stop in the lane instead of the bay"; ahead = gap + taper; need = design_distances(pd.Series({**r, "stop_form": "in-lane"}, dtype=object), R)[0 if turns_right(r) else 1][-1]
+        if r.lanes < R["inlane_lanes"]:
+            if known(r.osm_lanes) and r.osm_lanes >= R["inlane_lanes"]:
+                left.append(f"{name}: {two_counts(r)}. It needs {R['inlane_lanes']:.0f}.")
+        elif known(gap) and ahead < need:
+            left.append(f"{name}: the bus would leave about {number(ahead)} m before the stop line, and LTA asks for {need:.0f} m there.")
+        elif n >= R["inlane_many_buses"] and r.lanes <= R["inlane_many_lanes"]:
+            left.append(f"{name}: {buses(n)} would stand in one of only {some(r.lanes, 'lane')}.")
+        else:
+            why = f"the speed limit is {limit:.0f} km/h, the road has {some(r.lanes, 'lane')} this way, and no other road joins just before the stop."
+            if answers["near_signals"] == YES:
+                why += f" The bus would leave about {number(ahead)} m before the stop line, and for a stop in the lane LTA asks for {need:.0f} m."
+            but = "LTA wants no stop in the lane where the shelter has a high roof, as next to a station, so settle that first." if AT_STATION.search(str(r.stop_name)) else ""
+            if known(r.osm_lanes) and r.osm_lanes < R["inlane_lanes"]:
+                but = f"{but} {two_counts(r)}: count them first.".strip()
+            out.append((name, why, but))
     if answers["near_signals"] == YES:
         if turns_right(r):
-            out.append(("Bus goes first at the signals", f"{buses(right_buses(r)) if right_buses(r) > 0 else 'some buses outside the peak hours'} must cross to the right-turn lane before the junction."))
-        out.append(("Move the stop", f"about {number(short_by)} m further back would meet LTA's distance; a place past the junction would avoid it."))
+            why = f"{buses(right_buses(r)) if right_buses(r) > 0 else 'some buses outside the peak hours'} must cross to the right-turn lane before the junction."
+            out.append(("Bus goes first at the signals", why, "A second-hand list already names a B-signal at or near this stop: find out which buses it serves." if r.b_signal_listed == YES else ""))
+        if short_by >= R["move_from"]:
+            out.append(("Move the stop", f"about {number(short_by)} m further back would meet LTA's distance; a place past the junction would avoid it.", ""))
+        else:
+            left.append(f"Move the stop: only {number(short_by)} m are missing, which is within the reading error.")
     if answers["too_short"] == YES:
-        places = fits(r.room_m, R); table = signs(r, places, R)[0]
-        want = max([asked(busier(r)[0], R)] * table + [next((k for k in (1, 2, 3) if signs(r, k, R)[1] is False), 4)] + [places + 1])
-        length = f"about {R[f'length_for_{want}']:.0f} m of straight kerb" if want <= 3 else "two bays, 10 m apart"
-        out.append(("Longer stop", f"room for {want} buses would do; that takes {length}. Today it is {number(r.room_m)} m."))
+        want = asked(n, R); length = f"about {R[f'length_for_{want}']:.0f} m of straight kerb" if want <= 3 else f"two bays 10 m apart, for 2 and {want - 2} buses"
+        out.append(("Longer stop", f"LTA's size table asks for room for {want} buses, which takes {length}. Today it is {number(r.room_m)} m.", ""))
         if r.services >= 2:
-            out.append(("Share the services between two stops", f"{r.services:.0f} services stop here."))
+            out.append(("Share the services between two stops", f"{r.services:.0f} services stop here.", ""))
     if answers["slow_no_bus_lane"] == YES:
-        save = 60 / r.speed_am_kmh - 60 / r.speed_night_kmh; note = bus_lane_gap(r, R)
-        why = f"at night speed a bus would need {save:.1f} minutes less per km than in the morning."
-        out.append(("Close the gap in the bus lane", f"{note[:1].lower()}{note[1:]} {capital(why)}") if note else ("Bus lane past the stop", why))
+        note = bus_lane_gap(r, R); name = "Close the gap in the bus lane" if note else "Bus lane past the stop"
+        if n < R["bus_lane_buses"]:
+            left.append(f"{name}: {buses(n)}. LTA gives no minimum, but nine in ten stops with a bus lane have {R['bus_lane_usual']:.0f} or more.")
+        else:
+            save = 60 / r.speed_am_kmh - 60 / r.speed_night_kmh; why = f"at night speed a bus would need {save:.1f} minutes less per km than in the morning, and {buses(n)} stop here."
+            out.append((name, f"{note[:1].lower()}{note[1:]} {capital(why)}" if note else why, ""))
+    return out, left
+
+
+def checks_on_site(r, answers, chosen, R, need=math.nan, found=None):
+    """[(1 for the most telling to 5, what to do)]: each can be done from the pavement in a few minutes, with the figure of the drawing to compare."""
+    out = []; add = lambda rank, text: out.append((rank, text)); peak = busier(r)[1]; a, b, c, d = (answers[p] == YES for p in PROBLEMS); names = [m for m, _, _ in chosen]
+    end = {"stop position": "the stop pole", "front of the yellow outline": "the front of the yellow outline"}.get(r.front_from, "the end of the way out")
+    if known(r.osm_gap_m) and r.osm_gap_m > R["pole_gap"] or r.osm_same_carriageway == NO:
+        add(1, "Make sure this is the place: LTA's pole and OpenStreetMap's stop are " + (f"{r.osm_gap_m:.0f} m apart." if known(r.osm_gap_m) else "on different roads."))
+    if b:
+        add(1, f"Pace the distance from {end} to the stop line: " + (f"{number(r.junction_gap_m)} m in the drawing, LTA asks for {need:.0f} m." if r.junction_gap_m >= 0 else f"in the drawing the line lies {number(-r.junction_gap_m)} m before that end, LTA asks for {need:.0f} m."))
+        if turns_right(r):
+            add(2, "Watch five buses that turn right: do they reach the right-turn lane before the stop line?")
+            add(3, f"Count the lanes that turn right at the stop line: {r.right_lanes:.0f} of {r.approach_lanes:.0f} in OpenStreetMap." if turn_lanes_known(r) else "Count the lanes that turn right at the stop line; the map does not say.")
+        if r.signals_by_eye == "junction" or r.junction_seen != "LTA+OSM":
+            add(1, "See whether the signals ahead control a junction; the map and the drawings do not agree.")
+    if a:
+        add(1, "Look for a give-way box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.")
+        add(2, f"In the {peak} peak, time how long ten buses wait before they can pull out.")
+    if c:
+        places = fits(r.room_m, R); add(1, f"Pace the straight part of the kerb: {number(r.room_m)} m in the drawing, room for {some(places, 'bus')}; {R[f'fits_{places + 1}_from']:.0f} m would count as {places + 1}.")
+        add(2, f"In the {peak} peak, watch for ten minutes: how many buses stand in the bay at once, and does one wait behind it?")
+    if d:
+        add(1, f"Look for bus lane lines and signs: the drawings show none. Count the lanes: {r.lanes:.0f} in the drawing."); add(2, "In the morning peak, see whether the queue reaches the stop.")
+    if (a or c) and known(r.set_back_m) and r.set_back_m < R["shallow_bay"]:
+        add(2, f"Measure how deep the bay is: {number(r.set_back_m)} m in the drawing; a bus is up to {number(R['shallow_bay'])} m wide.")
+    if (a or b) and known(crossing_gap(r)) and crossing_gap(r) < R["crossing_near"]:
+        add(2, f"Look at the pedestrian crossing {at(r, crossing_gap(r))}: do its signals hang on an arm over the road? LTA asks for that where a stop lies right before a crossing.")
+    if (a or b) and known(r.exit_taper_m) and r.exit_taper_m > R["long_taper"]:
+        add(3, f"See where the bay really ends: its way out was read as {r.exit_taper_m:.0f} m long.")
+    if (a or b) and lanes_differ(r):
+        add(3, f"Count the lanes beside the stop: {r.lanes:.0f} by LTA's paint, {r.osm_lanes:.0f} in OpenStreetMap.")
+    if "Give-way box" in names:
+        add(4, f"Look for side roads and driveways along the first {R['box_room']:.0f} m of the way out, where a give-way box would lie.")
+    if "Stop in the lane instead of the bay" in names:
+        add(4, "Look at the shelter and along the road: is it a high roof, and can drivers see a standing bus in time?")
+    if "Longer stop" in names:
+        add(4, "Pace the free kerb before and after the stop, and note trees, drains and boxes.")
+    if "Move the stop" in names:
+        add(5, "Look for a place for a stop and a shelter further back or past the junction.")
+    if answers["too_short"] == ESTIMATE:
+        add(5, f"In the {peak} peak, count for ten minutes how many buses wait behind the stop because it is full" + (": our estimate says nearly all, which is hard to believe." if filled_up(found["share"], R) else f": our estimate is {buses(found['full'])}."))
     return out
 
 
-LOOK_FOR = {
-    "no_help_out": "Is there a give-way box, yellow box or bus lane that the drawings of September 2026 do not show? In the {peak} peak, how long do buses wait to pull out?",
-    "near_signals": "Measure from the end of the stop to the stop line. Does the queue at the signals reach back to the stop?",
-    "too_short": "In the {peak} peak, how often does a bus wait behind the stop because it is full? How many buses fit?",
-    "slow_no_bus_lane": "In the morning peak, does the queue reach the stop, and how long does it hold the buses?",
-}
-
-
-def check_on_site(r, answers, chosen, doubt, advice):
-    """Sentences: what to look at for each flag, for each measure, and because of each weak fact."""
-    flagged = [p for p in PROBLEMS if answers[p] == YES]; peak = busier(r)[1]
-    out = [LOOK_FOR[p].format(peak=peak) for p in flagged] + [f"{advice[m][1]}." for m, _ in chosen]
-    return out + (["First make sure of what the drawings leave open: " + " ".join(doubt)] if doubt else [])
+def numbered(todo, most=5):
+    """The most telling ones as "1. ... 2. ..."; equal ones keep their order."""
+    return " ".join(f"{i}. {text}" for i, (_, text) in enumerate(sorted(todo, key=lambda v: v[0])[:most], 1))
 
 
 # ------------------------------------------------------------------------------------------- the screen
@@ -490,19 +682,20 @@ def judge(r, R, advice):
     a, plain, a_why = no_help_out(r, R); b, need, b_why = near_signals(r, R); c = too_short(r, R); d, d_why = slow_no_bus_lane(r, R)
     answers = {"no_help_out": a, "near_signals": b, "too_short": c["answer"], "slow_no_bus_lane": d}; short = need - r.junction_gap_m if b == YES else math.nan
     row.update(answers, no_help_out_ignoring_yellow_box=plain, no_help_out_why=a_why, near_signals_why=b_why, too_short_why=c["why"], slow_no_bus_lane_why=d_why,
-               gap_to_signals_m=r.junction_gap_m, design_distance_m=need, short_by_m=short, right_turning_buses_per_h=right_buses(r), too_short_signs=c["signs"],
-               asks_for_buses=c["asks"], finds_full_share=c["share"], finds_full_per_h=c["full"], also_seen=" ".join(also_seen(r, R)))
+               lanes_osm=r.osm_lanes, gap_to_signals_m=r.junction_gap_m, design_distance_m=need, short_by_m=short, right_turning_buses_per_h=right_buses(r), crossing_after_m=crossing_gap(r),
+               lane_changes=lane_changes(r, R)[0] if turns_right(r) else math.nan, junction_lanes=r.approach_lanes, junction_right_lanes=r.right_lanes, too_short_signs=c["signs"],
+               asks_for_buses=c["asks"], above_table_per_h=c["above"], finds_full_share=c["share"], finds_full_per_h=c["full"], also_seen=" ".join(also_seen(r, R)))
     if known(r.speed_am_kmh) and known(r.speed_night_kmh):
         row["bus_min_lost_per_km_h"] = n * (60 / r.speed_am_kmh - 60 / r.speed_night_kmh)
     doubt = []
-    for p in [p for p in PROBLEMS if answers[p] == YES]:
-        hard, soft = doubts(r, p, R, short, c["signs"]); row[f"{p}_sure"] = sureness(hard, soft); doubt += [s for s in hard + soft if s not in doubt]
-    chosen = measures(r, answers, R, short)
-    return {**row, "measures": "; ".join(m for m, _ in chosen), "measures_why": " ".join(f"{m}: {why}" for m, why in chosen), "why_not_sure": " ".join(doubt),
-            "check_on_site": " ".join(check_on_site(r, answers, chosen, doubt, advice))}
+    for p in [p for p in PROBLEMS if answers[p] in (YES, ESTIMATE)]:
+        hard, soft = doubts(r, p, R, short, c); row[f"{p}_sure"] = sureness(hard, soft); doubt += [s for s in hard + soft if s not in doubt]
+    chosen, left = measures(r, answers, R, short); todo = checks_on_site(r, answers, chosen, R, need, c)
+    return {**row, "measures": "; ".join(m for m, _, _ in chosen), "measures_why": " ".join(f"{m}: {why}" for m, why, _ in chosen),
+            "measures_against": " ".join(f"{m}: {advice[m][0]}.{' ' * bool(but)}{but}" for m, _, but in chosen), "not_suggested": " ".join(left), "why_not_sure": " ".join(doubt), "check_on_site": numbered(todo)}
 
 
-RANK_BY = {"no_help_out": ["buses_per_h"], "near_signals": ["right_turning_buses_per_h", "buses_per_h"], "too_short": ["finds_full_per_h"],
+RANK_BY = {"no_help_out": ["buses_per_h"], "near_signals": ["right_turning_buses_per_h", "buses_per_h"], "too_short": ["above_table_per_h", "buses_per_h"],
            "slow_no_bus_lane": ["bus_min_lost_per_km_h"]}
 
 
@@ -566,23 +759,48 @@ def why_missed(s):
 
 
 def checks(t, joined, b_signals, hubs, R):
-    """V1 to V4 of docs/STOP_SCREEN.md. ``t``: the screen; ``joined``: its input rows; the two lists are second-hand."""
+    """V1 to V4 of docs/STOP_SCREEN.md. ``t``: the screen; ``joined``: its input rows; the two lists are second-hand. V5 and V6: stop_screen_check.py."""
     j = joined.set_index("stop"); s = t.set_index("stop"); inside = s[s.left_out == ""]; k = j.loc[inside.index]
     v1 = {"taskforce_stops": int(R["taskforce_stops"]), "yellow_box_counts_as_help": int((s.no_help_out == YES).sum()), "yellow_box_ignored": int((s.no_help_out_ignoring_yellow_box == YES).sum()),
           "cannot_tell": int((s.no_help_out == UNKNOWN).sum()), "bays_judged": int((inside.stop_kind == "bay").sum()), "boxes_lta_counted": int(R["taskforce_boxes"]), "boxes_in_the_layer": int(R["layer_boxes"])}
     bays = k[k.stop_form == "bay"]; treated = (bays.give_way_box == YES) | (bays.give_way_line == YES); busiest = bays[["buses_am_per_h", "buses_pm_per_h"]].max(axis=1)
-    v2 = {name: auc_with_interval(v[treated], v[~treated]) for name, v in (("buses_per_h", busiest), ("lanes", bays.lanes), ("distance_to_signals_m", bays.signal_gap_m), ("speed_am_kmh", bays.speed_am_kmh))}
+    v2 = {name: auc_with_interval(v[treated], v[~treated]) for name, v in (("buses_per_h", busiest), ("lanes", bays.lanes), ("distance_to_signals_m", bays.signal_gap_m), ("speed_am_kmh", bays.speed_am_kmh),
+                                                                                       ("speed_limit_kmh", bays.speed_limit_kmh))}
+    fast, slow = bays.speed_limit_kmh > R["box_speed"], bays.speed_limit_kmh <= R["box_speed"]
+    v2["boxes_by_speed_limit"] = {"up_to_60": {"bays": int(slow.sum()), "with_a_box": int((slow & treated).sum())}, "above_60": {"bays": int(fast.sum()), "with_a_box": int((fast & treated).sum())}, "not_known": int(bays.speed_limit_kmh.isna().sum())}
     listed = [c for c in b_signals if c in s.index]; rows = s.loc[listed]; ahead = inside[inside.gap_to_signals_m.notna()]; among = rows[rows.index.isin(ahead.index)]
     v3 = {"listed": len(b_signals), "in_the_screen": len(listed), "flagged_of_listed": share_with_interval((rows.near_signals == YES).sum(), len(rows)),
           "flagged_of_listed_with_signals_ahead": share_with_interval((among.near_signals == YES).sum(), len(among)),
           "flagged_of_all_with_signals_ahead": share_with_interval((ahead.near_signals == YES).sum(), len(ahead)),
-          "missed_by_reason": {}, "missed": {}}
+          "of_the_flagged_with_right_turning_buses": int(((rows.near_signals == YES) & (rows.right_turning_buses_per_h > 0)).sum()),
+          "listed_where_the_screen_names_a_b_signal": int(rows.measures.fillna("").str.contains("Bus goes first").sum()), "missed_by_reason": {}, "missed": {}}
     for c, r in rows[rows.near_signals != YES].iterrows():
         kind, why = why_missed(r); v3["missed"][c] = f"{r.stop_name}: {why}"; v3["missed_by_reason"][kind] = v3["missed_by_reason"].get(kind, 0) + 1
     h = s.reindex(hubs); size = h.fits_buses.astype(float); long = size >= R["hub_spaces"]; again = [second_reading(j.loc[c], R) if c in j.index else math.nan for c in hubs]
     v4 = {"listed": len(hubs), "room_for_3_or_more": int(long.sum()), "room_for_3_or_more_counting_deep_tapers": int((np.fmax(size, again) >= R["hub_spaces"]).sum()), "room_not_known": int(size.isna().sum()), "left_out": int((h.left_out.fillna("") != "").sum()),
           "fewer": {c: f"{r.stop_name}: {r.stop_kind}, " + (f"{number(r.room_m)} m, room for {r.fits_buses:.0f}" if known(r.room_m) else "length not known") + (f" ({r.left_out})" if r.left_out else "") for c, r in h[~long].iterrows()}}
     return {"V1 against the taskforce": v1, "V2 bays with a give-way box against bays without": v2, "V3 stops with a B-signal (second-hand list)": v3, "V4 long stops (second-hand list)": v4}
+
+
+TIMES = ("door_s", "clearance_s", "board_s", "alight_s")
+
+
+def estimate_at(joined, R, end):
+    """How many judged stops the estimate calls full too often when all the times per bus stand at one ``end`` of data/reference/stop_capacity_assumptions.csv:
+    value, low or high. -> stops with "our estimate only", and all stops with the sign, those that LTA's size table flags included."""
+    from types import SimpleNamespace
+
+    import stop_demand as sd
+    a, other = sd.read_assumptions(), sd.read_assumptions(column=end); a = SimpleNamespace(**{**vars(a), **{n: getattr(other, n) for n in TIMES}}); lookup = pd.read_csv(sd.LOOKUP)
+    t = joined[[left_out(r, R) == "" for r in joined.itertuples()]].set_index("stop", drop=False); full = pd.concat([sd.berth_columns(t, a, lookup, p) for p in ("am", "pm")], axis=1)
+    found = [too_short(r, R) for _, r in t.assign(**{c: full[c] for c in full.columns if c.startswith("full_")}).iterrows()]
+    return {"our_estimate_only": sum(f["answer"] == ESTIMATE for f in found), "with_the_sign": sum(f["signs"] in ("estimate", "strong") for f in found)}
+
+
+def bus_lane_usual(joined, R):
+    """The number of buses an hour that nine in ten judged stops with a bus lane have at least."""
+    n = [busier(r)[0] for r in joined.itertuples() if left_out(r, R) == "" and has_bus_lane(r)]
+    return float(np.percentile(n, 10)) if n else math.nan
 
 
 def table_for_inlane_too(joined, t, R):
@@ -598,19 +816,22 @@ def summary(t, joined, R, b_signals, hubs, inputs):
     inside = t[t.left_out == ""]; flags = (inside[list(PROBLEMS)] == YES).sum(axis=1); count = lambda v: {str(k): int(n) for k, n in v.value_counts().items()}
     chosen = pd.Series([m for v in inside.measures.fillna("") for m in v.split("; ") if m]); said = " ".join(inside.also_seen.fillna(""))
     lane_gap = [bool(bus_lane_gap(r, R)) for _, r in joined[joined.stop.isin(inside.stop)].iterrows()]
-    facts = {"one lane too narrow to pass a standing bus": said.count("so cars cannot pass"), "shallow bay": said.count("The bay is only"), "bus lane ends just after the stop": said.count("so the bus may have to merge"),
+    facts = {"one lane too narrow to pass a standing bus": said.count("so cars cannot pass"), "of these with a centre line to cross": said.count("a standing bus without crossing the centre line"),
+             "pedestrian crossing with signals near the way out": said.count("A pedestrian crossing with signals is"), "shallow bay": said.count("The bay is only"), "bus lane ends just after the stop": said.count("so the bus may have to merge"),
              "stop just after a junction with signals": said.count("reach back into the junction"), "gap in a bus lane": int(sum(lane_gap))}
-    per = {}
+    per, usual = {}, bus_lane_usual(joined, R)
     for p, title in PROBLEMS.items():
         flagged = inside[inside[p] == YES]; first = flagged.sort_values(f"{p}_rank").head(10)
         per[p] = {"problem": title, "yes": len(flagged), "no": int((inside[p] == NO).sum()), "cannot tell": int((inside[p] == UNKNOWN).sum()),
-                  "sure": {k: int((flagged[f"{p}_sure"] == k).sum()) for k in (GOOD, FAIR, LOOK)}, "first_ten": [f"{r.stop} {r.stop_name} ({r.road_name})" for r in first.itertuples()]}
-    near, short = inside[inside.near_signals == YES], inside[inside.too_short == YES]
+                  "more_than_40_buses": int((flagged.buses_per_h > R["start_with"]).sum()), "sure": {k: int((flagged[f"{p}_sure"] == k).sum()) for k in (CLEAR, WEAK, CHECK)}, "first_ten": [f"{r.stop} {r.stop_name} ({r.road_name})" for r in first.itertuples()]}
+    near, short, only = inside[inside.near_signals == YES], inside[inside.too_short == YES], inside[inside.too_short == ESTIMATE]; looks = joined[joined.stop.isin(inside.stop)].signals_by_eye
     per["near_signals"].update(with_right_turning_buses=int((near.right_turning_buses_per_h > 0).sum()), of_these_bays=int(((near.right_turning_buses_per_h > 0) & (near.stop_kind == "bay")).sum()))
-    per["too_short"].update(signs=count(short.too_short_signs), more_if_the_table_is_used_for_stops_in_the_lane=table_for_inlane_too(joined, t, R))
+    per["near_signals"].update(turn_lanes_known=int(((near.right_turning_buses_per_h > 0) & (near.junction_right_lanes > 0)).sum()), signals_looked_at_by_eye=count(looks[looks != ""]))
+    per["too_short"].update(signs=count(short.too_short_signs), our_estimate_only={"stops": len(only), "bays": int((only.stop_kind == "bay").sum()), "sure": {k: int((only.too_short_sure == k).sum()) for k in (CLEAR, WEAK, CHECK)},
+                            "spaces_in_use_nearly_all_the_time": int((only.finds_full_share >= R["fills_up"]).sum()), "at_the_low_end": estimate_at(joined, R, "low"), "at_the_high_end": estimate_at(joined, R, "high")}, more_if_the_table_is_used_for_stops_in_the_lane=table_for_inlane_too(joined, t, R))
     return {"made_by": "python src/stop_screen.py", "rules_fixed_on": "2026-12-25", "inputs": inputs, "stops": len(t), "judged": len(inside), "left_out": count(t.left_out[t.left_out != ""]),
             "stops_with_a_flag": int((flags > 0).sum()), "stops_by_number_of_flags": {str(k): int((flags == k).sum()) for k in range(5)}, "problems": per, "measures": count(chosen),
-            "facts_shown_without_a_flag": facts, "checks": checks(t, joined, b_signals, hubs, R), "site_visits": 0}
+            "bus_lane_stops_have_at_least": None if usual != usual else round(usual, 1), "facts_shown_without_a_flag": facts, "checks": checks(t, joined, b_signals, hubs, R), "site_visits": 0}
 
 
 def sha(path):
@@ -623,9 +844,9 @@ def main(argv=None):
     p.add_argument("--out", default=OUT, help="folder of the committed tables and of the results"); a = p.parse_args(argv); out = Path(a.out)
     if a.tables:
         copy_tables(a.tables, out)
-    R, joined = load_rules(), join_tables(out); t = screen(joined, R, load_measures()); t = tidy(t)
+    R = load_rules(); joined = join_tables(out, R); t = screen(joined, R, load_measures()); t = tidy(t)
     t.to_csv(out / "stop_screen.csv", index=False, lineterminator="\n")
-    files = [*(out / n for n in TABLES), *(REF / f"{n}.csv" for n in ("stop_screen_rules", "stop_screen_measures", "stops_with_b_signal_second_hand", "bus_hub_stops_second_hand"))]
+    files = [*(out / n for n in TABLES), *(REF / f"{n}.csv" for n in ("stop_screen_rules", "stop_screen_measures", "stops_with_b_signal_second_hand", "bus_hub_stops_second_hand", "stop_junctions_by_eye", "stop_notes", "stop_capacity_assumptions", "stop_full_lookup"))]
     inputs = {f.name: {"sha256": sha(f), **({"data": DATES[f.name]} if f.name in DATES else {})} for f in files}
     lists = [read(REF / f"{n}_second_hand.csv").stop.tolist() for n in ("stops_with_b_signal", "bus_hub_stops")]
     s = summary(t, joined, R, *lists, inputs); s["result_sha256"] = sha(out / "stop_screen.csv")
