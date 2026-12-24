@@ -184,6 +184,12 @@ def test_a_stop_on_a_parallel_road_is_not_given_the_main_road_kerb():
     assert sl.carriageway(k, d, 13.0)[1] == 12.7
 
 
+def test_a_pole_drawn_on_the_road_does_not_turn_the_divider_into_a_carriageway():
+    # divider -7.2..-3.6, road -3.6..7.7; LTA's pole stands on the road near the divider, OSM's node behind the left kerb
+    k, d = lines_at([(-20.0, -20, 20), (-7.2, -20, 20), (-3.6, -20, 20), (7.7, -20, 20)])
+    assert sl.carriageway(k, d, [-0.3, 10.8])[1:3] == (7.7, -3.6)
+
+
 def test_small_islands_are_told_from_medians_and_kerbs():
     ring = lambda x, w: shapely.linestrings([(0, 0), (x, 0), (x, w), (0, w), (0, 0)])
     got = sl.small_islands([ring(30, 0.6), ring(200, 1.5), ring(30, 12), shapely.linestrings([(0, 0), (30, 0)])])
@@ -240,6 +246,8 @@ def test_bus_lane_kind_break_start_and_end():
     assert (r["bus_lane"], r["bus_lane_line"]) == ("full-day", "broken")
     assert np.isnan(r["bus_lane_starts_m"]) and np.isnan(r["bus_lane_ends_m"])          # beyond 100 m both ways
     assert sl.bus_lane(cross(("L", 0.0, 30, 110)), FLAT)["bus_lane"] == "nearby: normal"
+    for code, kind in sl.BUS_LANE.items():
+        r = sl.bus_lane(cross((code, 0.0, -60, 40)), FLAT); assert (r["bus_lane"], r["bus_lane_line"]) == (kind, "broken" if code in sl.BROKEN else "solid")
 
 
 def test_yellow_band_on_the_kerb_and_box_outline_are_not_a_bus_lane():
@@ -261,8 +269,9 @@ def test_box_outline_in_one_piece_or_three():
     for code, lines in (one, three):
         z, = sl.boxes(code, lines, FLAT)
         assert (z["code"], z["from"], z["to"]) == ("S", -18, 0)
-    code, lines = painted(("G", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]))
-    assert sl.boxes(code, lines, FLAT)[0]["code"] == "G"            # outline painted, but not coded as a bus zone
+    parts = [(-18, 3.4), (-18, 0.6)], [(-18, 0.6), (0, 0.6)], [(0, 0.6), (0, 3.4)]
+    for code, lines in (painted(("G", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)])), painted(*[("G", q) for q in parts])):
+        assert sl.boxes(code, lines, FLAT)[0]["code"] == "G"        # outline painted, but not coded as a bus zone
 
 
 def test_a_yellow_line_that_touches_a_bus_zone_does_not_lengthen_it():
@@ -336,7 +345,7 @@ def street(bay=True, box=False, osm_at=(0.0, 9.0), lta_at=(0.0, 8.6), busway=Tru
     left = [(-400, 3.5), *([(-42, 3.5), (-17, 7.2), (1, 7.2), (21, 3.5)] if bay else []), (50, 3.5), (54, 5), (56, 20)]
     kerb = [left, [(64, 20), (66, 5), (70, 3.5), (400, 3.5)], [(-400, -3.5), (400, -3.5)], [(-400, -10.5), (400, -10.5)], [(-400, -17.5), (400, -17.5)]]
     mark = [("L", [(-90, 0), (30, 0)]), ("A1", [(30, 0), (44, 0)]), ("B", [(-400, 0), (-90, 0)]), ("J", [(45, -3.4), (45, 3.4)]), ("A4", [(48, -3.5), (48, 3.5)]), ("A4", [(51, -3.5), (51, 3.5)]),
-            ("J", [(-130, -17), (-130, -11)])]
+            ("J", [(-130, -17), (-130, -11)]), ("J", [(30, -1.0), (30, -0.2)])]          # the last two: other carriageway; a short dash
     if bay:
         mark += [("A", [(-42, 3.5), (21, 3.5)]), ("Y", [(5, 1.8), (23, 1.8)]), ("D1", [(3, 0.4), (3, 3.1)]), ("L", [(-17, 7.0), (1, 7.0)])]
     if box:
@@ -382,6 +391,18 @@ def test_pole_on_the_wrong_carriageway_gives_way_to_the_osm_node():
     assert info["position_from"] == "OSM" and info["osm_same_carriageway"] == "no" and site.d_pole > 0
 
 
+def test_a_stop_whose_pole_is_drawn_on_the_road_is_still_read_at_its_kerb():
+    r, _ = sl.describe(street(lta_at=(0.0, -1.0)), "10001")
+    assert (r["position_from"], r["kerb_type"]) == ("LTA", "bay") and r["pole_to_kerb_m"] == pytest.approx(-8.2, abs=0.1)
+
+
+def test_just_after_is_measured_from_the_stop_line_not_from_the_exit_crossing():
+    a = {"signal_ahead_m": np.nan, "signal_ahead_at": "", "_approach_ahead": np.nan, "signal_behind_m": 60.0, "signal_behind_at": "junction", "_approach_behind": 95.0}
+    assert sl.beside_junction(a) == "not near" and sl.beside_junction({**a, "_approach_behind": 74.0}) == "just after"
+    assert sl.beside_junction({**a, "_approach_behind": np.nan}) == "just after" and sl.beside_junction({**a, "signal_behind_at": "crossing only"}) == "not near"
+    assert sl.beside_junction({**a, "_approach_behind": 74.0, "signal_ahead_m": 60.0, "signal_ahead_at": "junction", "_approach_ahead": 60.0}) == "between two"
+
+
 def test_a_kerb_far_from_both_positions_is_not_the_stops_kerb():
     r, claims = sl.describe(street(lta_at=(0.0, 21.0), osm_at=(3.0, 20.0)), "10001")
     assert (r["status"], r["kerb_type"], claims) == ("no kerb line at the stop", "unknown", [])
@@ -412,13 +433,20 @@ def test_osm_node_at_the_bay_beats_a_pole_40_m_past_it_unless_the_bay_is_taken()
 def test_traffic_keeps_left_and_the_route_direction_counts():
     ctx = street(); m = sl.match_road(ctx.roads, (0, 5), "MAIN ROAD", [np.array([1.0, 0.0])])
     assert ctx.roads.way_id[ctx.roads.w[m["edge"]]] == 1 and m["left"] and m["same_name"] and m["agree"] == pytest.approx(1)
-    m = sl.match_road(ctx.roads, (0, -7), "MAIN ROAD", [np.array([-1.0, 0.0])])           # between the two: the routes run west
+    m = sl.match_road(ctx.roads, (0, -6.5), "MAIN ROAD", [np.array([-1.0, 0.0])])         # between the two: the routes run west
     assert ctx.roads.way_id[ctx.roads.w[m["edge"]]] == 4
 
 
 def test_walk_stays_on_the_road_and_stops_at_its_end():
     r = street().roads; m = sl.match_road(r, (0, 5), "MAIN ROAD", [np.array([1.0, 0.0])]); pts, met = r.walk(m["edge"], m["foot"], 2000)
     assert np.allclose([p[1] for p in pts], 0) and met[-1][0] == pytest.approx(700)
+
+
+def test_walk_does_not_turn_into_the_cross_street_at_the_end_of_a_road():
+    nodes = pd.DataFrame({"node": [1, 2, 3, 4], "x": [0.0, 100, 100, 100], "y": [0.0, 0, 90, -90]}); tagged = pd.DataFrame({"node": [1], "tags": ["{}"]})
+    ways = pd.DataFrame({"way": [1, 2], "refs": [[1, 2], [3, 2, 4]], "tags": [json.dumps({"highway": "residential", "name": n}) for n in ("Short Road", "Long Road")]})
+    r = sl.Roads(ways, nodes, tagged); m = sl.match_road(r, (50, 4), "SHORT ROAD", [np.array([1.0, 0.0])]); pts, met = r.walk(m["edge"], m["foot"], 500)
+    assert met[-1][0] == pytest.approx(50) and r.arms(met[-1][1]) == 3
 
 
 def test_route_directions_point_from_stop_to_stop():

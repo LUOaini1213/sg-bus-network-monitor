@@ -288,11 +288,13 @@ def cross_stations(piece, s, d, lo=LO, hi=HI):
 
 
 # ============================================================ kerbs beside the stop
-def carriageway(k, d, d_pole, first=-12, last=3):
+def carriageway(k, d, stands, first=-12, last=3):
     """The strip between two kerbs that the stop is served from. -> (station, left kerb, right kerb, cost) or None
 
-    Cost in metres: 1.5 x the distance from the road line to the strip, the distance from the pole to the strip's left
-    kerb (1.3 x when the pole is on the road side), and 5 for every other kerb between the two.
+    ``stands``: offsets of the stop positions known (LTA's pole, OSM's node); the better fit counts, because one of them
+    may lie on the road or on the central divider. Cost in metres: 1.5 x the distance from the road line to the strip,
+    the distance from the position to the strip's left kerb (1.3 x when the position is on the road side), and 5 for
+    every other kerb between the two.
     """
     best = None
     for q in range(first, last + 1):
@@ -301,9 +303,8 @@ def carriageway(k, d, d_pole, first=-12, last=3):
             continue
         c = c[np.r_[True, np.diff(c) > 0.3]]
         for a, b in [(-np.inf, c[0])] + [(a, b) for a, b in zip(c[:-1], c[1:]) if 2.8 <= b - a <= 32]:
-            between = np.sum((c > min(b, d_pole) + 0.5) & (c < max(b, d_pole) - 0.5))
-            cost = 1.5 * max(a, -b, 0.0) + (d_pole - b if d_pole >= b else 1.3 * (b - d_pole)) + 5 * between \
-                + 0.05 * abs(q + 3) + 3 * np.isinf(a)
+            fit = min((p - b if p >= b else 1.3 * (b - p)) + 5 * np.sum((c > min(b, p) + 0.5) & (c < max(b, p) - 0.5)) for p in np.atleast_1d(stands))
+            cost = 1.5 * max(a, -b, 0.0) + fit + 0.05 * abs(q + 3) + 3 * np.isinf(a)
             if best is None or cost < best[3]:
                 best = (q, float(b), float(a), float(cost))
     return best
@@ -385,9 +386,9 @@ def bridge(v, longest=40):
     return out
 
 
-def kerbs(k, d, d_pole):
+def kerbs(k, d, stands):
     """Left and right kerb offsets per station, or None when there is no kerb by the stop."""
-    c = carriageway(k, d, d_pole)
+    c = carriageway(k, d, stands)
     if c is None:
         return None
     q0, b, a, cost = c; right = np.full(len(STN), np.nan)
@@ -610,7 +611,7 @@ class Site:
         self.d_pole = float(self.frame.sd([self.pt])[1][0])
         src, a, b, piece = ctx.kerb.near(self.frame, 34); self.kerb_lines = (src, a, b, piece)
         self.k, self.d, _, _ = cross_stations(piece, a, b)
-        self.kerbs = kerbs(self.k, self.d, self.d_pole)
+        s, d = self.frame.sd(self.stands); self.kerbs = kerbs(self.k, self.d, np.r_[self.d_pole, d[np.abs(s) <= 60]])
 
     def fit_of_position(self):
         """Lower is better: how well this position sits just behind the left kerb of its road."""
