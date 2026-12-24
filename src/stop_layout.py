@@ -111,41 +111,40 @@ def read_osm(path, cache):
 
 
 class Roads:
-    """Directed road segments with their neighbours."""
+    """Directed road segments with their neighbours, held in plain arrays (600,000 segments for the whole island).
+
+    Nodes are numbered 0, 1, 2 ... in ``node`` order. u, v: start and end node of a segment; a, b: their coordinates;
+    h: direction; len: metres; w: row in ``tags``.
+    """
 
     def __init__(self, ways, nodes, tagged):
-        px, py = dict(zip(nodes.node, nodes.x)), dict(zip(nodes.node, nodes.y))
-        u, v, w, a, b, self.tags, self.way_id = [], [], [], [], [], [], []
+        order = np.argsort(nodes.node.to_numpy()); self.node = nodes.node.to_numpy()[order]; xy = np.c_[nodes.x.to_numpy(), nodes.y.to_numpy()][order]
+        find = lambda n: np.minimum(np.searchsorted(self.node, n), len(self.node) - 1); U, V, W, self.tags, self.way_id = [], [], [], [], []
         for t, refs, number in zip(ways.tags, ways.refs, ways.way):
             t = json.loads(t)
             if t.get("service") in ("parking_aisle", "driveway", "drive-through") or t.get("area") == "yes":
                 continue
-            h, ow = t["highway"], t.get("oneway")
-            fwd = ow != "-1"
+            h, ow = t["highway"], t.get("oneway"); fwd = ow != "-1"
             back = ow not in ("yes", "true", "1") and t.get("junction") not in ("roundabout", "circular") \
                 and not (h.startswith("motorway") and ow != "no")
-            i = len(self.tags); self.tags.append({k: sys.intern(t[k]) for k in USED_TAGS if k in t}); self.tags[-1]["two_way"] = fwd and back
-            self.way_id.append(int(number))
-            for p, q in zip(refs[:-1], refs[1:]):
-                if p not in px or q not in px or p == q:
-                    continue
-                for ok, m, n in ((fwd, p, q), (back, q, p)):
-                    if ok:
-                        u.append(m); v.append(n); w.append(i); a.append((px[m], py[m])); b.append((px[n], py[n]))
-        self.u, self.v, self.w = np.array(u), np.array(v), np.array(w)
-        self.a, self.b = np.array(a, float), np.array(b, float)
+            refs = np.asarray(refs, "int64"); i = find(refs); known = self.node[i] == refs; p, q = i[:-1], i[1:]
+            use = known[:-1] & known[1:] & (p != q); p, q = p[use], q[use]
+            for ok, m, n in ((fwd, p, q), (back, q, p)):
+                if ok:
+                    U.append(m); V.append(n); W.append(np.full(len(m), len(self.tags)))
+            self.tags.append({k: sys.intern(t[k]) for k in USED_TAGS if k in t}); self.tags[-1]["two_way"] = fwd and back; self.way_id.append(int(number))
+        self.u, self.v, self.w = np.concatenate(U).astype("int32"), np.concatenate(V).astype("int32"), np.concatenate(W).astype("int32")
+        self.a, self.b = xy[self.u], xy[self.v]
         d = self.b - self.a; self.len = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6); self.h = d / self.len[:, None]
         self.name = np.array([norm_road(t["name"]) if t.get("name") else "" for t in self.tags], dtype=object)
         self.service = np.array([t["highway"] == "service" for t in self.tags])
         self.link = np.array([t["highway"].endswith("_link") for t in self.tags])
-        self.out, self.inn, self.arms = {}, {}, {}
-        for i, (p, q) in enumerate(zip(u, v)):
-            self.out.setdefault(p, []).append(i); self.inn.setdefault(q, []).append(i)
-            if not self.service[w[i]]:
-                self.arms.setdefault(p, set()).add(q); self.arms.setdefault(q, set()).add(p)
+        n = np.arange(len(self.node) + 1); self._leave, self._enter = np.argsort(self.u, kind="stable"), np.argsort(self.v, kind="stable")
+        self._from, self._to = np.searchsorted(self.u[self._leave], n), np.searchsorted(self.v[self._enter], n)
         self.signal, self.crossing = set(), {}
-        for n, t in zip(tagged.node, tagged.tags):
-            t = json.loads(t); kind = t.get("crossing", "")
+        at = find(tagged.node.to_numpy()); on_road = self.node[at] == tagged.node.to_numpy()       # not nodes of footpaths only
+        for n, t in zip(at[on_road], tagged.tags[on_road]):
+            t = json.loads(t); n = int(n); kind = t.get("crossing", "")
             if t.get("highway") == "traffic_signals" or kind in ("traffic_signals", "pedestrian_signals"):
                 self.signal.add(n)
             if t.get("highway") == "crossing" and kind not in ("no", "informal") and t.get("crossing:markings") != "no":
@@ -153,10 +152,23 @@ class Roads:
                     else "unmarked" if kind == "unmarked" else "marked"
         self.tree = shapely.STRtree(shapely.linestrings(np.stack([self.a, self.b], axis=1)))
 
+    def out(self, n):
+        """Segments that leave node n, in map order."""
+        return self._leave[self._from[n]:self._from[n + 1]]
+
+    def inn(self, n):
+        """Segments that arrive at node n, in map order."""
+        return self._enter[self._to[n]:self._to[n + 1]]
+
+    def arms(self, n):
+        """Number of public road arms (service roads not counted) that meet at node n."""
+        i, j = self.out(n), self.inn(n)
+        return len(set(self.v[i][~self.service[self.w[i]]]) | set(self.u[j][~self.service[self.w[j]]]))
+
     def follow(self, e, ahead=True):
         """The segment that continues e: smallest turn, preferring the same road."""
         best, cost = None, 1e9
-        for f in (self.out if ahead else self.inn).get(self.v[e] if ahead else self.u[e], []):
+        for f in self.out(self.v[e]) if ahead else self.inn(self.u[e]):
             if self.u[f] == self.v[e] and self.v[f] == self.u[e]:
                 continue
             turn = np.degrees(np.arccos(np.clip(self.h[e] @ self.h[f], -1, 1)))
@@ -866,7 +878,7 @@ def along(ctx, site):
     r = ctx.roads; res = {}; painted = across(ctx, site)
     dots = np.array([s for s, c in painted if c in ("A4", "A8")]); lines = np.array([s for s, c in painted if c in ("J", "M")])
     for key, sign in (("ahead", 1), ("behind", -1)):
-        met = getattr(site, key); osm = np.array([s for s, n, _ in met if n in r.signal]); joint = np.array([s for s, n, _ in met if len(r.arms.get(n, ())) >= 3])
+        met = getattr(site, key); osm = np.array([s for s, n, _ in met if n in r.signal]); joint = np.array([s for s, n, _ in met if r.arms(n) >= 3])
         x = np.sort(lines[lines * sign > 1] * sign); dot = np.sort(dots[dots * sign > 1] * sign)
         # a stop line belongs to a signal when dotted crossing lines follow within 15 m or OSM has a signal within 30 m
         own = np.array([v for v in x if ((dots - sign * v > -2) & (dots - sign * v < 15)).any() or (np.abs(osm - v) < 30).any()])

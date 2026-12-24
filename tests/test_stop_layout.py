@@ -304,15 +304,15 @@ def test_shelter_from_roof_number(roof, expected):
 def street(bay=True, box=False, osm_at=(0.0, 9.0), lta_at=(0.0, 8.6), busway=True):
     """Main Rd runs east along y = 0 as a one-way road of two 3.5 m lanes; Cross St meets it at x = 60, with signals.
     The kerb stops at the corner of Cross St. All answers can be read off the numbers below."""
-    x = list(range(-700, 701, 20)); node = {v: 1000 + i for i, v in enumerate(x)}
+    x = list(range(-700, 701, 20)); node = {v: 1000 + 10 * i for i, v in enumerate(x)}
     ways = [(1, {"highway": "primary", "name": "Main Road", "oneway": "yes", "lanes": "2", **({"busway:left": "lane"} if busway else {})}, [node[v] for v in x]),
             (2, {"highway": "secondary", "name": "Cross Street"}, [1, node[60], 2]),
             (3, {"highway": "service"}, [3, node[-60]]),
             (4, {"highway": "primary", "name": "Main Road", "oneway": "yes", "lanes": "2"}, [4, 5])]            # the other carriageway
     nodes = pd.DataFrame([(node[v], v, 0.0) for v in x] + [(1, 60, 200.0), (2, 60, -200.0), (3, -60, 60.0), (4, 700, -14.0), (5, -700, -14.0)],
                          columns=["node", "x", "y"])
-    tagged = pd.DataFrame([(node[40], json.dumps({"highway": "traffic_signals"})), (node[-200], json.dumps({"highway": "crossing", "crossing": "zebra"}))],
-                          columns=["node", "tags"])
+    tagged = pd.DataFrame([(node[40], json.dumps({"highway": "traffic_signals"})), (node[-200], json.dumps({"highway": "crossing", "crossing": "zebra"})),
+                           (node[-300] - 3, json.dumps({"highway": "traffic_signals"}))], columns=["node", "tags"])     # the last is on no road
     roads = sl.Roads(pd.DataFrame([(w, json.dumps(t), r) for w, t, r in ways], columns=["way", "tags", "refs"]), nodes, tagged)
     left = [(-400, 3.5), *([(-42, 3.5), (-17, 7.2), (1, 7.2), (21, 3.5)] if bay else []), (50, 3.5), (54, 5), (56, 20)]
     kerb = [left, [(64, 20), (66, 5), (70, 3.5), (400, 3.5)], [(-400, -3.5), (400, -3.5)], [(-400, -10.5), (400, -10.5)], [(-400, -17.5), (400, -17.5)]]
@@ -339,6 +339,7 @@ def test_whole_chain_on_a_bus_bay():
     assert (r["bus_lane_starts_m"], r["bus_lane_ends_m"]) == pytest.approx((-90, 44), abs=1)
     assert r["signal_ahead_m"] == pytest.approx(45, abs=1) and (r["signal_ahead_seen"], r["signal_ahead_at"]) == ("LTA+OSM", "junction")
     assert r["stop_line_ahead_m"] == pytest.approx(45, abs=1) and np.isnan(r["stop_line_behind_m"])       # the other carriageway's line is ignored
+    assert np.isnan(r["signal_behind_m"]) and r["signal_behind_seen"] == ""
     assert r["junction_ahead_m"] == pytest.approx(60, abs=1) and np.isnan(r["junction_behind_m"])          # a service road is not a junction
     assert r["crossing_m"] == pytest.approx(48, abs=1) and r["crossing_type"] == "signals" and r["junction_position"] == "just before"
     assert r["mouth_line"] == "yes" and r["pole_to_kerb_m"] == pytest.approx(1.4, abs=0.1)
