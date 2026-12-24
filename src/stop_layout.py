@@ -54,6 +54,8 @@ NEAR_JUNCTION = 75.0   # Highway Capacity Manual 2000, ch. 16: a stop this close
 BUS_LANE_WINDOW = 100  # metres each way in which a bus lane's start or end is reported (from the task)
 # ---- Tolerances that follow from the data, chosen on development stops only (see is_development).
 LO, HI = -130, 110     # stretch of kerb examined, metres from the stop
+POLE_REACH = 10.0      # a left kerb further than this from both LTA's pole and the OSM node is not the stop's kerb: some
+                       # new roads and most interchanges are not in LTA's kerb layer
 POLE_SLACK = 15        # the pole may be this far outside the straight part and still belong to the bay
 LONGEST_BAY = 50.0     # LTA's longest single bay has 46 m of straight kerb; 4 m allowed for reading it off the kerb line
 MAX_ROOM = 110.0       # longest set-back that is still a bay: LTA's largest set (32 + 10 + 46 m straight) plus tapers
@@ -512,8 +514,8 @@ def set_back(kerb):
     bay         a recess at least BAY_DEPTH deep over BAY_LENGTH m, at most MAX_ROOM long, closed by the kerb coming
                 back in before the next side road; if its straight part is longer than LONGEST_BAY it must also be deep
                 enough to clear a bus (BUS_WIDTH), otherwise it is a wide kerb lane
-    lane added  no bay, but the kerb steps out within 75 m before the stop and stays out, or the recess runs into a side road
-    lane ends   no bay, but the kerb steps back in within 75 m after the stop
+    unclear     no bay, but the kerb is not simply straight either: it steps out by BAY_DEPTH within 75 m before the stop
+                and stays out, or comes in after it, or the recess is not closed or runs into a side road
     in-lane     none of these
     Each needs the full depth against one reference and half of it against the other (see references).
     """
@@ -549,17 +551,19 @@ def set_back(kerb):
             if not bay["runs_into_side_road"]:
                 return {**{k: v[k] for k in common}, **bay, "kerb_type": "bay"}
             side_road = v
-    v = side_road or order[0]; out = {**{k: v[k] for k in common}, "kerb_type": "in-lane"}
+    v = side_road or order[0]; out = {**{k: v[k] for k in common}, "kerb_type": "unclear"}
     # the smaller of the two readings, unless the recess itself was found
     out["set_back_m"] = side_road["bay"]["set_back_m"] if side_road else min(w["set_back_m"] for w in order)
     if side_road:
-        return {**out, "kerb_type": "lane added", "runs_into_side_road": True}
+        return {**out, "unclear_why": "recess runs into a side road"}
     for w in order:
         if w["step_before_m"] >= BAY_DEPTH > w["step_after_m"] and half(w, "step_before_m"):
-            return {**out, "kerb_type": "lane added"}
+            return {**out, "unclear_why": "kerb steps back before the stop and stays back"}
         if w["step_after_m"] >= BAY_DEPTH > w["step_before_m"] and half(w, "step_after_m"):
-            return {**out, "kerb_type": "lane ends"}
-    return out
+            return {**out, "unclear_why": "kerb comes in after the stop"}
+    if out["set_back_m"] >= BAY_DEPTH:
+        return {**out, "unclear_why": "set back, but not a closed recess"}
+    return {**out, "kerb_type": "in-lane"}
 
 
 # ============================================================ which road, which way
@@ -583,8 +587,8 @@ def match_road(roads, pt, name, ways, reach=45):
 class Site:
     """Everything measured around one stop position: road, frame, kerbs."""
 
-    def __init__(self, ctx, pt, m):
-        self.m, self.pt, r = m, np.asarray(pt, float), ctx.roads
+    def __init__(self, ctx, pt, m, stands=()):
+        self.m, self.pt, self.stands, r = m, np.asarray(pt, float), [p for p in stands if p is not None] or [pt], ctx.roads
         back, self.behind = r.walk(m["edge"], m["foot"], LONG, ahead=False); fwd, self.ahead = r.walk(m["edge"], m["foot"], LONG)
         line = np.array(back[::-1] + fwd[1:]); self.path = line
         s = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]; s -= s[len(back) - 1]
@@ -607,10 +611,19 @@ class Site:
         between = max((np.sum((self.k == q) & (self.d > lo) & (self.d < hi)) for q in (-3, 0, 3)), default=0)
         return max(self.d_pole - b, 1.5 * (b - self.d_pole)) + 4.0 * between
 
+    def near_kerb(self):
+        """Is the left kerb within POLE_REACH of LTA's pole or the OSM node, each at its own place along the road?"""
+        s, d = self.frame.sd(self.stands)
+        for q, off in zip(np.round(s).astype(int), d):
+            near = self.kerbs["left"][max(q - 8 - LO, 0):max(q + 9 - LO, 0)]
+            if not np.isnan(near).all() and abs(off - np.nanmedian(near)) <= POLE_REACH:
+                return True
+        return False
+
     def measure(self, ctx):
         """Set-back, marking lines and painted boxes beside this position (worked out once)."""
         if not hasattr(self, "sb"):
-            seen = self.kerbs is not None and np.isnan(self.kerbs["left"][-30 - LO:21 - LO]).mean() <= 0.6
+            seen = self.kerbs is not None and np.isnan(self.kerbs["left"][-30 - LO:21 - LO]).mean() <= 0.6 and self.near_kerb()
             self.sb = set_back(self.kerbs) if seen else {"kerb_type": "unknown", "depth": None}
             self.lines, self.cross = marks(ctx, self)
             self.boxes = boxes(ctx.mark.code, self.lines, bridge(self.kerbs["left"], 60)) if seen else []
@@ -641,7 +654,7 @@ def locate(ctx, code):
     - they are more than 10 m apart along the road and only OSM's stands at a bus bay or painted bus box that no other
       stop uses. (Neither source is better in general: see position_why in the table.)
     """
-    lta, osm = ctx.lta[code], ctx.osm.get(code); name, ways = ctx.road_name.get(code, ""), ctx.ways.get(code, [])
+    lta, osm = ctx.lta[code], ctx.osm.get(code); both = (lta, osm); name, ways = ctx.road_name.get(code, ""), ctx.ways.get(code, [])
     a = match_road(ctx.roads, lta, name, ways); b = match_road(ctx.roads, osm, name, ways) if osm is not None else None
     info = {"position_from": "LTA", "position_why": "", "osm_gap_m": np.nan, "osm_along_m": np.nan, "osm_same_carriageway": ""}
     if osm is not None:
@@ -649,19 +662,19 @@ def locate(ctx, code):
     if a is None and b is None:
         return None, info
     if a is None:
-        return Site(ctx, osm, b), {**info, "position_from": "OSM", "position_why": "no road at the LTA pole", "osm_same_carriageway": "no"}
-    A = Site(ctx, lta, a)
+        return Site(ctx, osm, b, both), {**info, "position_from": "OSM", "position_why": "no road at the LTA pole", "osm_same_carriageway": "no"}
+    A = Site(ctx, lta, a, both)
     if b is None:
         return A, info
     F = Frame(A.path, a["foot"]); s, d = F.sd([b["foot"], osm]); j = min(np.searchsorted(F.s0, s[0] + F.zero, "right"), len(F.h)) - 1
     if abs(d[0]) < 2.5 and F.h[max(j, 0)] @ ctx.roads.h[b["edge"]] > 0.5 and abs(s[0]) < 300:
         info.update(osm_along_m=float(s[1]), osm_same_carriageway="yes")
         if 10 < abs(s[1]) <= 150 and A.at_feature(ctx) is None:
-            B = Site(ctx, osm, b); f = B.at_feature(ctx)
+            B = Site(ctx, osm, b, both); f = B.at_feature(ctx)
             if f is not None and not B.taken(ctx, code, f):
                 return B, {**info, "position_from": "OSM", "position_why": "only the OSM node is at a bay or bus box"}
         return A, info
-    B = Site(ctx, osm, b); info["osm_same_carriageway"] = "no"
+    B = Site(ctx, osm, b, both); info["osm_same_carriageway"] = "no"
     if b["cost"] - b["dist"] + B.fit_of_position() < a["cost"] - a["dist"] + A.fit_of_position():
         return B, {**info, "position_from": "OSM", "position_why": "the LTA pole is on another carriageway"}
     return A, info
@@ -1013,6 +1026,14 @@ def paint_check(kerb, mouth, box, yellow):
     return "agrees" if bay == (kerb == "bay") else "conflicts"
 
 
+def stop_form(kerb, mouth, box, yellow):
+    """Best reading of the stop from the kerb and LTA's paint together, and what it rests on."""
+    bay, flat = mouth == "yes" or box == "yes", bool(yellow); paint = "bay" if bay and not flat else "in-lane" if flat and not bay else ""
+    if kerb in ("bay", "in-lane"):
+        return (kerb, "kerb and paint") if paint == kerb else (kerb, "kerb only") if not paint else ("unclear", "kerb and paint disagree")
+    return (paint, "paint only") if paint else ("unclear", "no kerb line and no paint" if kerb == "unknown" else "kerb unclear and no paint")
+
+
 # Column: (meaning, unit). The table has exactly these columns in this order; distances along the road are measured from
 # the position used for the stop, positive ahead of the bus.
 COLUMNS = {
@@ -1027,13 +1048,15 @@ COLUMNS = {
     "osm_same_carriageway": ("both positions lead to the same carriageway and direction", ""),
     "x": ("position used, easting SVY21", "m"), "y": ("position used, northing SVY21", "m"),
     "pole_to_kerb_m": ("position used to the left kerb, positive behind the kerb", "m"), "status": ("ok, or why the kerb could not be read", ""),
-    "kerb_type": ("bay, in-lane, lane added, lane ends or unknown (see set_back)", ""),
+    "stop_form": ("bay, in-lane or unclear: kerb and LTA's paint read together", ""), "form_basis": ("what stop_form rests on", ""),
+    "kerb_type": ("bay, in-lane, unclear or unknown, from the kerb line alone (see set_back)", ""),
+    "unclear_why": ("what the kerb does where kerb_type is unclear", ""),
     "set_back_m": ("set-back of the kerb held over 12 m at the stop", "m"), "deepest_m": ("deepest set-back of the bay", "m"),
     "straight_m": ("length of the straight part of the bay", "m"), "bay_size": ("nearest LTA standard: single 18, double 32, triple 46 m", ""),
     "taper_in_m": ("length of the taper into the bay", "m"), "taper_out_m": ("length of the taper out of the bay", "m"),
     "room_m": ("length set back by at least 2.6 m, the widest legal vehicle", "m"),
     "bay_from_m": ("where the bay is 1.5 m deep, before the stop", "m"), "bay_to_m": ("where the bay is 1.5 m deep, after the stop", "m"),
-    "opens_from_side_road": ("the bay starts at a side road, without a taper", ""), "runs_into_side_road": ("the recess runs into a side road", ""),
+    "opens_from_side_road": ("the bay starts at a side road, without a taper", ""),
     "reference": ("what the set-back was measured against", ""), "kerb_seen": ("share of the kerb found from 60 m before to 50 m after the stop", ""),
     "mouth_line": ("broken white line A across the mouth of a bay (paint, not used for kerb_type)", ""),
     "paint_check": ("does the paint agree with kerb_type", ""),
@@ -1057,7 +1080,8 @@ COLUMNS = {
     "crossing_m": ("to the nearest marked pedestrian crossing, negative behind", "m"), "crossing_type": ("signals, zebra or marked", ""),
     "junction_position": ("just before, just after or between signalled junctions: stop line within 75 m", ""),
     "shelter": ("yes = roof number recorded; no number; unknown = field empty", ""), "roof_no": ("BUS_ROOF_N as published", ""),
-    "osm_shelter": ("shelter tag in OpenStreetMap", ""), "service_type": ("SERVICE_TY as published (BI interchange, BT terminal)", ""),
+    "osm_shelter": ("shelter tag in OpenStreetMap", ""), "service_type": ("SERVICE_TY as published", ""),
+    "place": ("interchange or terminal (SERVICE_TY BI, BT, BD), or street", ""),
     "lta_x": ("LTA pole, easting SVY21", "m"), "lta_y": ("LTA pole, northing SVY21", "m"),
     "development": ("used to build the rules, not in the accuracy check", "")}
 
@@ -1098,8 +1122,9 @@ def finish(t):
     """Derived columns, fixed order, one decimal for metres."""
     t = t.reindex(columns=[c for c in t.columns if c in COLUMNS] + [c for c in COLUMNS if c not in t.columns])
     t["kerb_type"] = t.kerb_type.fillna("unknown"); t["bay_size"] = [bay_size(v) if k == "bay" else "" for v, k in zip(t.straight_m.astype(float), t.kerb_type)]
-    t["paint_check"] = [paint_check(k, m, b, z == "yes" or bool(o)) for k, m, b, z, o in
-                        zip(t.kerb_type, t.mouth_line, t.give_way_box, t.bus_zone, t.bus_zone_other_code)]
+    marks_ = [(k, m, b, z == "yes" or bool(o)) for k, m, b, z, o in zip(t.kerb_type, t.mouth_line, t.give_way_box, t.bus_zone, t.bus_zone_other_code.fillna(""))]
+    t["paint_check"] = [paint_check(*v) for v in marks_]; t["stop_form"], t["form_basis"] = zip(*[stop_form(*v) for v in marks_])
+    t["place"] = np.where(t.service_type.isin(["BI", "BT", "BD"]), "interchange or terminal", "street")
     for c, (_, unit) in COLUMNS.items():
         if unit in ("m", "degrees"):
             t[c] = t[c].astype(float).round(1)

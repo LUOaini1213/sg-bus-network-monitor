@@ -82,15 +82,23 @@ def test_a_bay_on_the_other_side_of_the_road_does_not_make_one_here():
     assert judge(FLAT, RIGHT - recess(SINGLE))["kerb_type"] == "in-lane"
 
 
-def test_kerb_that_steps_out_and_stays_out_is_an_added_lane_and_the_mirror_case_ends_one():
-    assert judge(FLAT + np.interp(S, [-55, -35], [0, 3.3]))["kerb_type"] == "lane added"
-    assert judge(FLAT + np.interp(S, [20, 40], [3.3, 0]))["kerb_type"] == "lane ends"
+@pytest.mark.parametrize("left, why", [
+    (FLAT + np.interp(S, [-55, -35], [0, 3.3]), "kerb steps back before the stop and stays back"),
+    (FLAT + np.interp(S, [20, 40], [3.3, 0]), "kerb comes in after the stop")])
+def test_a_kerb_that_steps_on_one_side_only_is_unclear(left, why):
+    r = judge(left)
+    assert (r["kerb_type"], r["unclear_why"]) == ("unclear", why)
 
 
-def test_recess_that_runs_into_a_side_road_is_an_added_lane():
+def test_recess_that_runs_into_a_side_road_is_unclear():
     left = FLAT + np.interp(S, [-60, -40, 30, 31], [0, 3.5, 3.5, 0]); left[(S > 30) & (S < 48)] = np.nan
     r = judge(left)
-    assert r["kerb_type"] == "lane added" and r["runs_into_side_road"]
+    assert (r["kerb_type"], r["unclear_why"]) == ("unclear", "recess runs into a side road")
+
+
+def test_a_deep_set_back_that_never_closes_is_not_called_in_lane():
+    left = FLAT + np.interp(S, [-60, -40, 40, 60], [0, 6.0, 6.0, 5.2]); left[S > 62] = np.nan; right = RIGHT.copy(); right[S > 62] = np.nan
+    assert judge(left, right)["kerb_type"] == "unclear"
 
 
 def test_bay_that_opens_from_a_side_road_stays_a_bay():
@@ -260,9 +268,18 @@ def test_a_box_goes_to_the_stop_it_lies_nearest_to():
 @pytest.mark.parametrize("kerb, mouth, box, yellow, expected", [
     ("bay", "yes", "no", False, "agrees"), ("bay", "no", "yes", False, "agrees"), ("bay", "no", "no", True, "conflicts"),
     ("in-lane", "no", "no", True, "agrees"), ("in-lane", "yes", "no", False, "conflicts"), ("in-lane", "yes", "no", True, "mixed"),
-    ("bay", "no", "no", False, "no paint"), ("lane added", "no", "no", True, "")])
+    ("bay", "no", "no", False, "no paint"), ("unclear", "no", "no", True, "")])
 def test_paint_check(kerb, mouth, box, yellow, expected):
     assert sl.paint_check(kerb, mouth, box, yellow) == expected
+
+
+@pytest.mark.parametrize("kerb, mouth, box, yellow, expected", [
+    ("bay", "yes", "no", False, ("bay", "kerb and paint")), ("in-lane", "no", "no", False, ("in-lane", "kerb only")),
+    ("bay", "no", "no", True, ("unclear", "kerb and paint disagree")), ("in-lane", "no", "yes", False, ("unclear", "kerb and paint disagree")),
+    ("unclear", "no", "no", True, ("in-lane", "paint only")), ("unclear", "yes", "no", False, ("bay", "paint only")),
+    ("unclear", "yes", "no", True, ("unclear", "kerb unclear and no paint")), ("unknown", "no", "no", False, ("unclear", "no kerb line and no paint"))])
+def test_kerb_and_paint_read_together(kerb, mouth, box, yellow, expected):
+    assert sl.stop_form(kerb, mouth, box, yellow) == expected
 
 
 @pytest.mark.parametrize("straight, size", [(8, "shorter"), (18, "single"), (24.9, "single"), (25, "double"), (32, "double"), (46, "triple"), (60, "longer"), (np.nan, "")])
@@ -339,6 +356,12 @@ def test_pole_on_the_wrong_carriageway_gives_way_to_the_osm_node():
     assert info["position_from"] == "OSM" and info["osm_same_carriageway"] == "no" and site.d_pole > 0
 
 
+def test_a_kerb_far_from_both_positions_is_not_the_stops_kerb():
+    r, claims = sl.describe(street(lta_at=(0.0, 21.0), osm_at=(3.0, 20.0)), "10001")
+    assert (r["status"], r["kerb_type"], claims) == ("no kerb line at the stop", "unknown", [])
+    assert sl.describe(street(lta_at=(0.0, 21.0), osm_at=(3.0, 9.0)), "10001")[0]["kerb_type"] == "bay"      # OSM's node is at the kerb
+
+
 def test_osm_node_at_the_bay_beats_a_pole_40_m_past_it_unless_the_bay_is_taken():
     ctx = street(lta_at=(-60.0, 4.6)); site, info = sl.locate(ctx, "10001")
     assert info["position_from"] == "OSM" and info["osm_along_m"] == pytest.approx(60, abs=1) and "bay" in info["position_why"]
@@ -381,10 +404,12 @@ def test_check_sample_leaves_out_development_stops_and_is_repeatable():
 
 
 def test_check_sample_takes_all_of_a_small_group_and_keeps_the_class_shares():
-    t = table(); t.loc[t.index[:60], "kerb_type"] = "lane added"; t.loc[t.index[:58], "road_class"] = "primary"; t.loc[t.index[58:60], "road_class"] = "residential"
+    t = table(); t.loc[t.index[:60], "kerb_type"] = "unclear"; t.loc[t.index[:58], "road_class"] = "primary"; t.loc[t.index[58:60], "road_class"] = "residential"
     a = ck.sample(t, 100, 3); k = a.group.str.split(" / ").str[0].value_counts()
-    assert k["bay"] == k["in-lane"] == 43 and k["lane added"] == 14                     # 0.4 : 0.4 : 0.125 of 100
-    assert (a.group == "lane added / small road").sum() == (~t.stop[58:60].map(sl.is_development)).sum()
+    assert k["bay"] == k["in-lane"] == 40 and k["unclear"] == 20                        # 0.4 : 0.4 : 0.2 of 100
+    assert (a.group == "unclear / small road").sum() == (~t.stop[58:60].map(sl.is_development)).sum()
+    b = ck.sample(t, 100, 3, used=set(a.stop))
+    assert not set(a.stop) & set(b.stop)
 
 
 def test_paint_score_uses_only_stops_with_one_kind_of_paint():
@@ -405,10 +430,13 @@ def test_agreement_is_weighted_by_the_size_of_the_groups():
     assert est == pytest.approx(0.9) and lo < 0.9 < hi
 
 
-def test_score_counts_cannot_tell_apart_and_lists_disagreements():
-    t = pd.DataFrame({"stop": list("abcd"), "kerb_type": ["bay", "bay", "in-lane", "lane added"], "set_back_m": 3.0, "road_class": "primary"})
-    key = pd.DataFrame({"number": [1, 2, 3, 4], "stop": list("abcd"), "group": "g", "group_size": 10})
-    lab = pd.DataFrame({"number": [1, 2, 3, 4], "label": ["bay", "in-lane", "cannot tell", "in-lane"], "note": ""})
-    s = ck.score(t, key, lab)
-    assert (s["labelled"], s["cannot_tell"], s["bay_or_not"]["agree"], s["bay_or_not"]["of"], s["all_classes"]["agree"]) == (4, 1, 2, 3, 1)
-    assert s["bay"]["predicted_only"] == 1 and [d["stop"] for d in s["disagreements"]] == ["b", "d"]
+def test_score_leaves_out_what_was_not_answered_and_lists_disagreements():
+    t = pd.DataFrame({"stop": list("abcde"), "kerb_type": ["bay", "bay", "in-lane", "unclear", "in-lane"], "stop_form": ["bay", "unclear", "in-lane", "in-lane", "in-lane"],
+                      "set_back_m": 3.0, "road_class": "primary"})
+    key = pd.DataFrame({"number": range(1, 6), "stop": list("abcde"), "group": ["b", "b", "i", "u", "i"], "group_size": 10})
+    lab = pd.DataFrame({"number": range(1, 6), "label": ["bay", "in-lane", "cannot tell", "in-lane", "lane added"], "note": ""})
+    s = ck.score(t, key, lab); k, f = s["kerb_type"], s["stop_form"]
+    assert (s["drawn"], s["cannot_tell"], k["answered"], k["agree"]) == (5, 1, 3, 2)          # b is wrong, d gives no answer, e has no bay
+    assert (k["called_bay"], k["called_bay_right"], k["called_in_lane"], k["called_in_lane_right"]) == (2, 1, 1, 1)
+    assert (f["answered"], f["agree"]) == (3, 3) and s["unclear_kerbs_labelled"] == {"in-lane": 1}
+    assert [d["stop"] for d in s["disagreements"]] == ["b"]

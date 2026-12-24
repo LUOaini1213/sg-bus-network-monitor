@@ -1,12 +1,13 @@
 """Check the bus-bay detection of stop_layout.py by eye, with the prediction hidden.
 
-    python src/stop_layout_check.py draw  --table outputs/stops_geo.csv --out <folder> --n 120 --seed 20261224
+    python src/stop_layout_check.py draw  --table outputs/stops_geo.csv --out <folder> --n 120 --seed 20261224 [--skip <old key.csv>]
     python src/stop_layout_check.py score --table outputs/stops_geo.csv --out <folder> --labels <folder>/labels.csv
 
 ``draw`` takes a random sample with a fixed seed from the stops that were not used to build the rules: 40% predicted
-bays, 40% in-lane, 20% one-sided cases, each spread evenly over road types. It shuffles them and draws numbered pictures
-from LTA's kerb and marking lines only. The pictures carry a number, not the stop code and not the prediction. The key
-that ties numbers to stops also shows the predictions, so it stays closed until the labels are written.
+bays, 40% in-lane, 20% unclear, each spread evenly over road types. It shuffles them and draws numbered pictures from
+LTA's kerb and marking lines only. The pictures carry a number, not the stop code and not the prediction. The key that
+ties numbers to stops also shows the predictions, so it stays closed until the labels are written. ``--skip`` leaves out
+the stops of an earlier sample: when a check has led to a change, the change is tested on stops nobody has looked at.
 ``score`` joins labels and predictions and writes score.json. It also compares kerb_type with LTA's paint on all stops
 that were not used to build the rules. An AI reviewer's labels are not a site visit.
 """
@@ -23,7 +24,7 @@ import stop_layout as sl
 COLOUR = {"A": "#1f8fff", "A4": "#00a8a8", "K": "#00a8a8", "S": "#c49b00", "Y": "#009a00", "D1": "#009a00", "L": "#ff7f0e",
           "A1": "#ff7f0e", "A3": "#ff7f0e", "Q": "#d62728", "Q1": "#d62728", "Q2": "#d62728", "A6": "#d62728", "J": "#ff00ff",
           "D": "#ff00ff", "M": "#999999", "I": "#e0c000", "G": "#e0c000", "N": "#d2b48c"}
-SHARE = {"bay": 0.4, "in-lane": 0.4, "lane added": 0.125, "lane ends": 0.075}   # of the sample, by predicted class
+SHARE = {"bay": 0.4, "in-lane": 0.4, "unclear": 0.2}   # of the sample, by predicted class
 KEY = "key_closed_until_labelled.csv"
 
 
@@ -32,10 +33,10 @@ def road_group(c):
     return "main road" if c in ("motorway", "trunk", "primary") else "middle road" if c in ("secondary", "tertiary") else "small road"
 
 
-def sample(t, n, seed):
+def sample(t, n, seed, used=()):
     """Stops for the check: SHARE per predicted class, equal numbers per road type within it (all of a small group),
-    evaluation stops only, in random order. group_size is the number of such stops in the table, for weighting."""
-    e = t[(t.status == "ok") & t.kerb_type.isin(list(SHARE)) & ~t.stop.map(sl.is_development)].copy()
+    evaluation stops only and none of ``used``, in random order. group_size: such stops in the table, for weighting."""
+    e = t[(t.status == "ok") & t.kerb_type.isin(list(SHARE)) & ~t.stop.map(sl.is_development) & ~t.stop.isin(list(used))].copy()
     e["group"] = e.kerb_type + " / " + e.road_class.map(road_group); size = e.groupby("group").size()
     rng = np.random.default_rng(seed); whole = sum(SHARE[k] for k in e.kerb_type.unique()); pick = []
     for k in [k for k in SHARE if (e.kerb_type == k).any()]:
@@ -106,21 +107,24 @@ def stratified(ok, group, size):
 
 
 def score(table, key, labels):
-    """Labels: number, label (one of the classes or 'cannot tell'), note. Compared on bay / not a bay, and on all classes."""
-    d = key.merge(labels, on="number", validate="1:1").merge(table[["stop", "kerb_type", "set_back_m", "road_class"]], on="stop")
-    out = {"drawn": len(key), "labelled": len(d), "cannot_tell": int((d.label == "cannot tell").sum())}
-    d = d[d.label != "cannot tell"].copy(); d["bay_pred"], d["bay_label"] = d.kerb_type == "bay", d.label == "bay"
-    for name, ok in (("bay_or_not", d.bay_pred == d.bay_label), ("all_classes", d.kerb_type == d.label)):
-        lo, hi = wilson(int(ok.sum()), len(d)); e, a, b = stratified(ok, d.group, d.group_size)
-        out[name] = {"agree": int(ok.sum()), "of": len(d), "share": round(ok.mean(), 4), "ci95": [round(lo, 4), round(hi, 4)],
-                     "weighted_to_all_stops": round(e, 4), "weighted_ci95": [round(a, 4), round(b, 4)]}
-    main = d[d.kerb_type.isin(["bay", "in-lane"])]; k = int((main.bay_pred == main.bay_label).sum())
-    out["predicted_bay_or_in_lane"] = {"agree": k, "of": len(main), "ci95": [round(v, 4) for v in wilson(k, len(main))]}
-    tp, fp, fn = int((d.bay_pred & d.bay_label).sum()), int((d.bay_pred & ~d.bay_label).sum()), int((~d.bay_pred & d.bay_label).sum())
-    out["bay"] = {"predicted_and_labelled": tp, "predicted_only": fp, "labelled_only": fn,
-                  "of_predicted_ci95": [round(v, 4) for v in wilson(tp, tp + fp)], "of_labelled_ci95": [round(v, 4) for v in wilson(tp, tp + fn)]}
-    out["table"] = {k: {a: int(b) for a, b in v.items()} for k, v in pd.crosstab(d.kerb_type, d.label).to_dict("index").items()}
-    out["disagreements"] = d[d.kerb_type != d.label][["number", "stop", "kerb_type", "label", "set_back_m", "note"]].to_dict("records")
+    """Labels: number, label (bay, lane added, lane ends, in-lane or cannot tell), note.
+
+    A stop counts where the table gives an answer (bay or in-lane) and the picture allowed a label. Bay must be labelled
+    bay; in-lane must be labelled anything but bay. Done for kerb_type (kerb line alone) and stop_form (kerb and paint).
+    """
+    d = key.merge(labels, on="number", validate="1:1").merge(table[["stop", "kerb_type", "stop_form", "set_back_m", "road_class"]], on="stop")
+    out = {"drawn": len(d), "cannot_tell": int((d.label == "cannot tell").sum()), "labels": d.label.value_counts().to_dict()}
+    d = d[d.label != "cannot tell"].copy(); d["bay"] = d.label == "bay"
+    for col in ("kerb_type", "stop_form"):
+        e = d[d[col].isin(["bay", "in-lane"])]; ok = (e[col] == "bay") == e.bay; k = int(ok.sum()); est, lo, hi = stratified(ok, e.group, e.group_size)
+        r = {"answered": len(e), "agree": k, "share": round(k / len(e), 4), "ci95": [round(v, 4) for v in wilson(k, len(e))],
+             "weighted_to_all_stops": round(est, 4), "weighted_ci95": [round(lo, 4), round(hi, 4)]}
+        for name, m, right in (("called_bay", e[col] == "bay", e.bay), ("called_in_lane", e[col] == "in-lane", ~e.bay)):
+            r[name], r[name + "_right"] = int(m.sum()), int((m & right).sum()); r[name + "_ci95"] = [round(v, 4) for v in wilson(r[name + "_right"], r[name])]
+        out[col] = r
+    out["unclear_kerbs_labelled"] = d[d.kerb_type == "unclear"].label.value_counts().to_dict()
+    e = d[d.kerb_type.isin(["bay", "in-lane"])]
+    out["disagreements"] = e[(e.kerb_type == "bay") != e.bay][["number", "stop", "kerb_type", "stop_form", "label", "set_back_m", "note"]].to_dict("records")
     return out
 
 
@@ -153,10 +157,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0]); p.add_argument("what", choices=["draw", "score"])
     p.add_argument("--table", default=sl.ROOT / "outputs/stops_geo.csv"); p.add_argument("--out", required=True)
     p.add_argument("--labels"); p.add_argument("--n", type=int, default=120); p.add_argument("--seed", type=int, default=20261224)
+    p.add_argument("--skip", nargs="*", default=[], help="keys of earlier samples")
     p.add_argument("--geo", default=sl.ROOT / "data/raw/lta_geo"); p.add_argument("--db", default=sl.ROOT / "data/processed/sgbus.duckdb"); a = p.parse_args(argv)
     t = pd.read_csv(a.table, dtype={"stop": str}, keep_default_na=False, na_values=[""]); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     if a.what == "draw":
-        key = sample(t, a.n, a.seed); key.to_csv(out / KEY, index=False); q = t.set_index("stop").loc[key.stop]
+        used = {c for f in a.skip for c in pd.read_csv(f, dtype={"stop": str}).stop}; key = sample(t, a.n, a.seed, used); key.to_csv(out / KEY, index=False); q = t.set_index("stop").loc[key.stop]
         files = sheets(load(a), [(f"No. {n}", *v) for n, *v in zip(key.number, key.stop, q.x, q.y, q.heading_deg)], out, "sheet")
         print(f"{len(key)} stops on {len(files)} sheets in {out}")
     else:
