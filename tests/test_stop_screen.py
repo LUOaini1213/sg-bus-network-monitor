@@ -111,7 +111,7 @@ def test_no_junction_ahead_and_a_service_that_turns_only_outside_the_peaks():
 
 def test_an_unknown_turn_is_no_answer_only_where_it_matters():
     lost = dict(turn_unknown_am_per_h=6.0, turn_straight_am_per_h=0.0)
-    assert judged(**lost, junction_gap_m=50.0)["near_signals"] == "cannot tell" and "6 buses an hour" in judged(**lost, junction_gap_m=50.0)["near_signals_why"]
+    assert judged(**lost, junction_gap_m=50.0)["near_signals"] == "cannot tell" and "It could not be worked out which way about 6 buses an hour go at the junction." in judged(**lost, junction_gap_m=50.0)["near_signals_why"]
     assert judged(**lost, junction_gap_m=80.0)["near_signals"] == "no" and judged(**lost, junction_gap_m=19.0)["near_signals"] == "yes"
     assert judged(**lost, **RIGHT, junction_gap_m=90.0)["near_signals"] == "no"
 
@@ -322,6 +322,8 @@ def test_checks_on_a_handful_of_stops():
     assert (v3["listed"], v3["in_the_screen"]) == (5, 4) and v3["flagged_of_listed"]["yes"] == 1 and v3["flagged_of_listed"]["of"] == 4
     assert v3["flagged_of_listed_with_signals_ahead"]["of"] == 2 and v3["flagged_of_all_with_signals_ahead"]["of"] == 7
     assert list(v3["missed"]) == ["10004", "10005", "10006"] and "90 m to the signals, LTA asks for 20 m; no bus turns right" in v3["missed"]["10004"]
+    assert v3["missed_by_reason"] == {"far enough by LTA's distance, no bus turns right in the peaks": 1, "no junction with signals found": 1, "left out": 1}
+    assert ss.why_missed(t.iloc[3].replace({0.0: 5.0}))[0] == "far enough by LTA's distance, buses turn right"
     assert "no junction with signals" in v3["missed"]["10005"] and "left out: bus interchange" in v3["missed"]["10006"]
     assert (v4["room_for_3_or_more"], v4["room_not_known"], list(v4["fewer"])) == (1, 1, ["10001", "10008"]) and "length not known" in v4["fewer"]["10008"]
     assert ss.table_for_inlane_too(rows, t, R) == 1                                                      # only where the length is known
@@ -425,11 +427,17 @@ def test_labels_go_through_the_same_rules():
 
 
 def test_score_counts_facts_and_answers():
-    rows = few({"give_way_box": "no"}, {"give_way_box": "no"}, {}); key = pd.DataFrame({"number": [1, 2, 3], "stop": rows.stop, "flagged": [True, True, False]})
-    s = sc.score(rows, key, pd.DataFrame([label(give_way_box="no"), {**label(note="box seen"), "number": 2}, {**label(), "number": 3}]), ADVICE)
+    rows = few({"give_way_box": "no"}, {"give_way_box": "no"}, {})
+    s = sc.score(rows, pd.DataFrame([{**label(give_way_box="no"), "stop": "10001", "flagged": "yes"}, {**label(note="box seen"), "number": 2, "stop": "10002", "flagged": "yes"},
+                                     {**label(), "number": 3, "stop": "10003", "flagged": "no"}]), ADVICE)
     assert s["facts"]["give-way box"]["yes"] == 2 and s["facts"]["give-way box"]["of"] == 3 and s["answers_that_stay"]["no help to pull out"] == {"flagged": ss.share_with_interval(1, 2), "not_flagged": ss.share_with_interval(1, 1)}
     assert s["stops_with_all_answers_unchanged"]["yes"] == 2 and s["with_a_flag"] == 2
     assert s["differences"] == [{"number": 2, "stop": "10002", "facts": ["give-way box"], "answers": ["no help to pull out: yes -> no"], "note": "box seen"}]
+
+
+def test_the_key_is_joined_to_the_labels_only_when_asked(tmp_path):
+    (tmp_path / sc.KEY).write_text("number,stop,flagged\n1,01012,True\n2,10002,False\n"); (tmp_path / "labels.csv").write_text("number,form,room_m,note\n2,bay,18,\n1,in-lane,none,a note\n")
+    sc.main(["open", "--folder", str(tmp_path), "--labelled", str(tmp_path / "out.csv")]); assert (tmp_path / "out.csv").read_text() == "number,stop,flagged,form,room_m,note\n1,01012,yes,in-lane,none,a note\n2,10002,no,bay,18,\n"
 
 
 def test_pictures_carry_a_number_and_nothing_else(tmp_path):

@@ -296,6 +296,64 @@ The turn columns of one peak add up to the buses of that peak in `stops_traffic.
 | `junction_to_m` | Last crossing point | m |
 | `ways_out` | Ways out of the junction as the bus sees them | text |
 
+### `stop_screen.csv`: the stop screen, by `src/stop_screen.py`
+
+Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot tell or left out. [STOP_SCREEN.md](STOP_SCREEN.md) explains the rules.
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `stop` | LTA bus stop code, 5 characters | text |
+| `stop_name` | Name of the stop | text |
+| `road_name` | Road | text |
+| `lat` | Latitude, WGS84 | degrees |
+| `lon` | Longitude, WGS84 | degrees |
+| `heading` | Direction in which the bus travels at the stop | compass |
+| `stop_kind` | bay, in-lane (the bus stops in the traffic lane) or unclear | text |
+| `set_back_m` | How far the kerb is set back at the stop | m |
+| `room_m` | Straight part of the bay, or length of the yellow outline | m |
+| `fits_buses` | Buses that fit; empty where the length is not known | buses |
+| `lanes` | Lanes in the bus's direction, bay not counted | lanes |
+| `bus_lane` | Bus lane beside the stop: none, normal, full-day, or nearby (within 100 m) | text |
+| `speed_limit_kmh` | Speed limit in OpenStreetMap | km/h |
+| `services` | Services that call here | count |
+| `buses_am_per_h` | Scheduled buses, weekday 06:30-08:30 | buses per hour |
+| `buses_pm_per_h` | Scheduled buses, weekday 17:00-19:00 | buses per hour |
+| `buses_per_h` | The busier of the two | buses per hour |
+| `left_out` | Why the stop is not judged; empty where it is | text |
+| `no_help_out` | Bay with nothing that helps the bus back into traffic | answer |
+| `no_help_out_ignoring_yellow_box` | The same if an ordinary yellow box beside the way out does not count as help | answer |
+| `no_help_out_why` | Reason, for yes and cannot tell | text |
+| `no_help_out_sure` | How sure a yes is: good, fair or look first | text |
+| `no_help_out_rank` | Rank among the flagged stops, by buses per hour | rank |
+| `near_signals` | Closer to the next junction with signals than LTA's distance for new stops | answer |
+| `near_signals_why` | Reason, for yes and cannot tell | text |
+| `near_signals_sure` | How sure a yes is | text |
+| `near_signals_rank` | Rank, by buses per hour that turn right, then by buses per hour | rank |
+| `gap_to_signals_m` | From the front of the stop to the stop line of that junction; negative: the line lies beside the way out | m |
+| `design_distance_m` | LTA's shortest distance for a new stop of this kind | m |
+| `short_by_m` | How much is missing, for flagged stops | m |
+| `right_turning_buses_per_h` | Buses that turn right there, busier peak | buses per hour |
+| `too_short` | Too short for its buses | answer |
+| `too_short_why` | Reason, for yes and cannot tell | text |
+| `too_short_sure` | How sure a yes is | text |
+| `too_short_rank` | Rank, by the buses an hour that find the stop full | rank |
+| `too_short_signs` | strong: LTA's size table and the estimate both say so; size table; estimate | text |
+| `asks_for_buses` | Room that LTA's size table asks for, bays only | buses |
+| `finds_full_share` | Estimated share of buses that find the stop full, worse peak; from room for 4 buses on it is an upper limit | 0 to 1 |
+| `finds_full_per_h` | The same in buses per hour | buses per hour |
+| `slow_no_bus_lane` | Slow morning traffic beside the stop and no bus lane | answer |
+| `slow_no_bus_lane_why` | Reason, for yes and cannot tell | text |
+| `slow_no_bus_lane_sure` | How sure a yes is | text |
+| `slow_no_bus_lane_rank` | Rank, by the bus time lost per km | rank |
+| `speed_am_kmh` | Traffic beside the stop, weekday 07:30-09:30, typical morning | km/h |
+| `speed_night_kmh` | The same at night, 22:00-05:00 | km/h |
+| `bus_min_lost_per_km_h` | Buses per hour times the extra minutes per km against the night speed | minutes |
+| `also_seen` | Facts worth knowing that raise no flag | text |
+| `measures` | Measures that fit by rule, separated by semicolons | text |
+| `measures_why` | Why each one fits | text |
+| `why_not_sure` | Facts that make a flag less sure | text |
+| `check_on_site` | What to look at on site | text |
+
 ## Reference data (`data/reference/`, committed)
 
 | File | Contents |
@@ -307,6 +365,7 @@ The turn columns of one peak add up to the buses of that peak in `stops_traffic.
 | `lta_stop_design_rules.csv` | LTA's design rules for bus stops, one per row, with document and page: section 10.5.8 and Table 10.21 of the Civil Design Criteria (Dec 2025), Table 2 of the Infrastructure Design Criteria Volume C (Nov 2022). Read as pictures on 25 December 2026 |
 | `stop_screen_rules.csv` | Every limit of the stop screen: id, problem, value, unit, rule in words, kind (LTA document, our choice, outside figure), source, page, the matching row of `lta_stop_design_rules.csv`, date fixed. `src/stop_screen.py` reads its limits from here |
 | `stop_screen_measures.csv` | The nine measures of the stop screen: problem, what it is, source, what speaks against it, what to check on site |
+| `stop_screen_labels_by_eye.csv` | 60 random stops labelled from drawings without knowing the answers, 25 December 2026, by an AI reviewer: number, stop, flagged when drawn, bay or lane, give-way box, yellow box beside the way out, bus lane, lanes, length in metres, distance from the front of the stop to the signals, note. Read by `src/stop_screen_check.py` |
 | `stops_with_b_signal_second_hand.csv` | 31 stops with a bus-only signal (B-signal), as listed on landtransportguru.net. Second-hand and incomplete: for checks only |
 | `bus_hub_stops_second_hand.csv` | 35 long stops ("bus hubs"), from the same site. Second-hand and incomplete: for checks only |
 
@@ -325,6 +384,10 @@ The turn columns of one peak add up to the buses of that peak in `stops_traffic.
 | `corridor_links.csv` | directed link | same as `corridor_links` table |
 | `corridor_roads.csv` | road | links, km, max_services, mean/max_am_peak_bph (only links with 10+ services whose two stops are on the same road) |
 | `schedule_check.json` | one check | The scheduled bus counts against the buses seen at the 41 live stops in the minutes watched, morning peak only (`src/schedule_check.py`): days, stop_hours watched; buses_seen, buses_scheduled and seen_over_scheduled for all services, for those that run through the whole peak and for those that do not; the lowest and highest stop; the same with the earlier rule; the SHA256 of `busarrival_services.csv` |
+| `stop_layout.csv`, `stop_demand.csv`, `stop_facts.csv` | stop | Shortened copies of `stops_geo.csv`, `stops_traffic.csv` and `stops_extra.csv` (columns above), the inputs of the stop screen. `stop_layout.csv` gives latitude and longitude instead of x and y, and calls the length that is at least 2.6 m deep `deep_length_m` |
+| `stop_screen.csv` | stop | see above |
+| `stop_screen_summary.json` | one run | counts per problem, measure and fact; checks V1 to V4; dates and SHA256 of the inputs |
+| `stop_screen_by_eye.json` | one check | check V5: agreement per fact, answers that stay the same, every difference |
 | `network_hourly_profile.csv` | month × day type × hour | tap_in_per_day, tap_out_per_day (whole network) |
 | `stop_profile_2026-08.csv` | stop | weekday_tap_in_per_day; am_peak_share (07–08 h); pm_peak_share (17–19 h); peak_hour; boarding_pattern (AM-peak boarding / PM-peak boarding / balanced) |
 | `surveillance_2026-08_vs_<base>.csv` | stop | base = 2026-07, 2026-02 or baseline_median (the median of Feb, Jun and Jul); weekday boardings per day in the base month and in Aug; log_ratio; pct_change; network_shift; vs_network; robust_z; flag (surge / drop / blank) |

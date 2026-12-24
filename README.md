@@ -16,6 +16,7 @@ It covers:
 - which stops changed from one month to the next, and why;
 - how many residents can reach a stop within 400 m;
 - which shared corridors are slow enough to screen for bus priority, and how stable that list is from morning to morning;
+- which bus stops have a problem that public data can show, and which measure would fit;
 - how far ahead speed bands can be forecast on the road graph;
 - how accurate the live bus arrival predictions are, and how regular the headways, on three trunk corridors;
 - what public data says about bus safety;
@@ -121,6 +122,19 @@ Checked on 14 October 2026: with one morning the code gave the earlier single-mo
 - **Not covered yet.** A night reference that covers 22:00–midnight needs night jobs that start on time, and the laptop archive is still not on `data-collect`. `python src/priority.py` re-ranks on whatever mornings `data-collect` holds, and `outputs/priority_stability.json` records the agreement for every pair of mornings.
 
 The dates and snapshot counts are stored with a hash of the displayed CSV in `outputs/priority_screen_metadata.json`. The dashboard shows a top-40 map and a top-10 table.
+
+### Which bus stops need a look
+
+`src/stop_screen.py` checks 4,969 street stops one by one with public data: LTA's kerb lines and road markings, schedules, passengers and traffic speeds. It names the measures that fit and what to check on site. A flag asks for a look; no stop has been visited yet.
+
+| Problem | Stops flagged |
+|---|---|
+| Bay with nothing that helps the bus back into traffic | 1,266 |
+| Closer to the signals than LTA asks for at a new stop | 277 |
+| Too short for its buses, by LTA's size table or by estimate | 1,558 |
+| Slow morning traffic and no bus lane | 775 |
+
+The reading of the drawings held up: all four answers stayed the same at 57 of 60 stops labelled blind. The check against 35 long stops failed, so "too short" is the least sure. Results, checks and limits: [`docs/STOP_SCREEN.md`](docs/STOP_SCREEN.md).
 
 ### Short-term speed forecasts
 
@@ -281,6 +295,7 @@ Fare scenarios (Scenarios sheet):
 | Arrival accuracy | `src/busarrival_analysis.py` | Infers observed arrivals from successive next-bus lists, then reports ETA error by prediction horizon, headway regularity (coefficient of variation), bunching and data quality |
 | Speed cache | `src/speed_cache.py` | One compressed matrix per day of band speeds for the 39,017 links the analyses use; rebuilt only for days whose files changed |
 | Priority by morning | `src/priority_days.py` | The priority rule morning by morning, the median across mornings, and rank stability between mornings |
+| Stop screen | `src/stop_layout.py`, `src/stop_demand.py`, `src/stop_facts.py`, `src/stop_screen.py` | Kerb, paint, buses, speeds and turns at every stop; four problems, the measures that fit and what to check on site |
 | Forecasts | `src/forecast.py`, `src/forecast_gnn.py`, `src/cloud_inputs.py` | Persistence, historical average, LightGBM and a diffusion graph neural net on the expressway + bus-corridor road graph |
 | Safety | `src/fetch_safety.py`, `src/safety.py` | Accident trends and rates with exact intervals; live incidents against the bus network; writes `docs/BUS_SAFETY_BRIEF.md` |
 | Finance | `src/finance.py`, `src/finance_model.py`, `src/finance_workbook.py` | Fare distance and annual rides from OD, scheduled bus-km, the fare and cost model, and the Excel workbook |
@@ -301,7 +316,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 936 tests, and `tests/mutate.py`, which makes 462 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 946 tests, and `tests/mutate.py`, which makes 462 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -326,6 +341,7 @@ Every output is committed. What a clean clone can regenerate depends on the raw 
 | Bus Arrival accuracy, headways and bunching | `data-collect` branch | Yes, no key. `data-collect` at commit `1aad772` with `--from 2026-10-16 --to 2026-11-06` gives the committed outputs |
 | Bus priority screen | `data-collect` speed bands and `outputs/corridor_links.csv` | Yes, no key. It uses every morning on the checkout; at `1aad772` that is the 14 mornings above |
 | Scheduled buses against live buses | `data-collect` branch | Yes, no key, with the same commit and dates |
+| Stop screen | the three committed stop tables in `outputs/` | Yes, no key. The tables themselves need LTA's map layers, the OpenStreetMap extract and the network database |
 | Forecasts from 23 October on | `data-collect` speed bands and `outputs/corridor_links.csv` as of commit `4d043dd` | Yes, no key; needs PyTorch. With the current link table the 60-buses rule picks fewer road segments. The 14 October result used the laptop archive, which is not published |
 | Finance workbook | the database with the OD files below | The tests rebuild the workbook from the committed tables and evaluate its formulas; `src/finance.py` needs the OD files |
 | Safety brief | the database, `data/reference/safety/` and the incident archive | The reference tables are committed and `src/fetch_safety.py` refreshes them without a key. The live-incident part used the laptop collector's archive of 13–14 October, which is not published |
@@ -349,6 +365,7 @@ git worktree add ../dc 1aad772                      # the data-collect commit th
 python src/busarrival_analysis.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
 python src/schedule_check.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
 python src/cloud_inputs.py ../dc && python src/priority.py   # priority screen on every morning in ../dc
+python src/stop_screen.py                           # stop screen from the committed stop tables
 python src/forecast.py --cv                         # leave one morning out (or --test-from 2026-10-22 --val-days 1)
 python run_all.py --check                           # the raw inputs the full rebuild still needs
 ```

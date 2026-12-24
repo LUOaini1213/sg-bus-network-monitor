@@ -1,11 +1,13 @@
 """Check by eye, blind: do the drawings show the facts that the flags of stop_screen.py rest on?
 
     python src/stop_screen_check.py draw  --folder <folder> [--skip <csv with a column stop>]   # pictures and a closed key
-    python src/stop_screen_check.py score --folder <folder> --labels <folder>/labels.csv        # outputs/stop_screen_by_eye.json
+    python src/stop_screen_check.py open  --folder <folder>       # joins the key to <folder>/labels.csv, once the labels are final
+    python src/stop_screen_check.py score                         # outputs/stop_screen_by_eye.json
 
 ``draw`` takes 60 random street stops with a fixed seed, half with a flag and half without, none of them used to build the
 reading rules, and draws LTA's kerb lines and road markings around each. A picture carries a number: no stop code, no answer.
-The key stays closed until all labels are written. ``score`` compares each fact, then puts the labelled facts into the rules
+The key stays closed until all labels are written. ``open`` writes data/reference/stop_screen_labels_by_eye.csv: the stops with
+their labels. ``score`` compares each fact, then puts the labelled facts into the rules
 and counts how many answers stay the same. Turns, buses, passengers and speeds cannot be seen in a drawing and are not checked.
 The labels come from an AI reviewer. That is not a site visit.
 """
@@ -22,6 +24,7 @@ import stop_layout as sl
 import stop_layout_check as lc
 import stop_screen as ss
 
+LABELLED = ss.REF / "stop_screen_labels_by_eye.csv"
 KEY, SEED, N = "key_closed_until_labelled.csv", 20261226, 60
 NEAR_M, NEAR_SHARE = 10.0, 0.1       # a distance agrees within 10 m or a tenth of it; fixed before the pictures were drawn
 SEEN = 170.0                         # a line further ahead than this may lie outside the picture and is not compared
@@ -109,8 +112,9 @@ def agree(r, label):
     return out
 
 
-def score(joined, key, labels, advice):
-    d = key.merge(labels, on="number", validate="1:1"); rows = joined.set_index("stop", drop=False); facts, answers, wrong = [], [], []
+def score(joined, labelled, advice):
+    """``labelled``: number, stop, flagged when drawn (yes or no), the labels and a note."""
+    d = labelled; rows = joined.set_index("stop", drop=False); facts, answers, wrong = [], [], []
     for x in d.to_dict("records"):
         r = rows.loc[x["stop"]]; f = agree(r, x); facts.append(f); before, after = ss.judge(r, R, advice), ss.judge(with_labels(r, x), R, advice)
         answers.append({p: (before[p], after[p]) for p in ss.PROBLEMS})
@@ -118,7 +122,7 @@ def score(joined, key, labels, advice):
         if bad or moved:
             wrong.append({"number": int(x["number"]), "stop": x["stop"], "facts": bad, "answers": moved, "note": x.get("note", "")})
     names = [n for n in ("bay or in the lane", "give-way box", "yellow box at the bay exit", "bus lane at the stop", "lanes", "buses that fit", "length within 5 m", "distance to the signals")]
-    out = {"made_by": "python src/stop_screen_check.py score", "labelled_by": "an AI reviewer (Claude), from LTA's drawings; no site visit", "seed": SEED, "stops": len(d), "with_a_flag": int(d.flagged.sum()),
+    out = {"made_by": "python src/stop_screen_check.py score", "labelled_by": "an AI reviewer (Claude), from LTA's drawings; no site visit", "seed": SEED, "stops": len(d), "with_a_flag": int((d.flagged == "yes").sum()),
            "facts": {n: ss.share_with_interval(sum(f[n] for f in facts if n in f), sum(n in f for f in facts)) for n in names}, "answers_that_stay": {}}
     for p, title in ss.PROBLEMS.items():
         pairs = [a[p] for a in answers]; yes = [b == a for b, a in pairs if b == ss.YES]; other = [a != ss.YES for b, a in pairs if b != ss.YES]
@@ -128,17 +132,20 @@ def score(joined, key, labels, advice):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.split("\n")[0]); p.add_argument("what", choices=["draw", "score"]); p.add_argument("--folder", required=True)
-    p.add_argument("--tables", default=ss.OUT, help="folder of the committed tables and of stop_screen.csv"); p.add_argument("--skip", nargs="*", default=[]); p.add_argument("--labels")
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0]); p.add_argument("what", choices=["draw", "open", "score"]); p.add_argument("--folder", help="pictures, key and labels")
+    p.add_argument("--tables", default=ss.OUT, help="folder of the committed tables and of stop_screen.csv"); p.add_argument("--skip", nargs="*", default=[]); p.add_argument("--labelled", default=LABELLED)
     p.add_argument("--layout", default=sl.ROOT / "outputs/stops_geo.csv", help="full layout table: the exact position and heading, for the pictures")
-    p.add_argument("--geo", default=sl.ROOT / "data/raw/lta_geo"); p.add_argument("--db", default=sl.ROOT / "data/processed/sgbus.duckdb"); a = p.parse_args(argv); folder = Path(a.folder); folder.mkdir(parents=True, exist_ok=True)
-    joined = ss.join_tables(a.tables)
+    p.add_argument("--geo", default=sl.ROOT / "data/raw/lta_geo"); p.add_argument("--db", default=sl.ROOT / "data/processed/sgbus.duckdb"); a = p.parse_args(argv)
     if a.what == "draw":
+        joined = ss.join_tables(a.tables); folder = Path(a.folder); folder.mkdir(parents=True, exist_ok=True)
         t = ss.read(Path(a.tables) / "stop_screen.csv"); t["left_out"] = t.left_out.fillna(""); key = sample(t, joined[joined.development == "yes"].stop, skip={c for f in a.skip for c in ss.read(f).stop})
         key.to_csv(folder / KEY, index=False); g = ss.read(a.layout).set_index("stop").loc[key.stop]
         files = sheets(lc.load(SimpleNamespace(geo=a.geo, db=a.db)), list(zip(key.number, g.x, g.y, g.heading_deg)), folder); print(f"{len(key)} stops on {len(files)} sheets in {folder}")
+    elif a.what == "open":
+        key = pd.read_csv(Path(a.folder) / KEY, dtype=str); key["flagged"] = key.flagged.map({"True": "yes", "False": "no"})
+        key.merge(pd.read_csv(Path(a.folder) / "labels.csv", dtype=str, keep_default_na=False), on="number", validate="1:1").to_csv(a.labelled, index=False, lineterminator="\n")
     else:
-        s = score(joined, ss.read(folder / KEY), pd.read_csv(a.labels, keep_default_na=False, dtype=str).astype({"number": int}), ss.load_measures()); s["screen_sha256"] = ss.sha(Path(a.tables) / "stop_screen.csv")
+        s = score(ss.join_tables(a.tables), pd.read_csv(a.labelled, dtype=str, keep_default_na=False), ss.load_measures()); s["screen_sha256"] = ss.sha(Path(a.tables) / "stop_screen.csv")
         (Path(a.tables) / "stop_screen_by_eye.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"); print(json.dumps({k: v for k, v in s.items() if k != "differences"}, indent=1)); return s
 
 

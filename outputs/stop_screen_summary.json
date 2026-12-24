@@ -250,6 +250,12 @@
      0.08
     ]
    },
+   "missed_by_reason": {
+    "far enough by LTA's distance, buses turn right": 11,
+    "far enough by LTA's distance, no bus turns right in the peaks": 8,
+    "left out": 1,
+    "no junction with signals found": 1
+   },
    "missed": {
     "02061": "The Esplanade: 178 m to the signals, LTA asks for 160 m; buses turn right",
     "03011": "Fullerton Sq: 649 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
@@ -318,5 +324,5 @@
   }
  },
  "site_visits": 0,
- "result_sha256": "ebebe0ee133c3b3a29f465da1a65cd41a589a0b885da8ec3b1b62e00086deea1"
+ "result_sha256": "ccec004988a5e45c147b30d9503854a50791bb94ca83ba4b21614dc7020daa55"
 }

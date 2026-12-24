@@ -196,6 +196,10 @@ def lost_way(r):
     return max(r.turn_unknown_am_per_h, r.turn_unknown_pm_per_h)
 
 
+def go(n):
+    return "goes" if n < 1.5 else "go"
+
+
 def lane_changes(lanes, R):
     return int(min(max(lanes - 1, 1), R["most_lane_changes"])) if known(lanes) else 1
 
@@ -264,7 +268,7 @@ def near_signals(r, R):
     if gap >= need:
         if not turns_right(r) and lost_way(r) > 0 and gap < if_right:
             return UNKNOWN, math.nan, (f"The next junction with signals is {number(gap)} m ahead. LTA asks for {if_right:.0f} m if a bus turns right there. "
-                                       f"The way of {buses(lost_way(r))} at the junction could not be worked out.")
+                                       f"It could not be worked out which way {buses(lost_way(r))} {go(lost_way(r))} at the junction.")
         return NO, need, ""
     front = {"end of the exit taper": "The way out of the bay ends", "end of the line across the bay": "The way out of the bay ends",
              "front of the yellow outline": "The yellow outline of the stop ends"}.get(r.front_from, "The stop pole stands")
@@ -371,7 +375,7 @@ def doubts(r, problem, R, short_by=math.nan, signs_seen=""):
         if r.junction_seen != "LTA+OSM":
             hard.append(f"The traffic signals were seen in one source only ({'the road markings' if r.junction_seen == 'LTA' else 'OpenStreetMap'}).")
         if lost_way(r) > 0:
-            (soft if turns_right(r) else hard).append(f"The way of {buses(lost_way(r))} at the junction could not be worked out.")
+            (soft if turns_right(r) else hard).append(f"It could not be worked out which way {buses(lost_way(r))} {go(lost_way(r))} at the junction.")
         if r.front_from == "stop position":
             soft.append("The front of the stop is not drawn; the distance was measured from the pole.")
         if turns_right(r) and not (known(r.lanes) and known(r.osm_lanes) and r.lanes == r.osm_lanes):
@@ -523,7 +527,7 @@ def tidy(t):
         elif unit in ("rank", "buses", "lanes", "count"):
             t[c] = t[c].astype(float).astype("Int64")
         else:
-            t[c] = t[c].fillna("")
+            t[c] = t[c].astype(object).where(t[c].notna(), "")
     return t
 
 
@@ -550,15 +554,15 @@ def share_with_interval(k, n, z=1.96):
 
 
 def why_missed(s):
-    """Why a stop on the B-signal list has no flag for the signals."""
+    """Why a stop on the B-signal list has no flag for the signals. -> kind of reason, reason with the numbers."""
     if s.near_signals == OUTSIDE:
-        return f"left out: {s.left_out}"
+        return "left out", f"left out: {s.left_out}"
     if s.near_signals == UNKNOWN:
-        return s.near_signals_why
+        return "cannot tell", s.near_signals_why
     if not known(s.gap_to_signals_m):
-        return "no junction with signals found within 600 m"
+        return "no junction with signals found", "no junction with signals found within 600 m"
     turning = "buses turn right" if s.right_turning_buses_per_h > 0 else "no bus turns right in the peaks"
-    return f"{number(s.gap_to_signals_m)} m to the signals, LTA asks for {s.design_distance_m:.0f} m; {turning}"
+    return f"far enough by LTA's distance, {turning}", f"{number(s.gap_to_signals_m)} m to the signals, LTA asks for {s.design_distance_m:.0f} m; {turning}"
 
 
 def checks(t, joined, b_signals, hubs, R):
@@ -572,7 +576,9 @@ def checks(t, joined, b_signals, hubs, R):
     v3 = {"listed": len(b_signals), "in_the_screen": len(listed), "flagged_of_listed": share_with_interval((rows.near_signals == YES).sum(), len(rows)),
           "flagged_of_listed_with_signals_ahead": share_with_interval((among.near_signals == YES).sum(), len(among)),
           "flagged_of_all_with_signals_ahead": share_with_interval((ahead.near_signals == YES).sum(), len(ahead)),
-          "missed": {c: f"{r.stop_name}: {why_missed(r)}" for c, r in rows[rows.near_signals != YES].iterrows()}}
+          "missed_by_reason": {}, "missed": {}}
+    for c, r in rows[rows.near_signals != YES].iterrows():
+        kind, why = why_missed(r); v3["missed"][c] = f"{r.stop_name}: {why}"; v3["missed_by_reason"][kind] = v3["missed_by_reason"].get(kind, 0) + 1
     h = s.reindex(hubs); size = h.fits_buses.astype(float); long = size >= R["hub_spaces"]; again = [second_reading(j.loc[c], R) if c in j.index else math.nan for c in hubs]
     v4 = {"listed": len(hubs), "room_for_3_or_more": int(long.sum()), "room_for_3_or_more_counting_deep_tapers": int((np.fmax(size, again) >= R["hub_spaces"]).sum()), "room_not_known": int(size.isna().sum()), "left_out": int((h.left_out.fillna("") != "").sum()),
           "fewer": {c: f"{r.stop_name}: {r.stop_kind}, " + (f"{number(r.room_m)} m, room for {r.fits_buses:.0f}" if known(r.room_m) else "length not known") + (f" ({r.left_out})" if r.left_out else "") for c, r in h[~long].iterrows()}}
