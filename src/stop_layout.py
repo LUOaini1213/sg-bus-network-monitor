@@ -17,8 +17,9 @@ How it works
   2. Everything near the stop is redrawn along that road: s = metres along the road from the stop (positive ahead of
      the bus), d = metres to the left of the road line.
   3. The left kerb is followed for 130 m before and 110 m after the stop. Side roads and driveways are skipped.
-  4. Set-back: a string is pulled tight along the kerb from the road side. A bay is where the kerb lies at least 2.6 m
-     behind the string for at least 12 m. Lane markings are not used here, so that they stay an independent check.
+  4. Set-back: a string is pulled tight along the kerb from the road side. A bay is where the kerb lies at least 2.0 m
+     behind the string for at least 12 m. LTA's bay and stop markings are not used here, so that they stay an independent
+     check; lane lines only help to tell a road from a central divider.
   5. Lanes, bus lanes, boxes and stop lines are read from the marking codes in the same frame.
 
 Marking codes: LTA GIS Data Hub, Data Collection Specification V2.9, section 16.22. DataMall's own user guide V1.4
@@ -43,8 +44,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from priority import norm_road  # noqa: E402
 
-# ---- Limits. Set on 24 December 2026 from published sizes, before the check sample was drawn; not tuned on it.
-# Largest rigid vehicle allowed on the road: 12 m x 2.6 m (Road Traffic (Motor Vehicles, Construction and Use) Rules).
+# ---- Limits for a bay, set on 24 December 2026 before the first check sample was drawn and not changed since.
+# Length: the longest rigid vehicle allowed on the road is 12 m x 2.6 m (Road Traffic (Motor Vehicles, Construction and
+# Use) Rules). Depth: first the 2.6 m width of that vehicle; lowered to 2.0 m on the development stops, where bays that
+# LTA marks itself are set back by as little as 1.7 m and errors are fewest between 1.8 and 2.2 m.
 # LTA bus bay, drawing LTA/SDRE14/11/BUS1: 3.7 m wide, 3.3 m at least (3.0 m in the 2017 edition); straight part 18 m
 # (one bus), 32 m (two), 46 m (three); 25 m taper in, 20 m taper out.
 BUS_WIDTH, BAY_LENGTH = 2.6, 12.0
@@ -52,11 +55,12 @@ BAY_DEPTH = 2.0
 BAY_STRAIGHT = {"single": 18.0, "double": 32.0, "triple": 46.0}
 NEAR_JUNCTION = 75.0   # Highway Capacity Manual 2000, ch. 16: a stop this close to the stop line affects the junction
 BUS_LANE_WINDOW = 100  # metres each way in which a bus lane's start or end is reported (from the task)
-# ---- Tolerances that follow from the data, chosen on development stops only (see is_development).
+# ---- Tolerances that follow from the data, chosen on development stops (see is_development), except WIDEST_ROAD.
 LO, HI = -130, 110     # stretch of kerb examined, metres from the stop
 POLE_REACH = 10.0      # a left kerb further than this from both LTA's pole and the OSM node is not the stop's kerb: some
                        # new roads and most interchanges are not in LTA's kerb layer
-WIDEST_ROAD = 40.0     # metres between two kerbs of one road: five lanes each way and a painted median
+WIDEST_ROAD = 40.0     # metres between two kerbs of one road: five lanes each way and a painted median. Raised from 32
+                       # after a look at all stops, because six stops on wide roads had been left without a kerb
 POLE_SLACK = 15        # the pole may be this far outside the straight part and still belong to the bay
 LONGEST_BAY = 50.0     # LTA's longest single bay has 46 m of straight kerb; 4 m allowed for reading it off the kerb line
 MAX_ROOM = 110.0       # longest set-back that is still a bay: LTA's largest set (32 + 10 + 46 m straight) plus tapers
