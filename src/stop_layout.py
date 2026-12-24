@@ -291,10 +291,9 @@ def cross_stations(piece, s, d, lo=LO, hi=HI):
 def carriageway(k, d, stands, first=-12, last=3):
     """The strip between two kerbs that the stop is served from. -> (station, left kerb, right kerb, cost) or None
 
-    ``stands``: offsets of the stop positions known (LTA's pole, OSM's node); the better fit counts, because one of them
-    may lie on the road or on the central divider. Cost in metres: 1.5 x the distance from the road line to the strip,
-    the distance from the position to the strip's left kerb (1.3 x when the position is on the road side), and 5 for
-    every other kerb between the two.
+    ``stands``: offset of the stop position, or of several; the best fit counts. Cost in metres: 1.5 x the distance from
+    the road line to the strip, the distance from the position to the strip's left kerb (1.3 x when the position is on
+    the road side), and 5 for every other kerb between the two.
     """
     best = None
     for q in range(first, last + 1):
@@ -387,8 +386,15 @@ def bridge(v, longest=40):
 
 
 def kerbs(k, d, stands):
-    """Left and right kerb offsets per station, or None when there is no kerb by the stop."""
-    c = carriageway(k, d, stands)
+    """Left and right kerb offsets per station, or None when there is no kerb by the stop.
+
+    ``stands``: offset of the position used, then of LTA's pole and OSM's node. Normally the first one decides. A left
+    kerb to the right of the road line cannot be the stop's (traffic keeps left): then the position is drawn on the road
+    and the central divider was taken for the carriageway, so the other positions are asked as well.
+    """
+    c = carriageway(k, d, stands[0])
+    if c is not None and c[1] < -1:
+        c = carriageway(k, d, stands)
     if c is None:
         return None
     q0, b, a, cost = c; right = np.full(len(STN), np.nan)

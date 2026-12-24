@@ -186,8 +186,14 @@ def test_a_stop_on_a_parallel_road_is_not_given_the_main_road_kerb():
 
 def test_a_pole_drawn_on_the_road_does_not_turn_the_divider_into_a_carriageway():
     # divider -7.2..-3.6, road -3.6..7.7; LTA's pole stands on the road near the divider, OSM's node behind the left kerb
-    k, d = lines_at([(-20.0, -20, 20), (-7.2, -20, 20), (-3.6, -20, 20), (7.7, -20, 20)])
-    assert sl.carriageway(k, d, [-0.3, 10.8])[1:3] == (7.7, -3.6)
+    k, d = lines_at([(-20.0, -130, 110), (-7.2, -130, 110), (-3.6, -130, 110), (7.7, -130, 110)])
+    assert sl.kerbs(k, d, [-0.3])["left"][130] == -3.6 and sl.kerbs(k, d, [-0.3, -0.3, 10.8])["left"][130] == 7.7
+
+
+def test_a_bay_behind_a_long_island_keeps_its_own_kerb():
+    # road -7..4, island 4..7, bay 7..12: the pole stands behind the bay's kerb, OSM's node on the island
+    k, d = lines_at([(-7.0, -130, 110), (4.0, -130, 110), (7.0, -130, 110), (12.0, -130, 110)])
+    assert sl.kerbs(k, d, [13.5, 13.5, 5.5])["left"][130] == 12.0
 
 
 def test_small_islands_are_told_from_medians_and_kerbs():
