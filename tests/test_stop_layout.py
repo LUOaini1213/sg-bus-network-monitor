@@ -62,8 +62,27 @@ def test_a_long_shallow_recess_is_a_wide_lane_but_a_deep_one_is_a_bay():
     assert judge(FLAT + recess(at, 3.4))["kerb_type"] == "bay"
 
 
-def test_a_recess_longer_than_any_set_of_bays_is_not_a_bay():
-    assert judge(FLAT + recess([-100, -92, 28, 40], 3.4))["kerb_type"] != "bay"         # 120 m straight
+def test_a_recess_longer_than_any_set_of_bays_is_unclear():
+    r = judge(FLAT + recess([-76, -70, 56, 62], 3.4))                                   # 126 m straight
+    assert (r["kerb_type"], r["unclear_why"]) == ("unclear", "set back, but not a closed recess")
+
+
+def test_a_deep_bay_inside_a_long_shallow_recess_is_found():
+    left = FLAT + recess([-105, -100, 55, 60], 2.0) + np.interp(S, [-25, -8, 10], [0, 4.0, 0])       # pointed: no straight part
+    r = judge(left)
+    assert r["kerb_type"] == "bay" and r["bay_from_m"] > -30 and r["bay_to_m"] < 15
+
+
+def test_the_straight_part_is_measured_at_the_back_of_the_bay():
+    # beyond the bay the kerb runs level for 24 m and then falls away with the road: that level piece is not the bay
+    left = np.interp(S, [-40, -15, 3, 24, 48, 72], [3.5, 7.0, 7.0, 3.0, 2.8, 0.1]); left[S > 72] = np.nan; right = np.full(len(S), np.nan)
+    r = judge(left, right)
+    assert r["kerb_type"] == "bay" and r["straight_m"] == 18 and r["set_back_m"] == pytest.approx(3.8, abs=0.2)
+
+
+def test_a_stretch_ends_where_the_kerb_is_missing_for_long():
+    v = np.where(np.abs(S) <= 40, 3.0, 0.0); short, long = v.copy(), v.copy(); short[(S > 5) & (S <= 15)] = np.nan; long[(S > 5) & (S <= 25)] = np.nan
+    assert sl.stretch(short, -12, 1.5) == (-40, 40) and sl.stretch(long, -12, 1.5) == (-40, 5)
 
 
 def test_a_bay_away_from_the_stop_does_not_count():
@@ -107,7 +126,7 @@ def test_bay_that_opens_from_a_side_road_stays_a_bay():
     assert r["kerb_type"] == "bay" and r["opens_from_side_road"] and not r["runs_into_side_road"]
 
 
-def test_two_recesses_joined_by_a_shallower_part_are_cut_at_the_deeper_one():
+def test_of_two_joined_recesses_only_the_one_at_the_stop_is_measured():
     left = FLAT + np.interp(S, [-125, -110, -60, -45, -30, -20, 5, 25], [0, 6, 6, 2.6, 2.6, 6, 6, 0])
     r = judge(left)
     assert r["kerb_type"] == "bay" and r["bay_from_m"] > -45 and r["bay_to_m"] < 25
