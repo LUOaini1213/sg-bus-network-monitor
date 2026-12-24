@@ -16,7 +16,7 @@ It covers:
 - which stops changed from one month to the next, and why;
 - how many residents can reach a stop within 400 m;
 - which shared corridors are slow enough to screen for bus priority, and how stable that list is from morning to morning;
-- which bus stops have a problem that public data can show, and which measure would fit;
+- which bus stops have a problem that public data can show, and which measures to consider;
 - how far ahead speed bands can be forecast on the road graph;
 - how accurate the live bus arrival predictions are, and how regular the headways, on three trunk corridors;
 - what public data says about bus safety;
@@ -125,16 +125,16 @@ The dates and snapshot counts are stored with a hash of the displayed CSV in `ou
 
 ### Which bus stops need a look
 
-`src/stop_screen.py` checks 4,969 street stops one by one with public data: LTA's kerb lines and road markings, schedules, passengers and traffic speeds. It names the measures that fit and what to check on site. A flag asks for a look; no stop has been visited yet.
+`src/stop_screen.py` checks 4,969 street stops one by one with public data: LTA's kerb lines and road markings, schedules, passengers and traffic speeds. It lists measures to consider and what to check on site. A flag asks for a look; no stop has been visited yet.
 
-| Problem | Stops flagged |
-|---|---|
-| Bay with nothing that helps the bus back into traffic | 1,266 |
-| Closer to the signals than LTA asks for at a new stop | 277 |
-| Too short for its buses, by LTA's size table or by estimate | 1,558 |
-| Slow morning traffic and no bus lane | 775 |
+| Problem | Stops flagged | With more than 40 buses an hour |
+|---|---|---|
+| Bay with no give-way box, yellow box or bus lane in LTA's drawings | 1,238 | 176 |
+| Closer to the signals than LTA asks for at a new stop | 254 | 70 |
+| Bay too short by LTA's own size table | 488 | 488 |
+| Slow morning traffic and no bus lane | 756 | 213 |
 
-The reading of the drawings held up: all four answers stayed the same at 57 of 60 stops labelled blind. The check against 35 long stops failed, so "too short" is the least sure. Results, checks and limits: [`docs/STOP_SCREEN.md`](docs/STOP_SCREEN.md).
+An AI agent read 60 of the drawings again without seeing the answers; at 57 all four answers stayed the same. It is the same AI agent that wrote the screen, and nobody has compared the drawings with the street. The room for buses is probably read too low at many stops: only 2 of 35 stops on a list of long stops came out as long. Results, checks and limits: [`docs/STOP_SCREEN.md`](docs/STOP_SCREEN.md).
 
 ### Short-term speed forecasts
 
@@ -295,7 +295,7 @@ Fare scenarios (Scenarios sheet):
 | Arrival accuracy | `src/busarrival_analysis.py` | Infers observed arrivals from successive next-bus lists, then reports ETA error by prediction horizon, headway regularity (coefficient of variation), bunching and data quality |
 | Speed cache | `src/speed_cache.py` | One compressed matrix per day of band speeds for the 39,017 links the analyses use; rebuilt only for days whose files changed |
 | Priority by morning | `src/priority_days.py` | The priority rule morning by morning, the median across mornings, and rank stability between mornings |
-| Stop screen | `src/stop_layout.py`, `src/stop_demand.py`, `src/stop_facts.py`, `src/stop_screen.py` | Kerb, paint, buses, speeds and turns at every stop; four problems, the measures that fit and what to check on site |
+| Stop screen | `src/stop_layout.py`, `src/stop_demand.py`, `src/stop_facts.py`, `src/stop_screen.py` | Kerb, paint, buses, speeds and turns at every stop; four problems, measures to consider and what to check on site |
 | Forecasts | `src/forecast.py`, `src/forecast_gnn.py`, `src/cloud_inputs.py` | Persistence, historical average, LightGBM and a diffusion graph neural net on the expressway + bus-corridor road graph |
 | Safety | `src/fetch_safety.py`, `src/safety.py` | Accident trends and rates with exact intervals; live incidents against the bus network; writes `docs/BUS_SAFETY_BRIEF.md` |
 | Finance | `src/finance.py`, `src/finance_model.py`, `src/finance_workbook.py` | Fare distance and annual rides from OD, scheduled bus-km, the fare and cost model, and the Excel workbook |
@@ -316,7 +316,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 946 tests, and `tests/mutate.py`, which makes 588 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 1044 tests, and `tests/mutate.py`, which makes 688 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 

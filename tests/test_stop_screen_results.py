@@ -57,10 +57,14 @@ def test_the_committed_summary_follows_from_the_committed_tables(rebuilt):
         assert v["sha256"] == ss.sha((OUT if name in ss.TABLES else ss.REF) / name), name
 
 
-def test_the_committed_check_by_eye_follows_from_the_committed_labels():
-    labelled = pd.read_csv(sc.LABELLED, dtype=str, keep_default_na=False); old = j("stop_screen_by_eye.json")
-    assert len(labelled) == sc.N and (labelled.flagged == "yes").sum() == sc.N / 2 and old["screen_sha256"] == ss.sha(OUT / "stop_screen.csv")
-    same(json.loads(json.dumps(sc.score(ss.join_tables(), labelled, ss.load_measures()))), {k: v for k, v in old.items() if k != "screen_sha256"})
+@pytest.mark.parametrize("second", [False, True])
+def test_the_committed_check_by_eye_follows_from_the_committed_labels(second):
+    there = sc.LABELLED[second].exists(); assert there == (OUT / sc.RESULT[second]).exists() and (there or second), "labels and result belong together"
+    if not there:                                                       # the second sample waits for its reader; the page has to say so
+        assert "**Not labelled yet.**" in next(x for x in text("docs/STOP_SCREEN.md").splitlines() if x.startswith("| V6.")); return
+    labelled = pd.read_csv(sc.LABELLED[second], dtype=str, keep_default_na=False); old = j(sc.RESULT[second]); assert len(labelled) == sc.N and old["screen_sha256"] == ss.sha(OUT / "stop_screen.csv") and (second or (labelled.flagged == "yes").sum() == sc.N / 2)
+    same(json.loads(json.dumps(sc.score(ss.join_tables(), labelled, ss.load_measures(), second))), {k: v for k, v in old.items() if k != "screen_sha256"})
+    assert sc.line_for_the_page(old) in next(x for x in text("docs/STOP_SCREEN.md").splitlines() if x.startswith("| V6." if second else "| V5."))
 
 
 def test_the_figures_of_the_facts_table_and_the_screen_agree():
@@ -70,13 +74,44 @@ def test_the_figures_of_the_facts_table_and_the_screen_agree():
 
 
 def test_reasons_are_plain_sentences():
-    t = ss.read(OUT / "stop_screen.csv").fillna("")
+    t = ss.read(OUT / "stop_screen.csv").fillna(""); assert set(t.too_short) == {"yes", "no", "cannot tell", "left out", "our estimate only"} and all(set(t[p]) == {"yes", "no", "cannot tell", "left out"} for p in ss.PROBLEMS if p != "too_short")
     for p in ss.PROBLEMS:
-        why, answer = t[f"{p}_why"], t[p]; assert ((why != "") == answer.isin(["yes", "cannot tell"])).all() and ((t[f"{p}_sure"] != "") == (answer == "yes")).all()
-        assert sorted(t[f"{p}_rank"][answer == "yes"].astype(int)) == list(range(1, (answer == "yes").sum() + 1))
-    flagged = (t[list(ss.PROBLEMS)] == "yes").any(axis=1); assert ((t.check_on_site != "") == flagged).all()
-    for c in ("measures_why", "why_not_sure", "check_on_site", "also_seen", *(f"{p}_why" for p in ss.PROBLEMS)):
-        said = t[c][t[c] != ""]; assert said.str.endswith((".", "?")).all() and not said.str.contains(r"nan|None|_|  |\binf\b", regex=True).any(), c
+        why, answer = t[f"{p}_why"], t[p]; assert ((why != "") == answer.isin(["yes", "cannot tell", "our estimate only"])).all() and ((t[f"{p}_sure"] != "") == answer.isin(["yes", "our estimate only"])).all()
+        assert sorted(t[f"{p}_rank"][answer == "yes"].astype(int)) == list(range(1, (answer == "yes").sum() + 1)) and (t[f"{p}_rank"][answer != "yes"] == "").all()
+    flagged = (t[list(ss.PROBLEMS)] == "yes").any(axis=1); assert ((t.check_on_site != "") == (flagged | (t.too_short == "our estimate only"))).all() and not (t.measures != "")[~flagged].any()
+    assert ((t.measures != "") | (t.not_suggested != ""))[t[["no_help_out", "too_short", "slow_no_bus_lane"]].eq("yes").any(axis=1)].all()                    # a measure, or why none
+    for c in ("measures_why", "measures_against", "not_suggested", "why_not_sure", "check_on_site", "also_seen", *(f"{p}_why" for p in ss.PROBLEMS)):
+        said = t[c][t[c] != ""]; assert said.str.endswith((".", "?")).all() and not said.str.contains(r"nan|None|_|  |\binf\b|\.\.", regex=True).any(), c
+
+
+def test_no_answer_is_stronger_than_the_data():
+    """The rules of the second round, on the real stops."""
+    t = ss.read(OUT / "stop_screen.csv"); num = lambda c: t[c].astype(float); assert "clear" not in set(t.too_short_sure.dropna())
+    steps = t.check_on_site.dropna().str.findall(r"(?:^| )([1-9])\. (?=[A-Z])"); assert steps.map(lambda v: v == [str(i) for i in range(1, len(v) + 1)] and 1 <= len(v) <= 5).all()
+    has = lambda m: t.measures.fillna("").str.split("; ").map(lambda v: m in v); assert (num("speed_limit_kmh")[has("Give-way box")] <= 60).all() and (num("buses_per_h")[t.measures.notna()] >= 10).all()
+    assert (num("short_by_m")[has("Move the stop")] >= 10).all() and (t.too_short[has("Longer stop") | has("Share the services between two stops")] == "yes").all() and (num("buses_per_h")[has("Bus lane past the stop") | has("Close the gap in the bus lane")] >= 30).all()
+    lane = has("Stop in the lane instead of the bay"); assert not ((num("buses_per_h") >= 40) & (num("lanes") <= 2) & lane).any() and (num("crossing_after_m")[has("Give-way box") | has("Yellow box at the bay exit")].dropna() >= 2).all()
+    assert (num("finds_full_share")[t.too_short_sure == "one weak fact"] < 0.85).all() and not t.too_short_why.fillna("").str.contains("100% of the buses").any()
+
+
+def test_known_stops_have_the_answers_that_the_reviews_and_the_drawings_give():
+    t = ss.read(OUT / "stop_screen.csv").set_index("stop"); a = t.near_signals
+    assert (a[["58141", "40101", "67021", "09179"]] == "yes").all() and a["84201"] == a["53179"] == a["22361"] == a["12111"] == a["78091"] == "no" and a["16081"] == a["10519"] == "cannot tell"       # junctions that were missed; right-turn lanes; bay or not
+    for s in ("52129", "76191", "28211", "28461"):
+        assert "A pedestrian crossing with signals is" in t.also_seen[s] and "Give-way box" not in str(t.measures[s]).split("; "), s
+    assert "temporary stop" in t.also_seen["17171"] and "LTA announced full-day bus lanes" in t.also_seen["28211"] and t.slow_no_bus_lane_sure["28211"] == t.too_short_sure["28211"] == "check the data first"
+    assert "another road joins" in t.not_suggested["52129"] and t.lanes["52129"] == 1 and t.lanes_osm["52129"] == 2
+
+
+def test_every_signal_that_only_one_table_takes_for_a_junction_was_looked_at():
+    R = ss.load_rules(); rows = ss.join_tables(); judged = rows[[ss.left_out(r, R) == "" for r in rows.itertuples()]]; looks = ss.by_stop("stop_junctions_by_eye.csv")
+    assert not (judged.signals_by_eye == "not looked at").any() and set(judged.stop[judged.signals_by_eye != ""]) == set(looks) and len(looks) == 49
+    assert all(v["decision"] in ("junction", "crossing only", "cannot tell") and v["seen"] and (v["ways_out"] != "") == (v["decision"] == "junction") for v in looks.values())
+
+
+def test_figures_quoted_in_the_rows_are_counted_from_the_tables():
+    R, s = ss.load_rules(), j("stop_screen_summary.json"); v = s["checks"]["V2 bays with a give-way box against bays without"]["boxes_by_speed_limit"]["above_60"]
+    assert (R["fast_bays"], R["fast_bays_with_box"], R["bus_lane_usual"]) == (v["bays"], v["with_a_box"], int(s["bus_lane_stops_have_at_least"]))
 
 
 # ---------------------------------------------------------------- the page and the README
@@ -97,41 +132,56 @@ def test_numbers_on_the_page():
     has(f"{n(s['stops_with_a_flag'])} stops have at least one flag: {n(F['1'])} have one, {n(F['2'])} two, {n(F['3'])} three and {n(F['4'])} all four.")
     for p in P.values():
         row = next(x for x in page.splitlines() if x.startswith(f"| **{p['problem'].capitalize()}** |"))
-        assert row.endswith(f"| {n(p['yes'])} | {n(p['cannot tell'])} | {n(p['sure']['good'])} / {n(p['sure']['fair'])} / {n(p['sure']['look first'])} | {p['first_ten'][0]} |"), row
-    near, short = P["near_signals"], P["too_short"]
-    has(f"At {near['with_right_turning_buses']} of the {near['yes']} stops too close to signals"); has(f"{near['of_these_bays']} of these are bays."); has(f"{short['signs']['strong']} of the {n(short['yes'])} short stops are strong")
-    has(f"{short['signs']['estimate']} rest on the estimate alone"); has(f"give-way box {n(M['Give-way box'])}, stop in the lane instead of the bay {M['Stop in the lane instead of the bay']}, yellow box at the bay exit {M['Yellow box at the bay exit']}, "
-        f"bus goes first at the signals {M['Bus goes first at the signals']}, bus lane past the stop {M['Bus lane past the stop']}, close a gap in a bus lane {M['Close the gap in the bus lane']}.")
-    has(f"a standing bus ({X['one lane too narrow to pass a standing bus']} stops), a shallow bay ({X['shallow bay']}), a bus lane that ends just after the stop ({X['bus lane ends just after the stop']}), "
+        assert row.endswith(f"| {n(p['yes'])} | {n(p['more_than_40_buses'])} | {n(p['cannot tell'])} | " + " / ".join(n(p["sure"][k]) for k in ("clear", "one weak fact", "check the data first")) + f" | {p['first_ten'][0]} |"), row
+    near, short = P["near_signals"], P["too_short"]; only = short["our_estimate_only"]; eyes = near["signals_looked_at_by_eye"]; R = ss.load_rules()
+    has(f"the {near['with_right_turning_buses']} of the {near['yes']} stops too close to signals where buses turn right"); has(f"{near['of_these_bays']} of these are bays.")
+    has(f"at {n(only['stops'])} more stops ({only['bays']} bays, {only['stops'] - only['bays']} stops in the lane)"); has(f"at least {100 * R['full_share']:.0f}% of the buses find the stop full. That is no flag.")
+    has(f"{n(only['at_the_low_end']['our_estimate_only'])} stops with all times at the low end of their range, {n(only['at_the_high_end']['our_estimate_only'])} at the high end")
+    wide = X["of these with a centre line to cross"]; has(f"without crossing the centre line ({wide} stops) or at all ({X['one lane too narrow to pass a standing bus'] - wide}); a shallow bay ({X['shallow bay']}); a bus lane that ends just after the stop ({X['bus lane ends just after the stop']}); "
         f"a stop just after a junction with signals ({X['stop just after a junction with signals']}).")
+    has(f"at {X['pedestrian crossing with signals near the way out']} stops a crossing with signals lies beside the way out or less than {R['crossing_near']:.0f} m after it"); assert len(M) == 9
+    for name, count in M.items():
+        assert next(x for x in page.splitlines() if x.startswith(f"| {name} |")).startswith(f"| {name} | {n(count)} |"), name
+    slow, fast = v2["boxes_by_speed_limit"]["up_to_60"], v2["boxes_by_speed_limit"]["above_60"]; has(f"a box at {fast['with_a_box']} of {fast['bays']} bays with a speed limit above {R['box_speed']:.0f} km/h, and at {slow['with_a_box']} of {n(slow['bays'])} with a lower one")
+    has(f"have {int(s['bus_lane_stops_have_at_least'])} or more buses an hour"); has(f"{sum(eyes.values())} stops the two tables disagreed"); has(f"{eyes['junction']} junctions, {eyes['crossing only']} pedestrian crossings only, {eyes['cannot tell']} that cannot be told")
     has(f"about {n(v1['taskforce_stops'])} stops without any help"); has(f"{n(v1['yellow_box_counts_as_help'])} if a yellow box counts as help, {n(v1['yellow_box_ignored'])} if not"); has(f"LTA counted {v1['boxes_lta_counted']} give-way boxes and its map layer has {v1['boxes_in_the_layer']}")
-    has(f"a box ({v2['buses_per_h']['treated']}) against bays without ({n(v2['buses_per_h']['others'])})"); has(f"Buses {a('buses_per_h')}, lanes {a('lanes')}, distance to signals {a('distance_to_signals_m')}, morning speed {a('speed_am_kmh')}")
-    k, m = v3["flagged_of_listed"], v3["missed_by_reason"]; pc = lambda v: f"{100 * v:.0f}"
-    has(f"{k['yes']} of {k['of']} are flagged as too close ({pc(k['share'])}%, 95% interval {pc(k['ci95'][0])} to {pc(k['ci95'][1])}%), against {pc(v3['flagged_of_all_with_signals_ahead']['share'])}% of all stops")
-    far = "far enough by LTA's distance, "; has(f"{m[far + 'buses turn right']} are far enough by LTA's distance although buses turn right, at {m[far + 'no bus turns right in the peaks']} no bus turns right in the peaks, {m['left out']} was left out, {m['no junction with signals found']} has")
-    assert sum(m.values()) == k["of"] - k["yes"]
+    has(f"a box ({v2['buses_per_h']['treated']}) against bays without ({n(v2['buses_per_h']['others'])})"); has(f"Buses {a('buses_per_h')}, lanes {a('lanes')}, distance to signals {a('distance_to_signals_m')}, morning speed {a('speed_am_kmh')}, speed limit {a('speed_limit_kmh')}")
+    k = v3["flagged_of_listed"]; pc = lambda v: f"{100 * v:.0f}"; assert sum(v3["missed_by_reason"].values()) == k["of"] - k["yes"] == len(v3["missed"])
+    has(f"Flagged {k['yes']} of {k['of']} ({pc(k['share'])}%, 95% interval {pc(k['ci95'][0])} to {pc(k['ci95'][1])}%), more than the {pc(v3['flagged_of_all_with_signals_ahead']['share'])}% elsewhere. "
+        f"But no bus turns right in the peaks at {k['yes'] - v3['of_the_flagged_with_right_turning_buses']} of these {k['yes']}, and the screen names a B-signal at {v3['listed_where_the_screen_names_a_b_signal']} of the {k['of']}")
     has(f"**Failed:** {v4['room_for_3_or_more']} of {v4['listed']} have room for 3 buses or more, {v4['room_for_3_or_more_counting_deep_tapers']} if deep tapers count")
-    has(f"{e['stops']} random stops"); has(f"Bay or lane {of('bay or in the lane')}, give-way box {of('give-way box')}, yellow box {of('yellow box at the bay exit')}, bus lane {of('bus lane at the stop')}, lanes {of('lanes')}, "
-        f"buses that fit {of('buses that fit')}, distance to signals {of('distance to the signals')}. All four answers stay the same at {e['stops_with_all_answers_unchanged']['yes']} of {e['stops_with_all_answers_unchanged']['of']} stops")
+    has(f"V5. {e['stops']} stops, half of them flagged"); assert e["with_a_flag_when_drawn"] * 2 == e["stops"]
     k = j("schedule_check.json"); has(f"At {k['stops']} stops with live data, {100 * k['seen_over_scheduled']:.1f}% of the scheduled morning-peak buses were seen.")
-    has(f"{n(P['slow_no_bus_lane']['cannot tell'])} stops have none"); has(f"{n(short['sure']['good'])} good, {short['sure']['fair']} fair, {short['sure']['look first']} look first |"); assert s["site_visits"] == 0; has("No stop has been visited yet.")
+    has(f"{n(P['slow_no_bus_lane']['cannot_tell_because']['no traffic speeds'])} stops have none"); assert s["site_visits"] == 0; has("No stop has been visited yet.")
+
+
+def test_counts_before_and_after_the_change_of_the_rules():
+    page, s = text("docs/STOP_SCREEN.md"), j("stop_screen_summary.json"); P, M = s["problems"], s["measures"]; old = {k: int(v) for k, v in pd.read_csv(ss.REF / "stop_screen_first_count.csv")[["what", "stops"]].itertuples(index=False)}
+    names = ("Give-way box", "Stop in the lane instead of the bay", "Bus lane past the stop", "Move the stop"); a, b, c, d = (P[p] for p in ss.PROBLEMS)
+    for row in (f"| {n(old['no_help_out_yes'])} yes | {n(a['yes'])} yes |", f"| {old['near_signals_with_right_turning_buses']} yes where buses turn right in the peaks | {b['with_right_turning_buses']} yes |",
+                f"| {old['near_signals_yes']} yes, {old['near_signals_cannot_tell']} cannot tell in all | {b['yes']} yes, {b['cannot tell']} cannot tell in all |",
+                f"| {n(old['too_short_yes'])} yes, {old['too_short_by_the_estimate_alone']} of them by our estimate alone | {c['yes']} yes; {c['our_estimate_only']['stops']} \"our estimate only\"; {c['cannot_tell_because']['buses may also stand on the tapers']} cannot tell because",
+                f"| {old['slow_no_bus_lane_yes']} yes | {d['yes']} yes |", f"| {n(old['too_short_rated_best'])} of {n(old['too_short_yes'])} \"good\" | {c['sure']['clear']} of {c['yes']} \"clear\" |",
+                "| give-way box {}, stop in the lane {}, bus lane {}, move the stop {} | {}, {}, {}, {} |".format(*(n(old[f"measure: {m}"]) for m in names), *(n(M[m]) for m in names)), f"| {n(old['stops_with_a_flag'])} | {n(s['stops_with_a_flag'])} |"):
+        assert row in page, row
 
 
 def test_limits_on_the_page_are_those_of_the_rules_file():
     page, R = text("docs/STOP_SCREEN.md"), {k: f"{v:g}" for k, v in ss.load_rules().items()}; three = lambda stem: " / ".join(R[f"{stem}_{i}"] for i in (1, 2, 3))
     for what in (f"| {three('before_bay_right')} m | {three('before_inlane_right')} m |", f"side road on the right | {R['before_bay_t_right_side']} m | {R['before_inlane_t_right_side']} m |", f"any other junction | {R['before_other_junction']} m | {R['before_other_junction']} m |",
-                 f"{R['asks_2_from']}, {R['asks_3_from']}, {R['asks_4_from']} or {R['asks_5_from']} buses an hour ask for room for 2, 3, 4 or 5 buses", f"At least {100 * float(R['full_share']):g}% of the buses", f"At least {R['slow_lanes']} lanes, no bus lane at the stop, and morning traffic at least {R['slow_by']} km/h slower",
-                 f"more than {R['pole_gap']} m apart", f"less than {R['shallow_bay']} m deep (no help", f"reads longer than {R['long_taper']} m", f"more than {R['people_per_bus']} people per bus", f"a yellow box within {R['box_just_past']} m past the taper", f"a shortfall under {R['near_design_distance']} m",
-                 f"less than {R['near_next_size']} m too short", f"less than {100 * float(R['speed_cover']):g}% of the road", f"less the {R['standard_tapers']} m of LTA's standard tapers", f"at least {R['box_room']} m of road from the start of the exit taper", f"nearer than {three('yellow_box_within')} m for 1 / 2 / 3 lane changes |",
-                 f"speed limit {R['inlane_speed']} km/h or less, {R['inlane_lanes']} lanes or more, no other road joins within {R['inlane_join']} m", f"ends or starts within {R['lane_reach']} m"):
+                 f"room for 2, 3, 4 or 5 buses from {R['asks_2_from']}, {R['asks_3_from']}, {R['asks_4_from']} or {R['asks_5_from']} buses an hour", f"at least {100 * float(R['full_share']):g}% of the buses are estimated", f"From {100 * float(R['fills_up']):g}% on", f"At least {R['slow_lanes']} lanes, no bus lane at the stop, and morning traffic at least {R['slow_by']} km/h slower",
+                 f"differ on whether there are {R['slow_lanes']} lanes", f"more than {R['pole_gap']} m apart", f"less than {R['shallow_bay']} m deep (no help", f"reads longer than {R['long_taper']} m", f"more than {R['people_per_bus']} people per bus", f"starts less than {R['box_just_past']} m past the way out", f"a shortfall under {R['near_design_distance']} m",
+                 f"less than {R['near_next_size']} m too short", f"less than {100 * float(R['speed_cover']):g}% of the road", f"less the {R['standard_tapers']} m of LTA's standard tapers", f"nearer than {three('yellow_box_within')} m for 1 / 2 / 3 lane changes;", f"more than {R['start_with']} buses an hour",
+                 f"speed limit {R['inlane_speed']} km/h or less, {R['inlane_lanes']} lanes or more, no other road joins within {R['inlane_join']} m", f"ends or starts within {R['lane_reach']} m", f"no help; speed limit {R['box_speed']} km/h or less", f"not from {R['inlane_many_buses']} buses an hour on {R['inlane_many_lanes']} lanes",
+                 f"at least {R['move_from']} m are missing", f"slow traffic; {R['bus_lane_buses']} buses an hour or more", f"fewer than {R['measure_buses']} buses an hour in the busier peak get none"):
         assert what in page, what
 
 
 def test_numbers_in_the_readme():
     page, s, e = text("README.md"), j("stop_screen_summary.json"), j("stop_screen_by_eye.json"); P = s["problems"]; part = page.split("### Which bus stops need a look\n")[1].split("\n### ")[0]
-    assert len(part.strip().splitlines()) <= 15 and f"checks {n(s['judged'])} street stops" in part and "no stop has been visited yet" in part
-    assert [r.split("| ")[-1].strip(" |") for r in part.splitlines() if r.startswith("| ")][1:] == [n(P[p]["yes"]) for p in ss.PROBLEMS]
-    k = e["stops_with_all_answers_unchanged"]; assert f"at {k['yes']} of {k['of']} stops labelled blind. The check against {s['checks']['V4 long stops (second-hand list)']['listed']} long stops failed" in part
+    assert len(part.strip().splitlines()) <= 13 and f"checks {n(s['judged'])} street stops" in part and "no stop has been visited yet" in part and "same AI agent that wrote the screen" in part
+    assert [r.split("| ")[2:] for r in part.splitlines() if r.startswith("| ")][1:] == [[f"{n(P[p]['yes'])} ", f"{n(P[p]['more_than_40_buses'])} |"] for p in ss.PROBLEMS]
+    k, v = e["stops_with_all_answers_unchanged"], s["checks"]["V4 long stops (second-hand list)"]; assert f"read {k['of']} of the drawings again without seeing the answers; at {k['yes']} all four answers stayed the same" in part and f"only {v['room_for_3_or_more']} of {v['listed']} stops on a list of long stops came out as long" in part
 
 
 def test_the_data_dictionary_lists_every_column_of_the_screen():

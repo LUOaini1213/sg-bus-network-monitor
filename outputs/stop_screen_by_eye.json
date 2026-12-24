@@ -1,9 +1,15 @@
 {
  "made_by": "python src/stop_screen_check.py score",
- "labelled_by": "an AI reviewer (Claude), from LTA's drawings; no site visit",
+ "labelled_by": "the same AI agent that wrote the screen, from numbered drawings without stop codes or answers; no site visit",
  "seed": 20261226,
  "stops": 60,
- "with_a_flag": 30,
+ "with_a_flag_when_drawn": 30,
+ "labels_that_say_yes": {
+  "give-way box": 1,
+  "yellow box at the bay exit": 12,
+  "bus lane at the stop": 3,
+  "room for two or more buses": 4
+ },
  "facts": {
   "bay or in the lane": {
    "of": 56,
@@ -70,11 +76,11 @@
   },
   "distance to the signals": {
    "of": 32,
-   "yes": 28,
-   "share": 0.875,
+   "yes": 29,
+   "share": 0.906,
    "ci95": [
-    0.719,
-    0.95
+    0.758,
+    0.968
    ]
   }
  },
@@ -121,21 +127,21 @@
   },
   "too short for its buses": {
    "flagged": {
-    "of": 12,
-    "yes": 12,
+    "of": 3,
+    "yes": 3,
     "share": 1.0,
     "ci95": [
-     0.757,
+     0.438,
      1.0
     ]
    },
    "not_flagged": {
-    "of": 48,
-    "yes": 47,
-    "share": 0.979,
+    "of": 57,
+    "yes": 57,
+    "share": 1.0,
     "ci95": [
-     0.891,
-     0.996
+     0.937,
+     1.0
     ]
    }
   },
@@ -252,15 +258,6 @@
    "note": "viaduct beside the road"
   },
   {
-   "number": 51,
-   "stop": "64251",
-   "facts": [
-    "distance to the signals"
-   ],
-   "answers": [],
-   "note": ""
-  },
-  {
    "number": 58,
    "stop": "73041",
    "facts": [
@@ -268,10 +265,10 @@
    ],
    "answers": [
     "no help to pull out: no -> yes",
-    "too short for its buses: cannot tell -> yes"
+    "too short for its buses: cannot tell -> our estimate only"
    ],
    "note": "viaduct over the road"
   }
  ],
- "screen_sha256": "ccec004988a5e45c147b30d9503854a50791bb94ca83ba4b21614dc7020daa55"
+ "screen_sha256": "afcd4e2e7e5d6c6088b6d30e7173d964de3e9be61d5981d1a46ae4b13f45d4e2"
 }

@@ -1,15 +1,19 @@
 """Check by eye, blind: do the drawings show the facts that the flags of stop_screen.py rest on?
 
-    python src/stop_screen_check.py draw  --folder <folder> [--skip <csv with a column stop>]   # pictures and a closed key
-    python src/stop_screen_check.py open  --folder <folder>       # joins the key to <folder>/labels.csv, once the labels are final
-    python src/stop_screen_check.py score                         # outputs/stop_screen_by_eye.json
+    python src/stop_screen_check.py draw  --folder <folder> --key-folder <other folder> [--second] [--skip <csv with a column stop>]
+    python src/stop_screen_check.py open  --folder <folder> --key-folder <other folder> [--second]    # joins the key to the final labels.csv
+    python src/stop_screen_check.py score [--second]                                                  # outputs/stop_screen_by_eye.json or _2.json
 
-``draw`` takes 60 random street stops with a fixed seed, half with a flag and half without, none of them used to build the
-reading rules, and draws LTA's kerb lines and road markings around each. A picture carries a number: no stop code, no answer.
-The key stays closed until all labels are written. ``open`` writes data/reference/stop_screen_labels_by_eye.csv: the stops with
-their labels. ``score`` compares each fact, then puts the labelled facts into the rules
-and counts how many answers stay the same. Turns, buses, passengers and speeds cannot be seen in a drawing and are not checked.
-The labels come from an AI reviewer. That is not a site visit.
+Two samples, both drawn with a fixed seed from judged stops that were not used to build the reading rules:
+  first (check V5)    60 stops, half with a flag and half without
+  second (check V6)   60 stops from those where the first sample had almost none: 12 each with a give-way box, a yellow box at the bay exit, a
+                      bus lane, room for two or more buses, and a distance to the signals within 15 m of a limit
+
+``draw`` draws LTA's kerb lines and road markings around each stop. A picture carries a number: no stop code, no answer. Beside the pictures it
+writes an empty sheet, labels.csv, and the rules for filling it in; the key goes to its own folder and stays closed until all labels are
+written. ``open`` writes the stops with their labels to data/reference/. ``score`` compares each fact, then puts the labelled facts into the rules
+and counts how many answers stay the same. Where the stop is and which way the bus runs come from the layout table, so a drawing cannot check
+them. Turns, buses, passengers and speeds cannot be seen either. The labels come from AI agents. That is not a site visit.
 """
 import argparse
 import json
@@ -24,10 +28,14 @@ import stop_layout as sl
 import stop_layout_check as lc
 import stop_screen as ss
 
-LABELLED = ss.REF / "stop_screen_labels_by_eye.csv"
 KEY, SEED, N = "key_closed_until_labelled.csv", 20261226, 60
+SECOND_SEED, NEAR_LIMIT = 20261227, 15.0                    # the second sample; how near to a limit of "too close to signals" its last group lies
+WHO = {False: "the same AI agent that wrote the screen, from numbered drawings without stop codes or answers; no site visit",
+       True: "an AI agent that did not write the screen, from numbered drawings without stop codes or answers; no site visit"}
+LABELLED = {False: ss.REF / "stop_screen_labels_by_eye.csv", True: ss.REF / "stop_screen_labels_by_eye_2.csv"}
+RESULT = {False: "stop_screen_by_eye.json", True: "stop_screen_by_eye_2.json"}
 NEAR_M, NEAR_SHARE = 10.0, 0.1       # a distance agrees within 10 m or a tenth of it; fixed before the pictures were drawn
-SEEN = 170.0                         # a line further ahead than this may lie outside the picture and is not compared
+SEEN = 170.0                         # a line further ahead than this may lie outside the picture; it is compared only when the label gives one
 R = ss.load_rules()
 LABELS = ("form", "give_way_box", "yellow_box", "bus_lane", "lanes", "room_m", "line_gap_m")
 
@@ -39,6 +47,52 @@ def sample(t, development, n=N, seed=SEED, skip=()):
     pick = pd.concat([g.sample(n // 2, random_state=int(rng.integers(2 ** 31))) for g in (e[flagged], e[~flagged])])
     pick = pick.sample(frac=1, random_state=int(rng.integers(2 ** 31))).reset_index(drop=True)
     return pd.DataFrame({"number": np.arange(1, len(pick) + 1), "stop": pick.stop, "flagged": (pick[list(ss.PROBLEMS)] == ss.YES).any(axis=1)})
+
+
+def groups(joined):
+    """The five groups of the second sample: {name: is the stop in it}."""
+    def near(r):
+        need = ss.design_distances(r, R)[0 if ss.turns_right(r) else 1]; return ss.known(r.junction_gap_m) and any(abs(r.junction_gap_m - v) <= NEAR_LIMIT for v in need)
+    j = joined; return {"give-way box": (j.give_way_box == ss.YES) | (j.give_way_line == ss.YES), "yellow box at the bay exit": j.exit_box == ss.YES, "bus lane": pd.Series([ss.has_bus_lane(r) for r in j.itertuples()], j.index),
+                        "room for two or more buses": j.room_m >= R["fits_2_from"], "near a limit of the distance to signals": pd.Series([near(r) for _, r in j.iterrows()], j.index)}
+
+
+def second_sample(t, joined, skip=(), each=12, seed=SECOND_SEED):
+    """``each`` judged stops of every group, none twice, in random order. ``t``: the screen."""
+    j = joined[joined.stop.isin(t.stop[t.left_out == ""]) & (joined.development != ss.YES) & ~joined.stop.isin(list(skip))].sort_values("stop"); rng = np.random.default_rng(seed); taken, pick = set(), []
+    for name, inside in groups(j).items():
+        g = j[inside & ~j.stop.isin(taken)].sample(each, random_state=int(rng.integers(2 ** 31))).stop; taken |= set(g); pick += [(s, name) for s in g]
+    pick = pd.DataFrame(pick, columns=["stop", "group"]).sample(frac=1, random_state=int(rng.integers(2 ** 31))).reset_index(drop=True); flagged = t.set_index("stop")[list(ss.PROBLEMS)].eq(ss.YES).any(axis=1)
+    return pd.DataFrame({"number": np.arange(1, len(pick) + 1), "stop": pick.stop, "flagged": pick.stop.map(flagged).astype(bool), "group": pick.group})
+
+
+RULES = """How to fill in labels.csv. One line per picture, by its number. Please do not look up which stops these are.
+
+Each picture has two parts. Left: 75 m before to 65 m after the stop. Right: 200 m of road ahead. The bus travels from left to right and keeps to
+the left, so its kerb is the upper one. The cross marks the stop. One square is 10 m long and 5 m high. Black: kerb. Coloured: road markings, with
+LTA's code beside them where there is room:
+  A, B, C, E (purple, blue A)      lines between lanes            F        centre line of a two-way road
+  S, G, L (yellow, orange)         yellow outline of a stop, drawn as a box
+  L, A1, A3 (orange)               line of a bus lane             Q, Q1, Q2, A6 (red)    line of a full-day bus lane
+  Y, D1 (green)                    give-way box for buses and its lines
+  N (light brown)                  crossed yellow box: keep clear
+  J (pink), M (grey, no letter)    stop line where it runs across the lanes; ignore it where it runs along the road
+  A4 (green-blue)                  dotted lines of a pedestrian crossing with signals
+  D (pink)                         give-way line: at the mouth of a side road, or just before a give-way box for buses
+Ignore all other codes.
+
+form          bay: the kerb at the cross steps back 2 m or more behind the edge of the through lane, and returns. in-lane: it does not.
+give_way_box  yes: a green line (Y or D1) lies beside the way out of the stop. Else no.
+yellow_box    bays only: yes: a crossed box (N) lies in the lane next to the bay, beside the slanted way out. A box that starts after the way out is no.
+bus_lane      yes: a bus lane line runs along the road beside the cross, about one lane from the edge. A yellow line on the kerb itself is none.
+lanes         number of lanes in the direction of the bus at the cross; the bay does not count.
+room_m        metres. Bay: the flat, deepest part only, without the slanted ends. In-lane: length of the yellow outline; none where there is no outline.
+line_gap_m    metres from the front of the stop to the first stop line of traffic signals ahead (a stop line with crossing lines behind it, or crossing
+              lines alone). Front: end of the slanted way out of a bay, front of the yellow outline, else the cross. Below 0 when the line lies before
+              that front. none: no such line in the right-hand part.
+note          anything odd, in a few words.
+Write "cannot tell" where the drawing does not show it. Leave yellow_box empty for a stop in the lane. The labels are final before the key is opened.
+"""
 
 
 def draw_one(ax, layers, at, heading, along, side):
@@ -106,13 +160,19 @@ def agree(r, label):
     if told.get("room_m", "none") != "none" and ss.known(r.room_m):
         out["buses that fit"] = fits(told["room_m"]) == ss.fits(r.room_m, R); out["length within 5 m"] = abs(float(told["room_m"]) - r.room_m) <= 5
     if "line_gap_m" in told:
-        there, seen = ss.known(r.signal_gap_m) and r.signal_gap_m + r.front_m <= SEEN, told["line_gap_m"] != "none"
-        if there or seen:
+        there, seen = ss.known(r.signal_gap_m), told["line_gap_m"] != "none"
+        if seen or there and r.signal_gap_m + r.front_m <= SEEN:
             out["distance to the signals"] = bool(there and seen and abs(float(told["line_gap_m"]) - r.signal_gap_m) <= max(NEAR_M, NEAR_SHARE * abs(r.signal_gap_m)))
     return out
 
 
-def score(joined, labelled, advice):
+def with_the_thing(labels):
+    """How many labels say that there is something to be read wrongly: 60 right answers mean little where only one stop has a box."""
+    metres = pd.to_numeric(labels.room_m, errors="coerce")
+    return {**{name: int((labels[c] == "yes").sum()) for name, c in (("give-way box", "give_way_box"), ("yellow box at the bay exit", "yellow_box"), ("bus lane at the stop", "bus_lane"))}, "room for two or more buses": int((metres >= R["fits_2_from"]).sum())}
+
+
+def score(joined, labelled, advice, second=False):
     """``labelled``: number, stop, flagged when drawn (yes or no), the labels and a note."""
     d = labelled; rows = joined.set_index("stop", drop=False); facts, answers, wrong = [], [], []
     for x in d.to_dict("records"):
@@ -122,7 +182,8 @@ def score(joined, labelled, advice):
         if bad or moved:
             wrong.append({"number": int(x["number"]), "stop": x["stop"], "facts": bad, "answers": moved, "note": x.get("note", "")})
     names = [n for n in ("bay or in the lane", "give-way box", "yellow box at the bay exit", "bus lane at the stop", "lanes", "buses that fit", "length within 5 m", "distance to the signals")]
-    out = {"made_by": "python src/stop_screen_check.py score", "labelled_by": "an AI reviewer (Claude), from LTA's drawings; no site visit", "seed": SEED, "stops": len(d), "with_a_flag": int((d.flagged == "yes").sum()),
+    out = {"made_by": "python src/stop_screen_check.py score" + " --second" * second, "labelled_by": WHO[second], "seed": SECOND_SEED if second else SEED, "stops": len(d), "with_a_flag_when_drawn": int((d.flagged == "yes").sum()),
+           "labels_that_say_yes": with_the_thing(d),
            "facts": {n: ss.share_with_interval(sum(f[n] for f in facts if n in f), sum(n in f for f in facts)) for n in names}, "answers_that_stay": {}}
     for p, title in ss.PROBLEMS.items():
         pairs = [a[p] for a in answers]; yes = [b == a for b, a in pairs if b == ss.YES]; other = [a != ss.YES for b, a in pairs if b != ss.YES]
@@ -131,22 +192,35 @@ def score(joined, labelled, advice):
     return {**out, "differences": wrong}
 
 
+def line_for_the_page(s):
+    """The counts of a check as docs/STOP_SCREEN.md gives them; a test compares the two."""
+    f, has, k = s["facts"], s["labels_that_say_yes"], s["stops_with_all_answers_unchanged"]; of = lambda name: f"{f[name]['yes']} of {f[name]['of']}"
+    some = lambda name, what="one": f"({'only ' * (has[name] < 5)}{has[name]} {'has' if has[name] == 1 else 'have'} {what})"
+    return (f"Bay or lane {of('bay or in the lane')}; give-way box {of('give-way box')} {some('give-way box')}; yellow box {of('yellow box at the bay exit')} {some('yellow box at the bay exit')}; "
+            f"bus lane {of('bus lane at the stop')} {some('bus lane at the stop')}; lanes {of('lanes')}; buses that fit {of('buses that fit')} {some('room for two or more buses', 'room for two or more')}; "
+            f"distance to signals {of('distance to the signals')}. All four answers stay the same at {k['yes']} of {k['of']} stops")
+
+
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.split("\n")[0]); p.add_argument("what", choices=["draw", "open", "score"]); p.add_argument("--folder", help="pictures, key and labels")
-    p.add_argument("--tables", default=ss.OUT, help="folder of the committed tables and of stop_screen.csv"); p.add_argument("--skip", nargs="*", default=[]); p.add_argument("--labelled", default=LABELLED)
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0]); p.add_argument("what", choices=["draw", "open", "score"]); p.add_argument("--folder", help="pictures and labels"); p.add_argument("--key-folder", help="where the key goes; not the folder of the pictures")
+    p.add_argument("--second", action="store_true", help="the second sample, check V6"); p.add_argument("--tables", default=ss.OUT, help="folder of the committed tables and of stop_screen.csv"); p.add_argument("--skip", nargs="*", default=[]); p.add_argument("--labelled")
     p.add_argument("--layout", default=sl.ROOT / "outputs/stops_geo.csv", help="full layout table: the exact position and heading, for the pictures")
-    p.add_argument("--geo", default=sl.ROOT / "data/raw/lta_geo"); p.add_argument("--db", default=sl.ROOT / "data/processed/sgbus.duckdb"); a = p.parse_args(argv)
+    p.add_argument("--geo", default=sl.ROOT / "data/raw/lta_geo"); p.add_argument("--db", default=sl.ROOT / "data/processed/sgbus.duckdb"); a = p.parse_args(argv); labelled = Path(a.labelled or LABELLED[a.second])
+    if a.what != "score" and (not a.folder or not a.key_folder or Path(a.folder).resolve() == Path(a.key_folder).resolve()):
+        p.error("give --folder for the pictures and another --key-folder for the key")
     if a.what == "draw":
-        joined = ss.join_tables(a.tables); folder = Path(a.folder); folder.mkdir(parents=True, exist_ok=True)
-        t = ss.read(Path(a.tables) / "stop_screen.csv"); t["left_out"] = t.left_out.fillna(""); key = sample(t, joined[joined.development == "yes"].stop, skip={c for f in a.skip for c in ss.read(f).stop})
-        key.to_csv(folder / KEY, index=False); g = ss.read(a.layout).set_index("stop").loc[key.stop]
+        joined = ss.join_tables(a.tables); folder, keys = Path(a.folder), Path(a.key_folder); [f.mkdir(parents=True, exist_ok=True) for f in (folder, keys)]
+        t = ss.read(Path(a.tables) / "stop_screen.csv"); t["left_out"] = t.left_out.fillna(""); skip = {c for f in a.skip for c in ss.read(f).stop}
+        key = second_sample(t, joined, skip) if a.second else sample(t, joined[joined.development == "yes"].stop, skip=skip)
+        key.to_csv(keys / KEY, index=False); g = ss.read(a.layout).set_index("stop").loc[key.stop]
+        pd.DataFrame({"number": key.number, **{c: "" for c in (*LABELS, "note")}}).to_csv(folder / "labels.csv", index=False, lineterminator="\n"); (folder / "labelling_rules.txt").write_text(RULES, encoding="utf-8", newline="\n")
         files = sheets(lc.load(SimpleNamespace(geo=a.geo, db=a.db)), list(zip(key.number, g.x, g.y, g.heading_deg)), folder); print(f"{len(key)} stops on {len(files)} sheets in {folder}")
     elif a.what == "open":
-        key = pd.read_csv(Path(a.folder) / KEY, dtype=str); key["flagged"] = key.flagged.map({"True": "yes", "False": "no"})
-        key.merge(pd.read_csv(Path(a.folder) / "labels.csv", dtype=str, keep_default_na=False), on="number", validate="1:1").to_csv(a.labelled, index=False, lineterminator="\n")
+        key = pd.read_csv(Path(a.key_folder) / KEY, dtype=str); key["flagged"] = key.flagged.map({"True": "yes", "False": "no"})
+        key.merge(pd.read_csv(Path(a.folder) / "labels.csv", dtype=str, keep_default_na=False), on="number", validate="1:1").to_csv(labelled, index=False, lineterminator="\n")
     else:
-        s = score(ss.join_tables(a.tables), pd.read_csv(a.labelled, dtype=str, keep_default_na=False), ss.load_measures()); s["screen_sha256"] = ss.sha(Path(a.tables) / "stop_screen.csv")
-        (Path(a.tables) / "stop_screen_by_eye.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"); print(json.dumps({k: v for k, v in s.items() if k != "differences"}, indent=1)); return s
+        s = score(ss.join_tables(a.tables), pd.read_csv(labelled, dtype=str, keep_default_na=False), ss.load_measures(), a.second); s["screen_sha256"] = ss.sha(Path(a.tables) / "stop_screen.csv")
+        (Path(a.tables) / RESULT[a.second]).write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"); print(json.dumps({k: v for k, v in s.items() if k != "differences"}, indent=1)); print(line_for_the_page(s)); return s
 
 
 if __name__ == "__main__":

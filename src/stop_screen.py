@@ -253,6 +253,10 @@ def turn_lanes_known(r):
     return known(r.right_lanes) and r.right_lanes > 0
 
 
+def all_turn_right(r):
+    return turn_lanes_known(r) and r.right_lanes >= r.approach_lanes
+
+
 def lane_changes(r, R):
     """The lane changes of a bus that turns right, by every reading there is, each number once, the smallest first. With turn lanes in
     OpenStreetMap: from the lanes at the stop and from the lanes at the junction. Without: the lanes at the stop, one of them turning right."""
@@ -328,13 +332,17 @@ def design_distances(r, R):
     return sorted(right), sorted({R[f"before_{k}_t_right_side"] for k in kinds}) if r.junction_ways == "straight right" else [R["before_other_junction"]]
 
 
-def lanes_in_words(r, R):
-    """Which lanes the count of lane changes rests on."""
-    n = lane_changes(r, R)[0]
+def lanes_in_words(r, R, unsure):
+    """How many lanes the buses change, and which lanes that count rests on. ``unsure``: the counts lead to different answers."""
+    n = lane_changes(r, R)
     if not turn_lanes_known(r):
-        return f"after changing about {some(n, 'lane')}"
+        return f", after changing about {some(n[0], 'lane')}."
+    if all_turn_right(r) and n == [1]:
+        return f". All {r.approach_lanes:.0f} lanes at the junction turn right, so 1 lane change was counted, the fewest in LTA's table." if r.approach_lanes > 1 else \
+            ". The one lane at the junction turns right, so 1 lane change was counted, the fewest in LTA's table."
     at_stop = f"{some(r.lanes, 'lane')} at the stop and " if known(r.lanes) else ""
-    return f"after changing at least {some(n, 'lane')} ({at_stop}{some(r.approach_lanes, 'lane')} at the junction, where {r.right_lanes:.0f} {'turns' if r.right_lanes == 1 else 'turn'} right)"
+    many = f"{n[0]} or {some(n[-1], 'lane')}" if unsure else f"at least {some(n[0], 'lane')}"
+    return f", after changing {many} ({at_stop}{some(r.approach_lanes, 'lane')} at the junction, where {r.right_lanes:.0f} {'turns' if r.right_lanes == 1 else 'turn'} right)."
 
 
 def near_signals(r, R):
@@ -359,7 +367,7 @@ def near_signals(r, R):
     if turns_right(r):
         names = r.right_services.split(); who = f"Service{'s' * (len(names) > 1)} {', '.join(names[:6])}{' and others' * (len(names) > 6)}"
         flow = f", {buses(right_buses(r))}" if right_buses(r) > 0 else ", but not in the peak hours"
-        turn = f"{who} turn{'s' * (len(names) == 1)} right there{flow}, {lanes_in_words(r, R)}."
+        turn = f"{who} turn{'s' * (len(names) == 1)} right there{flow}{lanes_in_words(r, R, gap >= need[0] and len(lane_changes(r, R)) > 1)}"
     else:
         turn = f"{'No bus is known to turn' if lost_way(r) > 0 else 'No scheduled bus turns'} right there."
     if gap >= need[0]:
@@ -494,7 +502,7 @@ def doubts(r, problem, R, short_by=math.nan, found=None):
     if problem == "too_short":
         soft.append("In a check against long stops our reading of the room came out too low at most of them.")
         if filled_up(found["share"], R):
-            hard.append("By the estimate the stop would be full nearly all the time, which cannot be.")
+            hard.append("By our estimate the stop would be full nearly all the time, so the room or the estimate must be wrong here.")
         people = max([v for v in (r.boardings_am_per_bus, r.alightings_am_per_bus, r.boardings_pm_per_bus, r.alightings_pm_per_bus) if known(v)], default=0.0)
         odd = [f"Passenger numbers here {'jumped' if r.volume_flag == 'surge' else 'fell'} in August 2026 against earlier months."] if r.volume_flag in ("surge", "drop") else []
         odd += [f"The data give {people:.0f} passengers per bus, which is hard to believe."] if people > R["people_per_bus"] else []
@@ -585,11 +593,14 @@ def measures(r, answers, R, short_by=math.nan):
                 out.append(("Yellow box at the bay exit", f"the next junction with signals is {number(gap)} m ahead, and LTA's design table asks for a box across {width} at a bay next to such a junction.", ""))
             else:
                 left.append(f"Yellow box at the bay exit: {reach}")
-    if bay and YES in (answers["no_help_out"], answers["near_signals"]) and known(limit) and limit <= R["inlane_speed"] and known(r.lanes) and r.joins_before != YES:
+    if bay and YES in (answers["no_help_out"], answers["near_signals"]):
         name = "Stop in the lane instead of the bay"; ahead = gap + taper; need = design_distances(pd.Series({**r, "stop_form": "in-lane"}, dtype=object), R)[0 if turns_right(r) else 1][-1]
-        if r.lanes < R["inlane_lanes"]:
-            if known(r.osm_lanes) and r.osm_lanes >= R["inlane_lanes"]:
-                left.append(f"{name}: {two_counts(r)}. It needs {R['inlane_lanes']:.0f}.")
+        if not known(limit) or limit > R["inlane_speed"]:
+            left.append(f"{name}: the speed limit is " + (f"{limit:.0f} km/h, and LTA has such stops on roads for up to {R['inlane_speed']:.0f} km/h." if known(limit) else "not known."))
+        elif r.joins_before == YES:
+            left.append(f"{name}: another road joins within {R['inlane_join']:.0f} m before the stop.")
+        elif not known(r.lanes) or r.lanes < R["inlane_lanes"]:
+            left.append(f"{name}: it needs {R['inlane_lanes']:.0f} lanes. " + (two_counts(r) if lanes_differ(r) else "Their number is not known" if not known(r.lanes) else f"The road has {r.lanes:.0f} this way") + ".")
         elif known(gap) and ahead < need:
             left.append(f"{name}: the bus would leave about {number(ahead)} m before the stop line, and LTA asks for {need:.0f} m there.")
         elif n >= R["inlane_many_buses"] and r.lanes <= R["inlane_many_lanes"]:
@@ -604,8 +615,11 @@ def measures(r, answers, R, short_by=math.nan):
             out.append((name, why, but))
     if answers["near_signals"] == YES:
         if turns_right(r):
-            why = f"{buses(right_buses(r)) if right_buses(r) > 0 else 'some buses outside the peak hours'} must cross to the right-turn lane before the junction."
-            out.append(("Bus goes first at the signals", why, "A second-hand list already names a B-signal at or near this stop: find out which buses it serves." if r.b_signal_listed == YES else ""))
+            why = f"{buses(right_buses(r)) if right_buses(r) > 0 else 'some buses outside the peak hours'} turn right at the junction soon after they leave the stop."
+            but = "A second-hand list already names a B-signal at or near this stop: find out which buses it serves." if r.b_signal_listed == YES else ""
+            if all_turn_right(r):
+                but = f"{but} OpenStreetMap shows that every lane at the junction turns right, so these buses may not need to cross any lane.".strip()
+            out.append(("Bus goes first at the signals", why, but))
         if short_by >= R["move_from"]:
             out.append(("Move the stop", f"about {number(short_by)} m further back would meet LTA's distance; a place past the junction would avoid it.", ""))
         else:
@@ -628,22 +642,24 @@ def measures(r, answers, R, short_by=math.nan):
 def checks_on_site(r, answers, chosen, R, need=math.nan, found=None):
     """[(1 for the most telling to 5, what to do)]: each can be done from the pavement in a few minutes, with the figure of the drawing to compare."""
     out = []; add = lambda rank, text: out.append((rank, text)); peak = busier(r)[1]; a, b, c, d = (answers[p] == YES for p in PROBLEMS); names = [m for m, _, _ in chosen]
+    if not {YES, ESTIMATE} & set(answers.values()):
+        return out
     end = {"stop position": "the stop pole", "front of the yellow outline": "the front of the yellow outline"}.get(r.front_from, "the end of the way out")
     if known(r.osm_gap_m) and r.osm_gap_m > R["pole_gap"] or r.osm_same_carriageway == NO:
         add(1, "Make sure this is the place: LTA's pole and OpenStreetMap's stop are " + (f"{r.osm_gap_m:.0f} m apart." if known(r.osm_gap_m) else "on different roads."))
     if b:
         add(1, f"Pace the distance from {end} to the stop line: " + (f"{number(r.junction_gap_m)} m in the drawing, LTA asks for {need:.0f} m." if r.junction_gap_m >= 0 else f"in the drawing the line lies {number(-r.junction_gap_m)} m before that end, LTA asks for {need:.0f} m."))
         if turns_right(r):
-            add(2, "Watch five buses that turn right: do they reach the right-turn lane before the stop line?")
+            add(2, f"Watch the buses that turn right for 15 minutes in the peak ({quarter(right_buses(r))} should come): do they reach the right-turn lane before the stop line?")
             add(3, f"Count the lanes that turn right at the stop line: {r.right_lanes:.0f} of {r.approach_lanes:.0f} in OpenStreetMap." if turn_lanes_known(r) else "Count the lanes that turn right at the stop line; the map does not say.")
         if r.signals_by_eye == "junction" or r.junction_seen != "LTA+OSM":
             add(1, "See whether the signals ahead control a junction; the map and the drawings do not agree.")
     if a:
         add(1, "Look for a give-way box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.")
-        add(2, f"In the {peak} peak, time how long ten buses wait before they can pull out.")
+        add(2, f"In the {peak} peak, time for 15 minutes how long each bus waits before it can pull out; {quarter(busier(r)[0])} should come.")
     if c:
         places = fits(r.room_m, R); add(1, f"Pace the straight part of the kerb: {number(r.room_m)} m in the drawing, room for {some(places, 'bus')}; {R[f'fits_{places + 1}_from']:.0f} m would count as {places + 1}.")
-        add(2, f"In the {peak} peak, watch for ten minutes: how many buses stand in the bay at once, and does one wait behind it?")
+        add(2, f"In the {peak} peak, watch for 15 minutes: how many buses stand in the bay at once, and does one wait behind it?")
     if d:
         add(1, f"Look for bus lane lines and signs: the drawings show none. Count the lanes: {r.lanes:.0f} in the drawing."); add(2, "In the morning peak, see whether the queue reaches the stop.")
     if (a or c) and known(r.set_back_m) and r.set_back_m < R["shallow_bay"]:
@@ -663,8 +679,13 @@ def checks_on_site(r, answers, chosen, R, need=math.nan, found=None):
     if "Move the stop" in names:
         add(5, "Look for a place for a stop and a shelter further back or past the junction.")
     if answers["too_short"] == ESTIMATE:
-        add(5, f"In the {peak} peak, count for ten minutes how many buses wait behind the stop because it is full" + (": our estimate says nearly all, which is hard to believe." if filled_up(found["share"], R) else f": our estimate is {buses(found['full'])}."))
+        add(5, f"In the {peak} peak, count for 15 minutes how many buses wait behind the stop because it is full: our estimate " + ("says nearly all, which is hard to believe." if filled_up(found["share"], R) else f"is {quarter(found['full'])}."))
     return out
+
+
+def quarter(n):
+    """How many of ``n`` buses an hour come in 15 minutes."""
+    return "fewer than 1 bus" if n / 4 < 0.75 else f"about {some(round(n / 4), 'bus')}"
 
 
 def numbered(todo, most=5):
@@ -812,6 +833,16 @@ def table_for_inlane_too(joined, t, R):
     return int(n)
 
 
+# Why an answer is "cannot tell", by a phrase of its reason.
+UNSURE = {"no_help_out": {"a yellow box may belong to a side road": "it may belong to a side road", "a yellow box starts just past the way out": "yellow box starts", "OpenStreetMap maps a bus lane": "maps a bus lane",
+                          "it is not clear whether the stop is a bay": "not show clearly whether"},
+          "near_signals": {"two counts of the lane changes, or two kinds of stop, give two answers": "the data give two answers", "signals that may belong to a junction": "Traffic signals stand",
+                           "the way of some buses is not known": "could not be worked out which way"},
+          "too_short": {"buses may also stand on the tapers": "also stand on the tapers", "the room is not known": "The room for buses is not known", "how often the stop is full is not known": "cannot be said how often"},
+          "slow_no_bus_lane": {"no traffic speeds": "There are no traffic speeds", "two sources give two numbers of lanes": "a bus lane needs at least", "OpenStreetMap maps a bus lane": "OpenStreetMap maps one",
+                               "the number of lanes is not known": "The number of lanes is not known"}}
+
+
 def summary(t, joined, R, b_signals, hubs, inputs):
     inside = t[t.left_out == ""]; flags = (inside[list(PROBLEMS)] == YES).sum(axis=1); count = lambda v: {str(k): int(n) for k, n in v.value_counts().items()}
     chosen = pd.Series([m for v in inside.measures.fillna("") for m in v.split("; ") if m]); said = " ".join(inside.also_seen.fillna(""))
@@ -823,6 +854,7 @@ def summary(t, joined, R, b_signals, hubs, inputs):
     for p, title in PROBLEMS.items():
         flagged = inside[inside[p] == YES]; first = flagged.sort_values(f"{p}_rank").head(10)
         per[p] = {"problem": title, "yes": len(flagged), "no": int((inside[p] == NO).sum()), "cannot tell": int((inside[p] == UNKNOWN).sum()),
+                  "cannot_tell_because": {k: int(inside.loc[inside[p] == UNKNOWN, f"{p}_why"].str.contains(w, regex=False).sum()) for k, w in UNSURE[p].items()},
                   "more_than_40_buses": int((flagged.buses_per_h > R["start_with"]).sum()), "sure": {k: int((flagged[f"{p}_sure"] == k).sum()) for k in (CLEAR, WEAK, CHECK)}, "first_ten": [f"{r.stop} {r.stop_name} ({r.road_name})" for r in first.itertuples()]}
     near, short, only = inside[inside.near_signals == YES], inside[inside.too_short == YES], inside[inside.too_short == ESTIMATE]; looks = joined[joined.stop.isin(inside.stop)].signals_by_eye
     per["near_signals"].update(with_right_turning_buses=int((near.right_turning_buses_per_h > 0).sum()), of_these_bays=int(((near.right_turning_buses_per_h > 0) & (near.stop_kind == "bay")).sum()))

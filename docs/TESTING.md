@@ -16,8 +16,8 @@ The mutants of the scripts that describe and screen bus stops run only the test 
 |---|---|---|---|
 | `src/stop_layout.py`, `src/stop_layout_check.py` | `test_stop_layout.py`, 115 | 84 | hand-made kerbs and one small made-up street with known answers |
 | `src/stop_demand.py` | `test_stop_demand.py`, 75 | 49 | small schedules, passenger counts and speed tables worked out by hand, and the published table of the US capacity manual |
-| `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 160 | 114 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
-| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 191 | 126 | made-up stops on a two-lane road, each with one or two facts changed |
+| `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 175 | 125 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
+| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 268 | 215 | made-up stops on a two-lane road, each with one or two facts changed |
 
 `test_stop_screen_results.py` rebuilds the committed screen from the committed tables and compares the page and the README with it. The mutants do not run it, because a comparison of whole files would hide gaps in the tests of the rules.
 

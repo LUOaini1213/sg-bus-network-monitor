@@ -304,7 +304,7 @@ The turn columns of one peak add up to the buses of that peak in `stops_traffic.
 
 ### `stop_screen.csv`: the stop screen, by `src/stop_screen.py`
 
-Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot tell or left out. [STOP_SCREEN.md](STOP_SCREEN.md) explains the rules.
+Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot tell or left out, and for `too_short` also our estimate only, which is not a flag. [STOP_SCREEN.md](STOP_SCREEN.md) explains the rules.
 
 | Column | Meaning | Unit |
 |---|---|---|
@@ -381,6 +381,7 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `stop_screen_measures.csv` | The nine measures that the stop screen names for consideration: problem, what it is, source, what speaks against it, what to check on site |
 | `stop_screen_labels_by_eye.csv` | 60 stops, half of them flagged, labelled from numbered drawings without codes or answers, 25 December 2026, by the same AI agent that wrote the screen: number, stop, flagged when drawn, bay or lane, give-way box, yellow box beside the way out, bus lane, lanes, length in metres, distance from the front of the stop to the signals, note. Read by `src/stop_screen_check.py` |
 | `stop_junctions_by_eye.csv` | 49 stops where `stop_layout.py` sees signals at a junction and `stop_facts.py` does not. Each was looked at in the drawings: junction, crossing only or cannot tell, the ways out of the junction, what is seen |
+| `stop_screen_first_count.csv` | Counts of the stop screen's first round, before its rules were changed: what, stops, source. For the table of changes in STOP_SCREEN.md |
 | `stop_notes.csv` | What LTA has said about single stops (temporary stop, announced bus lane): stop, the problems it bears on, note, source, date read |
 | `stops_with_b_signal_second_hand.csv` | 31 stops with a bus-only signal (B-signal), as listed on landtransportguru.net. Second-hand and incomplete: for check V3, and named in the rows of these stops. No flag uses it |
 | `bus_hub_stops_second_hand.csv` | 35 long stops ("bus hubs"), from the same site. Second-hand and incomplete: for checks only |
