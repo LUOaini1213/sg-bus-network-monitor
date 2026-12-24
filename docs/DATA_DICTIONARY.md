@@ -305,6 +305,8 @@ The turn columns of one peak add up to the buses of that peak in `stops_traffic.
 | `stop_capacity_assumptions.csv` | Numbers behind the berth estimate of `src/stop_demand.py`: name, value, range, unit, source and link |
 | `stop_full_lookup.csv` | Share of buses that find 1, 2 or 3 berths full, by berth load; simulated once by `src/stop_demand.py` |
 | `lta_stop_design_rules.csv` | LTA's design rules for bus stops, one per row, with document and page: section 10.5.8 and Table 10.21 of the Civil Design Criteria (Dec 2025), Table 2 of the Infrastructure Design Criteria Volume C (Nov 2022). Read as pictures on 25 December 2026 |
+| `stop_screen_rules.csv` | Every limit of the stop screen: id, problem, value, unit, rule in words, kind (LTA document, our choice, outside figure), source, page, the matching row of `lta_stop_design_rules.csv`, date fixed. `src/stop_screen.py` reads its limits from here |
+| `stop_screen_measures.csv` | The nine measures of the stop screen: problem, what it is, source, what speaks against it, what to check on site |
 | `stops_with_b_signal_second_hand.csv` | 31 stops with a bus-only signal (B-signal), as listed on landtransportguru.net. Second-hand and incomplete: for checks only |
 | `bus_hub_stops_second_hand.csv` | 35 long stops ("bus hubs"), from the same site. Second-hand and incomplete: for checks only |
 
