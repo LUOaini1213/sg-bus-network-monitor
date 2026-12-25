@@ -1,0 +1,294 @@
+{
+ "made_by": "python src/stop_screen_check.py score",
+ "labelled_by": "the same AI agent that wrote the screen, from numbered drawings without stop codes or answers; no site visit",
+ "seed": 20261226,
+ "stops": 60,
+ "with_a_flag_when_drawn": 30,
+ "labels_that_say_yes": {
+  "bus priority box": 1,
+  "yellow box at the bay exit": 12,
+  "bus lane at the stop": 3,
+  "room for two or more buses": 4
+ },
+ "facts": {
+  "bay or in the lane": {
+   "of": 56,
+   "yes": 55,
+   "share": 0.982,
+   "ci95": [
+    0.906,
+    0.997
+   ]
+  },
+  "bus priority box": {
+   "of": 60,
+   "yes": 60,
+   "share": 1.0,
+   "ci95": [
+    0.94,
+    1.0
+   ]
+  },
+  "yellow box at the bay exit": {
+   "of": 27,
+   "yes": 27,
+   "share": 1.0,
+   "ci95": [
+    0.875,
+    1.0
+   ]
+  },
+  "bus lane at the stop": {
+   "of": 60,
+   "yes": 60,
+   "share": 1.0,
+   "ci95": [
+    0.94,
+    1.0
+   ]
+  },
+  "lanes": {
+   "of": 60,
+   "yes": 56,
+   "share": 0.933,
+   "ci95": [
+    0.841,
+    0.974
+   ]
+  },
+  "buses that fit": {
+   "of": 52,
+   "yes": 52,
+   "share": 1.0,
+   "ci95": [
+    0.931,
+    1.0
+   ]
+  },
+  "length within 5 m": {
+   "of": 52,
+   "yes": 52,
+   "share": 1.0,
+   "ci95": [
+    0.931,
+    1.0
+   ]
+  },
+  "distance to the signals": {
+   "of": 32,
+   "yes": 29,
+   "share": 0.906,
+   "ci95": [
+    0.758,
+    0.968
+   ]
+  }
+ },
+ "answers_that_stay": {
+  "no help to pull out": {
+   "flagged": {
+    "of": 13,
+    "yes": 13,
+    "share": 1.0,
+    "ci95": [
+     0.772,
+     1.0
+    ]
+   },
+   "not_flagged": {
+    "of": 47,
+    "yes": 46,
+    "share": 0.979,
+    "ci95": [
+     0.889,
+     0.996
+    ]
+   }
+  },
+  "too close to signals": {
+   "flagged": {
+    "of": 7,
+    "yes": 7,
+    "share": 1.0,
+    "ci95": [
+     0.646,
+     1.0
+    ]
+   },
+   "not_flagged": {
+    "of": 53,
+    "yes": 53,
+    "share": 1.0,
+    "ci95": [
+     0.932,
+     1.0
+    ]
+   }
+  },
+  "too short for its buses": {
+   "flagged": {
+    "of": 3,
+    "yes": 3,
+    "share": 1.0,
+    "ci95": [
+     0.438,
+     1.0
+    ]
+   },
+   "not_flagged": {
+    "of": 57,
+    "yes": 57,
+    "share": 1.0,
+    "ci95": [
+     0.937,
+     1.0
+    ]
+   }
+  },
+  "slow traffic, no bus lane": {
+   "flagged": {
+    "of": 12,
+    "yes": 12,
+    "share": 1.0,
+    "ci95": [
+     0.757,
+     1.0
+    ]
+   },
+   "not_flagged": {
+    "of": 48,
+    "yes": 48,
+    "share": 1.0,
+    "ci95": [
+     0.926,
+     1.0
+    ]
+   }
+  }
+ },
+ "stops_with_all_answers_unchanged": {
+  "of": 60,
+  "yes": 57,
+  "share": 0.95,
+  "ci95": [
+   0.863,
+   0.983
+  ]
+ },
+ "if_no_line_seen_means_none": {
+  "stops_with_all_answers_unchanged": {
+   "of": 60,
+   "yes": 57,
+   "share": 0.95,
+   "ci95": [
+    0.863,
+    0.983
+   ]
+  },
+  "yes_answers_that_stay": {
+   "of": 35,
+   "yes": 35,
+   "share": 1.0,
+   "ci95": [
+    0.901,
+    1.0
+   ]
+  }
+ },
+ "differences": [
+  {
+   "number": 6,
+   "stop": "46421",
+   "facts": [
+    "lanes"
+   ],
+   "answers": [],
+   "note": "zebra crossing ahead"
+  },
+  {
+   "number": 14,
+   "stop": "27531",
+   "facts": [
+    "distance to the signals"
+   ],
+   "answers": [],
+   "note": ""
+  },
+  {
+   "number": 16,
+   "stop": "51049",
+   "facts": [
+    "distance to the signals"
+   ],
+   "answers": [],
+   "note": ""
+  },
+  {
+   "number": 17,
+   "stop": "44909",
+   "facts": [
+    "lanes"
+   ],
+   "answers": [],
+   "note": "kerb steps back into a left-turn lane"
+  },
+  {
+   "number": 19,
+   "stop": "24339",
+   "facts": [
+    "lanes"
+   ],
+   "answers": [],
+   "note": ""
+  },
+  {
+   "number": 30,
+   "stop": "58079",
+   "facts": [],
+   "answers": [
+    "no help to pull out: cannot tell -> no"
+   ],
+   "note": ""
+  },
+  {
+   "number": 33,
+   "stop": "76421",
+   "facts": [],
+   "answers": [
+    "no help to pull out: cannot tell -> no"
+   ],
+   "note": "stop on an island in front of a lay-by"
+  },
+  {
+   "number": 38,
+   "stop": "18081",
+   "facts": [
+    "lanes"
+   ],
+   "answers": [],
+   "note": "zebra crossing ahead"
+  },
+  {
+   "number": 47,
+   "stop": "16219",
+   "facts": [
+    "distance to the signals"
+   ],
+   "answers": [],
+   "note": "viaduct beside the road"
+  },
+  {
+   "number": 58,
+   "stop": "73041",
+   "facts": [
+    "bay or in the lane"
+   ],
+   "answers": [
+    "no help to pull out: no -> yes",
+    "too short for its buses: cannot tell -> our estimate only"
+   ],
+   "note": "viaduct over the road"
+  }
+ ],
+ "screen_sha256": "1e564b464788fab3e8026ba33f1c7f5417fc4abf0e48060030dd0a4da0b6c20d"
+}

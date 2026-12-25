@@ -1,0 +1,61 @@
+number,stop,flagged,group,form,give_way_box,yellow_box,bus_lane,lanes,room_m,line_gap_m,note
+1,81051,no,bus lane,in-lane,no,,yes,4,18,25.5,"crossing lines drawn in J, not A4"
+2,58601,no,give-way box,bay,yes,no,no,2,17.5,3,"crossing lines drawn in J, not A4"
+3,53371,yes,room for two or more buses,bay,yes,no,no,2,34,35,"yellow box lies beside the way in; road bends, distance along the kerb; crossing lines drawn in J"
+4,15149,yes,room for two or more buses,bay,no,yes,no,3,32,145,a flyover is drawn over the road; lanes counted at ground level only; road bends
+5,58021,yes,give-way box,bay,yes,no,no,3,19,117,"long flat way out, 3.5 to 45 m; stop line runs aslant"
+6,11119,yes,yellow box at the bay exit,in-lane,no,,no,4,none,144.5,"cross sits at the start of the way in of a bay, step at the cross only 0.8 m; the bay ahead has 18 m flat (22 to 40), a yellow box beside its way out, way out ends at 60; no crossing lines right behind the stop line, only on the side arm"
+7,17119,no,bus lane,bay,no,yes,yes,2,31.5,20,
+8,18101,yes,yellow box at the bay exit,bay,no,yes,no,3,28,none,"kerb and lanes curve; the lanes leave the picture at the bottom before any stop line, only the tip of a grey line shows there"
+9,21711,yes,near a limit of the distance to signals,bay,no,yes,no,2,14.5,69,kerbed island between bay and lane
+10,72031,no,give-way box,bay,yes,no,no,2,14.5,38,
+11,68129,no,yellow box at the bay exit,bay,no,yes,no,3,16,137,rounded corners
+12,18079,no,room for two or more buses,bay,no,yes,no,1,28,121,kerbed island between bay and lane; stop line drawn in purple; road bends
+13,65309,yes,room for two or more buses,bay,no,no,no,2,18,none,"cross lies out in the road, not at the kerb"
+14,61041,no,room for two or more buses,bay,no,yes,no,2,46,102,
+15,54329,yes,give-way box,bay,yes,no,no,3,13,105,road bends
+16,66349,no,room for two or more buses,bay,no,yes,yes,4,32,129,"crossing lines grey, no code; road bends"
+17,76071,no,bus lane,bay,no,yes,yes,3,31,none,cross lies on the hatched strip between bay and lane
+18,54189,yes,yellow box at the bay exit,bay,no,yes,no,2,17.5,84,"shallow bay in a bend, corners faint"
+19,58539,no,give-way box,bay,yes,no,no,3,19,120,only two short pieces of green line; a second black line closes the bay off
+20,53049,yes,near a limit of the distance to signals,bay,no,yes,yes,5,20,30.5,"kerb not parallel to the lanes, corner at 17.5 m faint; fifth lane is a turning lane"
+21,98021,no,yellow box at the bay exit,bay,no,yes,no,3,16.5,121,
+22,55149,no,yellow box at the bay exit,bay,no,yes,no,2,10,0,stop line at the very end of the way out
+23,44061,yes,give-way box,bay,yes,no,no,3,18,102,
+24,54281,yes,yellow box at the bay exit,bay,no,yes,yes,3,14,47,"yellow box covers all lanes, the bus lane line is broken there, from 3 m before the cross to 29 m after; crossing lines drawn in J"
+25,45019,yes,give-way box,bay,yes,no,no,3,18.5,143,crossing lines only on the far side of the junction; road bends
+26,46541,yes,bus lane,bay,no,no,yes,3,14.5,none,kerbed island between bay and lane
+27,43221,no,yellow box at the bay exit,bay,no,yes,no,2,18,49,crossing lines drawn in J
+28,58241,no,near a limit of the distance to signals,in-lane,no,,no,2,18,28,
+29,62019,yes,room for two or more buses,bay,no,yes,no,2,cannot tell,163,"kerb runs flat from about -50 to 4.5 m while the lane edge curves away, no corner where the deep part starts, about 20 to 35 m; stop line only across the lanes that bear right"
+30,76521,yes,near a limit of the distance to signals,bay,no,no,no,2,18,none,
+31,54271,no,bus lane,in-lane,no,,yes,3,15,none,cross lies 7 m past the front of the outline
+32,55321,no,give-way box,bay,yes,no,no,3,18,none,
+33,17091,yes,near a limit of the distance to signals,bay,no,yes,yes,5,18,30,
+34,83099,no,bus lane,in-lane,no,,yes,3,15.5,none,"shallow recess of about 1.8 m, just under the 2 m rule; outline drawn inside it"
+35,04219,no,near a limit of the distance to signals,bay,no,yes,no,3,15,123,road bends
+36,23519,yes,near a limit of the distance to signals,bay,no,no,no,4,42,164,"way out runs into a side road, kerb returns behind it at about 30 m"
+37,43179,yes,give-way box,bay,yes,no,no,2,14,none,
+38,85059,no,near a limit of the distance to signals,in-lane,no,,no,2,14,102,"crossing lines alone, no stop line; kerb broken by small recesses"
+39,67069,no,give-way box,bay,yes,no,no,3,14.5,none,
+40,01339,no,bus lane,in-lane,no,,yes,4,14.5,none,crossed box lies in the lane next to the bus lane; road leaves the picture at the top
+41,44381,no,give-way box,bay,yes,no,no,3,14,none,third lane is a turning lane; kerbed island between bay and lane
+42,43119,no,bus lane,in-lane,no,,yes,3,20,none,
+43,12071,no,room for two or more buses,bay,no,no,yes,4,32,none,road leaves the picture at the bottom; lanes counted in the right-hand part
+44,05049,yes,near a limit of the distance to signals,in-lane,no,,yes,6,17.5,39,"sixth lane still opening at the cross, about 2 m wide, else 5; crossing lines only on the far side of the junction"
+45,21331,no,yellow box at the bay exit,bay,no,yes,no,3,18,15,crossing lines drawn in J
+46,54359,yes,give-way box,bay,yes,no,no,3,14,none,
+47,28461,yes,yellow box at the bay exit,bay,no,yes,no,2,13.5,8,bay in a bend; crossing lines drawn in J
+48,81031,no,near a limit of the distance to signals,in-lane,no,,yes,4,17.5,49,crossed box in the far lanes
+49,43041,no,yellow box at the bay exit,bay,no,yes,yes,3,33,none,"lane edge curves, bay shallower at its start; a second recess follows at 34 m"
+50,13059,no,near a limit of the distance to signals,bay,no,yes,no,3,14,43,kerbed island between bay and lane; crossing lines drawn in J; road bends
+51,14119,yes,yellow box at the bay exit,bay,no,yes,yes,3,45,129.5,a flyover is drawn over the road; lanes counted at ground level only
+52,80089,no,bus lane,in-lane,no,,yes,5,17,none,"outline drawn in the light brown of N, open and not crossed; bus lane moves out by one lane 10 m after the cross"
+53,60261,yes,room for two or more buses,bay,no,yes,no,4,32.5,77,bus lane line starts only 30 m after the cross; crossing lines grey and only on the far side of the junction
+54,18339,no,room for two or more buses,bay,no,yes,no,2,32,162,road bends
+55,64011,no,bus lane,in-lane,no,,yes,3,9,27.5,outline drawn in orange
+56,01219,no,bus lane,in-lane,no,,yes,4,18.5,43,"cross lies 3 m past the front of the outline; fourth lane still opening at the cross, about 1.5 m wide, else 3"
+57,62241,yes,bus lane,bay,no,yes,yes,3,14,142,kerbed island between bay and lane
+58,67041,yes,room for two or more buses,bay,yes,no,no,3,31,-11.5,stop line and crossing lie inside the way out
+59,14109,no,room for two or more buses,bay,no,yes,no,2,17,none,a ramp is drawn over the bay
+60,76311,no,near a limit of the distance to signals,bay,no,yes,no,2,17.5,27,

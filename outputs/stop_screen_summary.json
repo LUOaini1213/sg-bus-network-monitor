@@ -1,0 +1,441 @@
+{
+ "made_by": "python src/stop_screen.py",
+ "rules_fixed_on": "2026-12-25",
+ "inputs": {
+  "stop_layout.csv": {
+   "sha256": "87f22b620e1b50670f60505f16c5a82dab42d4fc6cece0bc4ea34486013bfb6c",
+   "data": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 20 September 2026"
+  },
+  "stop_demand.csv": {
+   "sha256": "a9284fa83e21aa5b3644551a0f63bdbff9e9a03d3be93ba5b0bf3e8b08905364",
+   "data": "LTA DataMall network of 26 September 2026; passengers of August 2026; traffic speeds of 22 weekday mornings, 16 October to 24 December 2026"
+  },
+  "stop_facts.csv": {
+   "sha256": "7250fa9daf8a0b7c1b5dc31ba360dc9224cba5c4f3b8ff4856819bd6f3618d99",
+   "data": "the same drawings, map and network as the two other tables"
+  },
+  "stop_paint.csv": {
+   "sha256": "902879d401d1cb7141d0e86ac284e380fa6bc095103d3b489ef4fa56abf9b60a",
+   "data": "the same drawings"
+  },
+  "stop_screen_rules.csv": {
+   "sha256": "914054c8f21913bacc1485901fbd57272505cc27cf170d87b09006aa52153f14"
+  },
+  "stop_screen_measures.csv": {
+   "sha256": "a2a5a3beadc528063fafebcf581d7450a7c94f3d8e7cc4c656a89420916a225a"
+  },
+  "stops_with_b_signal_second_hand.csv": {
+   "sha256": "aafc5294bad14571a7668c870d1136e08400aeed7602145c09154ba68296dd4f"
+  },
+  "bus_hub_stops_second_hand.csv": {
+   "sha256": "1411bf3411337cf52ab8fbdbaab02ced40182ba2274cbcdfafab83d4adf0afa8"
+  },
+  "stop_junctions_by_eye.csv": {
+   "sha256": "13e02c90a9c3edad4947fe4051c9d01992cd9b02c1092120f0c3f6810f21f543"
+  },
+  "stop_notes.csv": {
+   "sha256": "557892abd981a412e336aa1f5990adba8955f4f531e6955b93949118be469534"
+  },
+  "stop_capacity_assumptions.csv": {
+   "sha256": "15d7f8c42bbc4561cf0efc062fb1cd20da38216e3d60594103bb45c4cad5a0be"
+  },
+  "stop_full_lookup.csv": {
+   "sha256": "ac55fad886c920700430d1d83f6cbc72de553370c526f4e043fdcf0fcf71d3fe"
+  }
+ },
+ "stops": 5205,
+ "judged": 4969,
+ "left_out": {
+  "LTA's drawings show no kerb at this stop": 156,
+  "bus interchange or terminal": 54,
+  "at least half of the morning buses start or end their trip here": 16,
+  "no public road within 45 m": 9,
+  "not in the bus network of September 2026": 1
+ },
+ "stops_with_a_flag": 2188,
+ "stops_by_number_of_flags": {
+  "0": 2781,
+  "1": 1742,
+  "2": 397,
+  "3": 49,
+  "4": 0
+ },
+ "problems": {
+  "no_help_out": {
+   "problem": "no help to pull out",
+   "yes": 1215,
+   "no": 3548,
+   "cannot tell": 206,
+   "cannot_tell_because": {
+    "a yellow box may belong to a side road": 11,
+    "a yellow box starts just past the way out": 22,
+    "the drawing shows a box or a bus lane that the tables do not count": 23,
+    "OpenStreetMap maps a bus lane": 6,
+    "it is not clear whether the stop is a bay": 144
+   },
+   "more_than_40_buses": 165,
+   "sure": {
+    "clear": 997,
+    "some doubt": 2,
+    "check the data first": 216
+   },
+   "first_ten": [
+    "52129 Blk 29 (Jln Bahagia)",
+    "65221 Blk 303D (Punggol Ctrl)",
+    "75299 Bef Tampines Ave 9 (Tampines Ave 10)",
+    "52071 Trellis Twrs (Jln Toa Payoh)",
+    "46088 Blk 25 (Woodlands Ctr Rd)",
+    "75359 IKEA Tampines/Aft TPE (Tampines Ave 10)",
+    "75369 Bef Tampines Lk (Tampines Ave 10)",
+    "28449 Bef Seventh-Day Advent Ch (Jurong East Ctrl)",
+    "63179 Bef Tai Seng Chr Ch (Yio Chu Kang Rd)",
+    "70281 Tai Seng Stn Exit A/B (Upp Paya Lebar Rd)"
+   ]
+  },
+  "near_signals": {
+   "problem": "too close to signals",
+   "yes": 232,
+   "no": 4563,
+   "cannot tell": 174,
+   "cannot_tell_because": {
+    "two counts of the lane changes, or two kinds of stop, give two answers": 113,
+    "every lane at the junction turns right": 7,
+    "the way out was read as ending inside the junction": 14,
+    "two readings of the stop line give two answers": 1,
+    "signals that may belong to a junction": 10,
+    "the way of some buses is not known": 29
+   },
+   "more_than_40_buses": 65,
+   "sure": {
+    "clear": 89,
+    "some doubt": 81,
+    "check the data first": 62
+   },
+   "first_ten": [
+    "78191 Aft Blk 182 (Pasir Ris St 11)",
+    "03031 Raffles Pl Stn Exit F (Robinson Rd)",
+    "71131 Automobile Megamart (Ubi Ave 2)",
+    "44251 Bt Panjang Stn/Blk 604 (Bt Panjang Rd)",
+    "42259 Aft Upp Bt Timah Rd (Jln Jurong Kechil)",
+    "95091 SAF Ferry Ter (Nicoll Dr)",
+    "54269 Opp Ang Mo Kio Stn (Ang Mo Kio Ave 3)",
+    "18101 5 Sci Pk Dr (Buona Vista Flyover)",
+    "80049 Aft Sims Way (Geylang Rd)",
+    "44931 Blk 643 CP (Senja Close)"
+   ],
+   "with_right_turning_buses": 100,
+   "of_these_bays": 91,
+   "turn_lanes_known": 84,
+   "signals_looked_at_by_eye": {
+    "crossing only": 35,
+    "cannot tell": 10,
+    "junction": 4
+   }
+  },
+  "too_short": {
+   "problem": "too short for its buses",
+   "yes": 488,
+   "no": 3194,
+   "cannot tell": 293,
+   "cannot_tell_because": {
+    "buses may also stand on the tapers": 76,
+    "the room is not known": 215,
+    "how often the stop is full is not known": 2
+   },
+   "more_than_40_buses": 488,
+   "sure": {
+    "clear": 0,
+    "some doubt": 381,
+    "check the data first": 107
+   },
+   "first_ten": [
+    "76191 Blk 401 (Tampines Ave 7)",
+    "76059 Opp Our Tampines Hub (Tampines Ave 5)",
+    "76239 Blk 390 (Tampines Ave 7)",
+    "54241 Blk 700B (Ang Mo Kio Ave 3)",
+    "76231 Opp Blk 390 (Tampines Ave 7)",
+    "59069 Opp Blk 757 (Yishun Ave 2)",
+    "76199 Blk 503 (Tampines Ave 7)",
+    "28211 Bef Jurong East Stn (Jurong Gateway Rd)",
+    "80049 Aft Sims Way (Geylang Rd)",
+    "52129 Blk 29 (Jln Bahagia)"
+   ],
+   "signs": {
+    "strong": 466,
+    "size table": 22
+   },
+   "our_estimate_only": {
+    "stops": 994,
+    "bays": 561,
+    "sure": {
+     "clear": 0,
+     "some doubt": 746,
+     "check the data first": 248
+    },
+    "most_buses_would_find_it_full": 25,
+    "at_the_low_end": {
+     "our_estimate_only": 354,
+     "with_the_sign": 768
+    },
+    "at_the_high_end": {
+     "our_estimate_only": 2012,
+     "with_the_sign": 2498
+    }
+   },
+   "more_if_the_table_is_used_for_stops_in_the_lane": 217
+  },
+  "slow_no_bus_lane": {
+   "problem": "slow traffic, no bus lane",
+   "yes": 748,
+   "no": 3274,
+   "cannot tell": 947,
+   "cannot_tell_because": {
+    "no traffic speeds": 914,
+    "two sources give two numbers of lanes": 21,
+    "OpenStreetMap maps a bus lane": 7,
+    "the drawing shows a bus lane that the tables do not count": 5,
+    "the number of lanes is not known": 0
+   },
+   "more_than_40_buses": 209,
+   "sure": {
+    "clear": 421,
+    "some doubt": 252,
+    "check the data first": 75
+   },
+   "first_ten": [
+    "44131 Blk 26 (Choa Chu Kang Rd)",
+    "28211 Bef Jurong East Stn (Jurong Gateway Rd)",
+    "62071 Bartley Stn Exit A (Bartley Rd)",
+    "28461 Blk 347 (Jurong East Ave 1)",
+    "75131 Bet Blks 701/702 (Tampines Ave 5)",
+    "60099 Bef Lavender St (Bendemeer Rd)",
+    "10169 Tiong Bahru Stn/Plaza (Tiong Bahru Rd)",
+    "15049 Opp Alexandra Retail Ctr (Alexandra Rd)",
+    "76231 Opp Blk 390 (Tampines Ave 7)",
+    "20261 Aft Pandan Gdns (Jurong Town Hall Rd)"
+   ]
+  }
+ },
+ "measures": {
+  "Bus priority box": 697,
+  "Stop in the lane instead of the bay": 616,
+  "Longer stop": 488,
+  "Share the services between two stops": 488,
+  "Bus lane past the stop": 345,
+  "Move the stop": 129,
+  "Yellow box at the bay exit": 123,
+  "Bus goes first at the signals": 89,
+  "Close the gap in the bus lane": 8
+ },
+ "bus_lane_stops_have_at_least": 31.3,
+ "facts_shown_without_a_flag": {
+  "one lane too narrow to pass a standing bus": 670,
+  "of these with a centre line to cross": 524,
+  "pedestrian crossing with signals near the way out": 352,
+  "shallow bay": 205,
+  "bus lane ends just after the stop": 214,
+  "stop just after a junction with signals": 295,
+  "gap in a bus lane": 64
+ },
+ "second_look_at_the_drawings": {
+  "bus priority box": {
+   "in_the_tables": 217,
+   "seen_again": 213
+  },
+  "yellow box beside the way out": {
+   "in_the_tables": 860,
+   "seen_again": 860
+  },
+  "bus lane at the stop": {
+   "in_the_tables": 514,
+   "seen_again": 502
+  }
+ },
+ "checks": {
+  "V1 against the taskforce": {
+   "taskforce_stops": 1600,
+   "yellow_box_counts_as_help": 1215,
+   "yellow_box_ignored": 1963,
+   "cannot_tell": 206,
+   "bays_judged": 2517,
+   "boxes_lta_counted": 340,
+   "boxes_in_the_layer": 233
+  },
+  "V2 bays with a bus priority box against bays without": {
+   "buses_per_h": {
+    "treated": 218,
+    "others": 2299,
+    "median_treated": 29.3,
+    "median_others": 26.2,
+    "auc": 0.558,
+    "ci95": [
+     0.523,
+     0.591
+    ]
+   },
+   "lanes": {
+    "treated": 218,
+    "others": 2299,
+    "median_treated": 3.0,
+    "median_others": 2.0,
+    "auc": 0.518,
+    "ci95": [
+     0.487,
+     0.549
+    ]
+   },
+   "distance_to_signals_m": {
+    "treated": 215,
+    "others": 2071,
+    "median_treated": 131.6,
+    "median_others": 120.0,
+    "auc": 0.515,
+    "ci95": [
+     0.476,
+     0.553
+    ]
+   },
+   "speed_am_kmh": {
+    "treated": 187,
+    "others": 1779,
+    "median_treated": 42.8,
+    "median_others": 41.8,
+    "auc": 0.506,
+    "ci95": [
+     0.467,
+     0.548
+    ]
+   },
+   "speed_limit_kmh": {
+    "treated": 216,
+    "others": 2278,
+    "median_treated": 60.0,
+    "median_others": 60.0,
+    "auc": 0.473,
+    "ci95": [
+     0.445,
+     0.501
+    ]
+   },
+   "boxes_by_speed_limit": {
+    "up_to_60": {
+     "bays": 1988,
+     "with_a_box": 215
+    },
+    "above_60": {
+     "bays": 506,
+     "with_a_box": 1
+    },
+    "not_known": 23
+   }
+  },
+  "V3 stops with a B-signal (second-hand list)": {
+   "listed": 31,
+   "in_the_screen": 31,
+   "flagged_of_listed": {
+    "of": 31,
+    "yes": 9,
+    "share": 0.29,
+    "ci95": [
+     0.161,
+     0.466
+    ]
+   },
+   "flagged_of_listed_with_signals_ahead": {
+    "of": 29,
+    "yes": 9,
+    "share": 0.31,
+    "ci95": [
+     0.173,
+     0.492
+    ]
+   },
+   "flagged_of_all_with_signals_ahead": {
+    "of": 3857,
+    "yes": 232,
+    "share": 0.06,
+    "ci95": [
+     0.053,
+     0.068
+    ]
+   },
+   "of_the_flagged_with_right_turning_buses": 0,
+   "listed_where_the_screen_names_a_b_signal": 0,
+   "missed_by_reason": {
+    "far enough by LTA's distance, buses turn right": 10,
+    "far enough by LTA's distance, no bus turns right in the peaks": 7,
+    "cannot tell": 3,
+    "left out": 1,
+    "no junction with signals found": 1
+   },
+   "missed": {
+    "02061": "The Esplanade: 178 m to the signals, LTA asks for 160 m; buses turn right",
+    "03011": "Fullerton Sq: 649 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
+    "04121": "SMU: 123 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
+    "07539": "Bef Rochor Stn Exit B: 177 m to the signals, LTA asks for 120 m; buses turn right",
+    "08057": "Dhoby Ghaut Stn: 32 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
+    "09023": "Opp Orchard Stn/ION: 41 m to the signals, LTA asks for 40 m; buses turn right",
+    "17181": "Opp Blk 317: 151 m to the signals, LTA asks for 120 m; buses turn right",
+    "17189": "Blk 317: 165 m to the signals, LTA asks for 120 m; buses turn right",
+    "18111": "Fairfield Meth Pr Sch: 148 m to the signals, LTA asks for 120 m; buses turn right",
+    "20109": "Aft Clementi Fire Stn: The way out of the bay was read as ending 6 m past the stop line of the next junction with signals. That cannot be right, so the distance is not known.",
+    "50229": "Opp Blk 104: 154 m to the signals, LTA asks for 80 m; buses turn right",
+    "54229": "Ang Mo Kio Pr Sch: 253 m to the signals, LTA asks for 120 m; buses turn right",
+    "55131": "Blk 612: 326 m to the signals, LTA asks for 30 m; no bus turns right in the peaks",
+    "55171": "Castle Green: left out: LTA's drawings show no kerb at this stop",
+    "63201": "Affinity At Serangoon: 320 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
+    "67081": "Aft Yio Chu Kang Rd: The way out of the bay ends 117 m before the stop line of the next junction with signals. Services 50, 86, 86B, 103, 679 turn right there, about 19 buses an hour, after changing 1 or 3 lanes (3 lanes at the stop and 5 lanes at the junction, where 2 turn right). LTA asks for 80 m or for 160 m; which one holds depends on how many lanes the buses change, and the data give two answers.",
+    "67089": "Bef Fernvale Lane: 184 m to the signals, LTA asks for 120 m; buses turn right",
+    "70131": "Bef Davidson Rd: 74 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
+    "70201": "Opp MacPherson Stn Exit D: no junction with signals found within 600 m",
+    "76191": "Blk 401: The way out of the bay ends 115 m before the stop line of the next junction with signals. Services 15, 15A, 27, 27A, 129, 168 and others turn right there, about 72 buses an hour, after changing 1 or 2 lanes (2 lanes at the stop and 3 lanes at the junction, where 1 turns right). LTA asks for 80 m or for 120 m; which one holds depends on how many lanes the buses change, and the data give two answers.",
+    "76199": "Blk 503: 93 m to the signals, LTA asks for 20 m; no bus turns right in the peaks",
+    "82061": "Eunos Stn/Int: 261 m to the signals, LTA asks for 120 m; buses turn right"
+   }
+  },
+  "V4 long stops (second-hand list)": {
+   "listed": 35,
+   "room_for_3_or_more": 2,
+   "room_for_3_or_more_counting_deep_tapers": 4,
+   "room_not_known": 2,
+   "left_out": 1,
+   "fewer": {
+    "01112": "Opp Bugis Stn Exit C: in-lane, length not known",
+    "01113": "Bugis Stn Exit A: in-lane, 18 m, room for 1",
+    "05013": "Chinatown Stn Exit C: in-lane, 18 m, room for 1",
+    "05022": "Aft Chinatown Stn Exit D: in-lane, 18 m, room for 1",
+    "07031": "Tekka Ctr: in-lane, 28 m, room for 1",
+    "09048": "Orchard Stn/Lucky Plaza: in-lane, 39 m, room for 2",
+    "10169": "Tiong Bahru Stn/Plaza: in-lane, 18 m, room for 1",
+    "11169": "C'wealth Stn Exit B/C: bay, 15 m, room for 1",
+    "17159": "Blk 365: in-lane, length not known",
+    "17239": "NTUC Fairprice: bay, 31 m, room for 2",
+    "43419": "Aft Bt Batok Stn/Blk 628: bay, 36 m, room for 2",
+    "44259": "Blk 183: bay, 42 m, room for 2",
+    "44251": "Bt Panjang Stn/Blk 604: bay, 35 m, room for 2",
+    "46088": "Blk 25: bay, 18 m, room for 1",
+    "59049": "Opp Khatib Stn Exit A: bay, 42 m, room for 2",
+    "63059": "Blk 22: bay, 14 m, room for 1",
+    "66339": "Blk 101: bay, 40 m, room for 2",
+    "71079": "Comfort Driving Ctr: in-lane, 44 m, room for 2",
+    "71091": "Blk 637: in-lane, 40 m, room for 2",
+    "71099": "Blk 311: in-lane, 23 m, room for 1",
+    "72019": "Opp Blk 322: in-lane, 33 m, room for 2",
+    "72069": "Blk 121: bay, 27 m, room for 1",
+    "75051": "Tampines West Stn Exit B: bay, 22 m, room for 1 (bus interchange or terminal)",
+    "76109": "Blk 302: bay, 27 m, room for 1",
+    "76241": "Blk 497D: bay, 33 m, room for 2",
+    "81111": "Paya Lebar Stn Exit B: bay, 13 m, room for 1",
+    "82061": "Eunos Stn/Int: in-lane, 43 m, room for 2",
+    "83101": "Eunos Stn: in-lane, 36 m, room for 2",
+    "84049": "Blk 27: bay, 16 m, room for 1",
+    "84059": "Blk 65: bay, 17 m, room for 1",
+    "85091": "Tanah Merah Stn Exit B: bay, 35 m, room for 2",
+    "85099": "Tanah Merah Stn Exit A: bay, 27 m, room for 1",
+    "92049": "Marine Pde Stn/Parkway Pde: bay, 15 m, room for 1"
+   }
+  }
+ },
+ "site_visits": 0,
+ "result_sha256": "1e564b464788fab3e8026ba33f1c7f5417fc4abf0e48060030dd0a4da0b6c20d"
+}

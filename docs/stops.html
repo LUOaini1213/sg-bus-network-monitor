@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="4,969 street bus stops in Singapore, checked one by one with public data for four problems. A flag asks for a look; it is not a finding.">
+<title>Which bus stops need a look? Singapore Bus Network Monitor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stops.css?v=6535a5fff2">
+</head>
+<body data-view="list" data-index="stops_index.json?v=79e25dcc10" data-map="basemap.json?v=cd04ece84c" data-cards="2187e418f0" data-plans="cae232ea56">
+<a class="skip" href="#panel">Skip to the list of stops</a>
+<header class="top">
+<p class="where"><a href="index.html">Singapore Bus Network Monitor</a></p>
+<h1>Which bus stops need a look?</h1>
+<p class="lead">4,969 street bus stops in Singapore, checked one by one for four possible problems.</p>
+</header>
+<p class="caution"><b>From maps and timetables. A flag asks for a look. No stop has been visited yet.</b> <span>Drawings of September 2026, other data of August to December 2026.</span></p>
+<main>
+<section class="problems" aria-label="Choose a problem">
+<button type="button" class="problem" data-problem="0" aria-pressed="true"><b>1,215</b> <span>No help to pull out</span></button>
+<button type="button" class="problem" data-problem="1" aria-pressed="false"><b>232</b> <span>Too close to signals</span></button>
+<button type="button" class="problem" data-problem="2" aria-pressed="false"><b>488</b> <span>Too short for its buses</span></button>
+<button type="button" class="problem" data-problem="3" aria-pressed="false"><b>748</b> <span>Slow traffic, no bus lane</span></button>
+</section>
+<p class="means" id="means">The stop is a bay. LTA&#x27;s drawings show no bus priority box, no yellow box and no bus lane there, so a bus may have to wait for a gap before it can pull out.</p>
+<form class="tools" id="tools" role="search" aria-label="Find and filter stops">
+<div class="find"><label for="find">Stop code, name or road</label><input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="52361 or Toa Payoh"></div>
+<fieldset id="filters"><legend>Show only</legend>
+<label class="tick"><input type="checkbox" id="many"> <span>more than 40 buses an hour</span></label>
+<label class="tick"><input type="checkbox" id="clear"> <span>no known doubt in the data</span></label></fieldset>
+</form>
+<div class="work">
+<section class="map" aria-label="Map">
+<div class="frame"><canvas id="map" tabindex="0" role="application" aria-label="Map of Singapore with the stops of the list. Arrow keys move it, plus and minus zoom. The list holds the same stops."></canvas>
+<div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">&minus;</button><button type="button" id="all">Whole island</button></div>
+<p class="tip" id="tip" hidden></p><p class="hint" id="hint" hidden></p></div>
+<p class="legend"><span><i class="dot now"></i>stops in the list below or beside</span><span><i class="dot rest"></i>the other stops found</span><span><i class="dot open"></i>the open stop</span></p>
+<p class="credit">Coast: URA Master Plan 2019. Roads: &copy; OpenStreetMap contributors.</p>
+</section>
+<section class="panel" id="panel" tabindex="-1" aria-label="Stops">
+<noscript><p>The list, the map and the cards need JavaScript. The full table is <a href="https://github.com/LUOaini1213/sg-bus-network-monitor/blob/main/outputs/stop_screen.csv">stop_screen.csv</a>.</p></noscript>
+<p class="wait">Loading the stops</p>
+</section>
+</div>
+<section class="about">
+<details><summary>How to read this page</summary>
+<ul><li><b>No help to pull out.</b> The stop is a bay. LTA&#x27;s drawings show no bus priority box, no yellow box and no bus lane there, so a bus may have to wait for a gap before it can pull out.</li><li><b>Too close to signals.</b> After the stop, the next traffic signals at a junction are closer than LTA asks for at a new stop.</li><li><b>Too short for its buses.</b> LTA&#x27;s size table asks for room for more buses than the straight part of the bay has.</li><li><b>Slow traffic, no bus lane.</b> Morning traffic beside the stop is much slower than at night, and there is no bus lane.</li></ul>
+<p>The answer is &ldquo;flag&rdquo; only when the kinder reading of the data says so too. Where two sources disagree and that decides it, the answer is &ldquo;cannot tell&rdquo;. &ldquo;Our estimate only&rdquo; is no flag: LTA's table is satisfied or does not apply, but we estimate that many buses find the stop full.</p>
+<p>&ldquo;Data&rdquo; rates how clear the data are, not whether the problem is real: <b>clear</b>: we found no weak fact behind the flag; <b>some doubt</b>: one or more smaller facts behind the flag are uncertain; <b>check the data first</b>: the flag rests on a fact that may be wrong.</p></details>
+<details><summary>What this page cannot tell</summary>
+<ul>
+<li>Nobody has compared the drawings with the street. No stop has been visited yet.</li>
+<li>Buses are scheduled, not counted. How long buses wait to pull out is not known, and how often a stop is full is an estimate.</li>
+<li>Distances come from drawings and can be off by 10 m, so they are given in whole metres.</li>
+<li>Evening traffic, temporary stops and road works are not covered. Check LTA's notices before a visit.</li>
+<li>LTA's distances are for new stops. An old stop that misses them is not unsafe for that reason.</li>
+<li>The room for buses is the weakest reading: only 2 of 35 stops on a list of long stops came out as long.</li>
+<li>AI agents read 120 of the drawings again by eye, without seeing the answers; at 107 all four answers stayed the same.</li>
+</ul></details>
+<p>Drawings: LTA, September 2026. Timetables: 26 September 2026. Passengers: August 2026. Traffic speeds: 22 weekday mornings, 16 October to 24 December 2026. OpenStreetMap: 20 September 2026.</p>
+<p><a href="https://github.com/LUOaini1213/sg-bus-network-monitor/blob/main/docs/STOP_SCREEN.md">Rules, checks and limits in full</a> &middot; <a href="https://github.com/LUOaini1213/sg-bus-network-monitor/blob/main/outputs/stop_screen.csv">Table of all stops (CSV)</a></p>
+</section>
+</main>
+<footer>
+<p>Contains information from LTA DataMall (bus stops, routes, services, passengers, speeds, Kerb Line and Lane Marking) and from URA, made available under the <a href="https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html">Singapore Open Data Licence 1.0</a>. Roads, turns, speed limits: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Open Database License. A personal project; LTA and URA have not checked or endorsed it.</p>
+</footer>
+<script src="stop_plan.js?v=0f17d76063"></script>
+<script src="stops.js?v=76ed521b14"></script>
+</body>
+</html>

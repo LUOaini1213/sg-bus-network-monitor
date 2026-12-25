@@ -16,6 +16,7 @@ It covers:
 - which stops changed from one month to the next, and why;
 - how many residents can reach a stop within 400 m;
 - which shared corridors are slow enough to screen for bus priority, and how stable that list is from morning to morning;
+- which bus stops have a problem that public data can show, and which measures to consider;
 - how far ahead speed bands can be forecast on the road graph;
 - how accurate the live bus arrival predictions are, and how regular the headways, on three trunk corridors;
 - what public data says about bus safety;
@@ -121,6 +122,21 @@ Checked on 14 October 2026: with one morning the code gave the earlier single-mo
 - **Not covered yet.** A night reference that covers 22:00–midnight needs night jobs that start on time, and the laptop archive is still not on `data-collect`. `python src/priority.py` re-ranks on whatever mornings `data-collect` holds, and `outputs/priority_stability.json` records the agreement for every pair of mornings.
 
 The dates and snapshot counts are stored with a hash of the displayed CSV in `outputs/priority_screen_metadata.json`. The dashboard shows a top-40 map and a top-10 table.
+
+### Which bus stops need a look
+
+`src/stop_screen.py` checks 4,969 street stops one by one with public data: LTA's kerb lines and road markings, schedules, passengers and traffic speeds. It lists measures to consider and what to check on site. A flag asks for a look; no stop has been visited yet. The page [Which bus stops need a look?](https://luoaini1213.github.io/sg-bus-network-monitor/stops.html) shows them on a map, with reasons and a scale drawing for every stop. It also has a form for a site check, which stays in the reader's own browser.
+
+<img src="docs/screenshots/stops_map.png" width="74%" alt="Laptop: map of the stops too close to signals, beside the card of stop 42259 with its scale drawing"> <img src="docs/screenshots/stops_phone.png" width="24%" alt="Phone: the card of stop 42259">
+
+| Problem | Stops flagged | With more than 40 buses an hour |
+|---|---|---|
+| Bay with no bus priority box, yellow box or bus lane in LTA's drawings | 1,215 | 165 |
+| Closer to the signals than LTA asks for at a new stop | 232 | 65 |
+| Bay too short by LTA's own size table | 488 | 488 |
+| Slow morning traffic and no bus lane | 748 | 209 |
+
+An AI agent read 60 of the drawings again without seeing the answers; at 57 all four answers stayed the same. It is the same AI agent that wrote the screen. Another one read 60 harder cases, and there it was 50. These checks say little about paint that was missed: two reviews found such stops, and the rules were changed. Nobody has compared the drawings with the street. The room for buses is the weakest reading: only 2 of 35 stops on a list of long stops came out as long. Results, checks and limits: [`docs/STOP_SCREEN.md`](docs/STOP_SCREEN.md).
 
 ### Short-term speed forecasts
 
@@ -259,7 +275,7 @@ Fare scenarios (Scenarios sheet):
 - **Buses involved per registered bus.** 462 buses were involved in fatal or injury accidents in 2025: **24.6 per 1,000 registered buses** (95% CI 22.4–26.9). The 2017–2019 rate was 25.2, giving a rate ratio of 0.97 (0.88–1.08). The post-COVID rise has returned to the pre-COVID level, not above it.
 - **Fatal involvements.** 18 in 2025 against 14 a year in 2022–2024: rate ratio 1.26 (0.68–2.23). There are too few events to call a change.
 - **Public buses only.** The Taskforce counted 191, 200 and 185 serious collisions in 2022–2024. Per ride, 2024 against 2022 is 0.87 (0.71–1.07). The bus captain was at fault in 45–50% of them.
-- **Exposure gap.** Official bus-km stops in 2014. The 2017 statements imply about 1.19 M bus-km a day, so a public-bus accident rate per bus-km for 2022–2025 cannot be rebuilt from public data.
+- **Exposure gap.** Official bus-km stops in 2014. The 2017 statements imply about 1.19 M bus-km a day. LTA has shown its own accident rates per bus-km for 2022 to March 2026 (0.118 to 0.150 per 100,000 bus-km), but not the counts behind them, so they cannot be recomputed.
 - **Live incidents (DataMall).** 167 distinct incidents were reported from 13 October 21:44 to 14 October 09:40. 124 of them were on expressways, which few bus routes use. Off expressways, 6 of 43 (14%, 95% CI 5–28%) fell on bus-route segments, which make up 23% of non-expressway road length. Nine were accidents, and none was on a bus-route segment. Half a day of data supports no conclusion; the archive grows with the collector.
 
 ## Method
@@ -281,6 +297,8 @@ Fare scenarios (Scenarios sheet):
 | Arrival accuracy | `src/busarrival_analysis.py` | Infers observed arrivals from successive next-bus lists, then reports ETA error by prediction horizon, headway regularity (coefficient of variation), bunching and data quality |
 | Speed cache | `src/speed_cache.py` | One compressed matrix per day of band speeds for the 39,017 links the analyses use; rebuilt only for days whose files changed |
 | Priority by morning | `src/priority_days.py` | The priority rule morning by morning, the median across mornings, and rank stability between mornings |
+| Stop screen | `src/stop_layout.py`, `src/stop_demand.py`, `src/stop_facts.py`, `src/stop_paint.py`, `src/stop_screen.py` | Kerb, paint, buses, speeds and turns at every stop, and a second look at each drawing; four problems, measures to consider and what to check on site |
+| Page of the stop screen | `src/stop_plan.py`, `src/stop_page.py`, `src/stop_visits.py` | `docs/stops.html`: map, card and scale drawing for each stop, site check form; compares site visits with the drawings (none yet) |
 | Forecasts | `src/forecast.py`, `src/forecast_gnn.py`, `src/cloud_inputs.py` | Persistence, historical average, LightGBM and a diffusion graph neural net on the expressway + bus-corridor road graph |
 | Safety | `src/fetch_safety.py`, `src/safety.py` | Accident trends and rates with exact intervals; live incidents against the bus network; writes `docs/BUS_SAFETY_BRIEF.md` |
 | Finance | `src/finance.py`, `src/finance_model.py`, `src/finance_workbook.py` | Fare distance and annual rides from OD, scheduled bus-km, the fare and cost model, and the Excel workbook |
@@ -301,7 +319,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 396 tests, and `tests/mutate.py`, which makes 215 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 1361 tests, and `tests/mutate.py`, which makes 795 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -312,7 +330,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
 - Speed bands describe general traffic. Buses also stop at bus stops.
 - Speed coverage is estimated from matched segment lengths, not a union of road geometry. Band midpoint speeds and the resulting priority scores are screening approximations; the AM sample covers 14 mornings (16 October to 5 November 2026), and the night reference only 00:32–05:00.
 - The finance model's fare-group and transfer shares are 2018–2021 proxies, and monthly and concession passes are not modelled. Its revenue is 17.6% above LTA's restated audited figure, and the README reports that gap rather than tuning it away.
-- Traffic Police bus counts cover all bus types, and there is no public bus-km series after 2014, so public-bus accident rates per bus-km after 2017 cannot be rebuilt.
+- Traffic Police bus counts cover all bus types, and there is no public bus-km series after 2014, so LTA's public-bus accident rates per bus-km after 2017 can be quoted but not recomputed.
 - Bus Arrival publishes predictions only, so observed arrivals are inferred from when a bus leaves the next-bus list or its monitored ETA crosses zero. At a 2-minute cadence each arrival is known to about ±1 minute, which is coarse against the 0–2 minute horizon, and part of that horizon scores the system against its own at-the-stop estimate. Headways and bunching come from these inferred arrivals, not from vehicle logs or the operators' fleet management systems.
 - A surveillance flag with no verified cause is a lead. It becomes a finding when a source or the next month confirms it.
 
@@ -326,6 +344,7 @@ Every output is committed. What a clean clone can regenerate depends on the raw 
 | Bus Arrival accuracy, headways and bunching | `data-collect` branch | Yes, no key. `data-collect` at commit `1aad772` with `--from 2026-10-16 --to 2026-11-06` gives the committed outputs |
 | Bus priority screen | `data-collect` speed bands and `outputs/corridor_links.csv` | Yes, no key. It uses every morning on the checkout; at `1aad772` that is the 14 mornings above |
 | Scheduled buses against live buses | `data-collect` branch | Yes, no key, with the same commit and dates |
+| Stop screen | the three committed stop tables in `outputs/` | Yes, no key. The tables themselves need LTA's map layers, the OpenStreetMap extract and the network database |
 | Forecasts from 23 October on | `data-collect` speed bands and `outputs/corridor_links.csv` as of commit `4d043dd` | Yes, no key; needs PyTorch. With the current link table the 60-buses rule picks fewer road segments. The 14 October result used the laptop archive, which is not published |
 | Finance workbook | the database with the OD files below | The tests rebuild the workbook from the committed tables and evaluate its formulas; `src/finance.py` needs the OD files |
 | Safety brief | the database, `data/reference/safety/` and the incident archive | The reference tables are committed and `src/fetch_safety.py` refreshes them without a key. The live-incident part used the laptop collector's archive of 13–14 October, which is not published |
@@ -349,6 +368,8 @@ git worktree add ../dc 1aad772                      # the data-collect commit th
 python src/busarrival_analysis.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
 python src/schedule_check.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
 python src/cloud_inputs.py ../dc && python src/priority.py   # priority screen on every morning in ../dc
+python src/stop_paint.py && python src/stop_screen.py   # stop screen from the committed stop tables and drawings
+python src/stop_visits.py && python src/stop_page.py   # its public page, docs/stops.html
 python src/forecast.py --cv                         # leave one morning out (or --test-from 2026-10-22 --val-days 1)
 python run_all.py --check                           # the raw inputs the full rebuild still needs
 ```
@@ -367,7 +388,7 @@ python src/forecast.py                              # forecasts
 
 ## Data sources
 
-- LTA DataMall: Bus Routes (pulled 2026-04-22 and 2026-09-26), Bus Services, Bus Stops, Passenger Volume by Bus Stops, Passenger Volume by Origin Destination Bus Stops, Traffic Speed Bands v4.
+- LTA DataMall: Bus Routes (pulled 2026-04-22 and 2026-09-26), Bus Services, Bus Stops, Passenger Volume by Bus Stops, Passenger Volume by Origin Destination Bus Stops, Traffic Speed Bands v4. Map layers of September 2026: Kerb Line, Lane Marking, Bus Stop Location.
 - URA Master Plan 2019 planning area boundaries, subzone boundaries and land use (data.gov.sg).
 - SingStat General Household Survey 2025, table C020123.
 - OpenStreetMap contributors: stop positions, and the walking network via the BBBike extract of 20 September 2026.

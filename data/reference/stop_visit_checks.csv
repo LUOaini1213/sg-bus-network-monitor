@@ -1,0 +1,24 @@
+id,problem,phrase,question,measure
+place,,Make sure this is the place,Is this the right place?,
+distance,near_signals,Pace the distance from,Is it about as long as in the drawing?,Metres you paced
+right_turns,near_signals,watch the buses that turn right,Do they reach the right-turn lane before the stop line?,
+right_turn_lanes,near_signals,"turn right at the stop line: ",Is that number right?,Lanes that turn right
+right_turn_lanes_open,near_signals,"turn right at the stop line; ",Is it more than one lane?,Lanes that turn right
+junction,near_signals,control a junction,Do they control a junction?,
+box_seen,,that the drawing shows beside the way out,Is it there?,
+lane_seen,,that the drawing shows beside the stop,Is there a bus lane at the stop?,
+help,no_help_out,a yellow box or a bus lane beside,Is one of the three there?,
+pull_out,no_help_out,how long each bus waits,Did a bus have to wait for a gap?,Longest wait in seconds
+room,too_short,Pace the straight part,Is it about as long as in the drawing?,Metres you paced
+buses_at_once,too_short,how many buses stand in the bay at once,Did a bus wait behind the bay?,Most buses in the bay at once
+bus_lane,slow_no_bus_lane,Look for bus lane lines,Is there a bus lane?,Lanes you counted
+queue,slow_no_bus_lane,whether the queue reaches the stop,Does the queue reach the stop?,
+depth,,clear of the traffic lane,Is a standing bus clear of the traffic lane?,
+crossing,,Look at the pedestrian crossing,Do its signals hang on an arm over the road?,
+bay_end,,where the bay really ends,Is the way out about that long?,Metres you paced
+lanes,,Count the lanes beside the stop,Is LTA's number right?,Lanes you counted
+box_place,no_help_out,where a bus priority box would lie,Is there a side road or a driveway?,
+shelter,,Look at the shelter,"Does anything speak against a stop in the lane (high roof, poor view)?",
+free_kerb,too_short,Pace the free kerb,Is there free kerb for a longer stop?,Free metres
+new_place,near_signals,Look for a place for a stop,Did you see such a place?,
+behind,too_short,wait behind the stop because it is full,Did a bus wait behind the stop?,Buses that waited

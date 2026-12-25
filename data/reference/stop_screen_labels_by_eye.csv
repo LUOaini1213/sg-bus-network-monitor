@@ -1,0 +1,61 @@
+number,stop,flagged,form,give_way_box,yellow_box,bus_lane,lanes,room_m,line_gap_m,note
+1,67531,yes,bay,no,no,no,2,18,131,a yellow outline is drawn in the mouth of the bay
+2,63289,yes,in-lane,no,,no,2,8.5,45,outline lies ahead of the pole
+3,17201,yes,bay,no,no,no,2,14,none,
+4,84411,no,in-lane,no,,no,2,12.5,none,
+5,23089,yes,bay,no,yes,no,3,14,30,long entry taper
+6,46421,no,in-lane,no,,no,1,17.5,none,zebra crossing ahead
+7,59549,no,in-lane,no,,no,2,18,none,
+8,21471,no,in-lane,no,,no,1,17,none,
+9,84159,yes,in-lane,no,,no,3,15,none,
+10,23311,no,in-lane,no,,no,1,18,none,
+11,28551,no,bay,no,yes,no,1,18,0,
+12,27169,no,bay,no,yes,no,3,18.5,94,
+13,90061,yes,bay,no,yes,no,2,13.5,3,
+14,27531,no,in-lane,no,,no,1,none,none,
+15,45239,no,bay,no,yes,no,2,21,81,
+16,51049,yes,in-lane,no,,yes,3,15,none,
+17,44909,no,cannot tell,no,,no,4,cannot tell,75,kerb steps back into a left-turn lane
+18,76319,yes,bay,no,no,no,2,23.5,107,
+19,24339,no,in-lane,no,,no,4,15.5,none,
+20,78151,yes,bay,no,yes,no,2,16,-2,
+21,95099,yes,bay,no,no,no,2,18,none,
+22,52291,no,in-lane,no,,no,2,18,none,
+23,09022,yes,in-lane,no,,yes,6,36.5,26,
+24,45279,no,in-lane,no,,no,1,17.5,none,
+25,07351,yes,in-lane,no,,no,4,16.5,26,
+26,63191,yes,bay,no,no,no,3,17,none,
+27,40259,yes,bay,no,no,no,3,11,none,on a bend
+28,76341,no,bay,no,yes,no,2,18,0,
+29,28669,yes,in-lane,no,,no,2,18,59,
+30,58079,no,in-lane,no,,no,1,17.5,none,
+31,21611,no,bay,no,yes,no,2,20,1,on a bend
+32,52319,yes,in-lane,no,,no,4,17,59,
+33,76421,no,in-lane,no,,no,1,15,74,stop on an island in front of a lay-by
+34,58261,yes,bay,no,no,no,3,20,91,bay beside a turning lane
+35,66461,yes,bay,no,yes,no,4,14,8,
+36,76211,yes,bay,no,yes,no,2,30,55,
+37,65341,yes,cannot tell,no,,no,2,cannot tell,cannot tell,the cross lies on the median
+38,18081,no,in-lane,no,,no,1,13,none,zebra crossing ahead
+39,25331,no,in-lane,no,,no,1,18.5,none,
+40,46841,no,in-lane,no,,no,1,14.5,152,
+41,21599,yes,bay,no,no,no,2,10.5,12,
+42,24639,no,in-lane,no,,no,1,16,none,
+43,43171,yes,bay,yes,no,no,2,14,none,
+44,66551,no,in-lane,no,,no,3,13,none,
+45,25791,yes,bay,no,no,no,3,18,none,
+46,58131,no,in-lane,no,,no,1,18,none,
+47,16219,yes,bay,no,no,no,2,17.5,112,viaduct beside the road
+48,84651,no,in-lane,no,,no,2,none,108,
+49,16249,yes,bay,no,no,no,3,13,none,
+50,46831,no,in-lane,no,,no,1,14.7,23,
+51,64251,no,in-lane,no,,no,1,none,194,
+52,13209,no,in-lane,no,,no,1,16,none,
+53,52131,yes,bay,no,yes,no,3,11,-3,
+54,50161,yes,in-lane,no,,no,3,17.5,5.5,
+55,55019,yes,bay,no,no,no,2,33,none,
+56,46261,yes,bay,no,no,no,3,14,none,
+57,20169,no,in-lane,no,,no,1,14,157,
+58,73041,no,bay,no,no,no,2,18,none,viaduct over the road
+59,55059,yes,bay,no,yes,no,2,14.5,4.5,
+60,19031,no,bay,no,no,yes,3,32,none,
