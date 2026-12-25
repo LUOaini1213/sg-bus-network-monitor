@@ -303,6 +303,17 @@ def joined(geoms):
     return group
 
 
+def crossed_boxes(geoms):
+    """Which yellow lines make a box with a cross in it: a yellow box drawn with the code of a bus lane (stops 28289 and 28299). Two short lines whose ends touch
+    the same lines cross each other; they and all lines between their four ends are the box. Bus lanes and outlines of stops do not cross."""
+    out = np.zeros(len(geoms), bool); group = joined(geoms); short = shapely.length(geoms) <= BAND
+    for i in np.flatnonzero(short):
+        for j in np.flatnonzero(short[:i] & (group[:i] == group[i])):
+            if shapely.crosses(geoms[i], geoms[j]):
+                out |= shapely.within(geoms, shapely.buffer(shapely.convex_hull(shapely.multilinestrings([geoms[i], geoms[j]])), TOUCH))
+    return out
+
+
 def outlines(geoms, kerb):
     """Which yellow lines of codes L and G outline a stop, for instance the one across the road: together at most 60 m long, they start at a kerb,
     run 1.5 to 5.2 m from it and have at least one end bar square to the long side. (Those of the stop itself come from stop_layout.boxes.)"""
@@ -348,7 +359,8 @@ def kinds(frame, site, mark, number, level, kerb):
             elif c in ("L", "G"):
                 yellow.append(i)
     if yellow:
-        out[np.array(yellow)[outlines(g[yellow], kerb)]] = "s"
+        yellow = np.array(yellow); cross = crossed_boxes(g[yellow]); out[yellow[cross]] = "n"
+        out[yellow[~cross][outlines(g[yellow[~cross]], kerb)]] = "s"
     out[(out != "") & (mark.level[number] != level)] = "o"
     return out
 

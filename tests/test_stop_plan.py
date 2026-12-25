@@ -149,6 +149,12 @@ def test_yellow_paint_along_other_kerbs_and_on_boxes():
     assert kind_of([*box, ("L", [(100, -4), (110, -7.5)]), ("L", [(110, -5.5), (150, -6.5)])]) == ["n", "n", "n", "b"] and kind_of([("N", [(-15, 6.9), (0, 6.9)])]) == ["v"]
 
 
+def test_a_box_with_a_cross_in_it_is_a_yellow_box_whatever_its_code():
+    """As at stops 28289 and 28299, where LTA's layer has the whole box with the code of a bus lane."""
+    ring, one, two = [(100, -7.5), (110, -7.5), (110, 4), (100, 4), (100, -7.5)], [(100, -7.5), (110, 4)], [(100, 4), (105, -1.5), (110, -7.5)]; assert kind_of([("L", ring), ("L", one), ("L", two), ("L", [(110, 0.2), (150, 0.2)])], bay=False) == ["n"] * 3 + ["b"]
+    assert kind_of([("L", ring), ("L", one)], bay=False) == ["b", "b"] and kind_of([("L", [(0, -8.5), (150, -7.5)]), ("L", [(0, -7.5), (150, -8.5)])], bay=False) == ["b", "b"]          # nothing crosses; too long for a box
+
+
 def test_an_outline_that_only_the_layout_rules_see_and_a_line_on_an_island():
     assert kind_of([("G", [(-18, 3.4), (-14, 0.6), (-4, 0.6), (0, 3.4)])], bay=False) == ["s"]                                       # its ends are slanted, not square
     assert kind_of([("G", [(-8, 0.9), (8, 0.9)])], bay=False, island=[(-10, 0.3), (10, 0.3), (10, 0.6), (-10, 0.6), (-10, 0.3)]) == [""]      # beside an island, 2.6 m from the stop's kerb

@@ -209,7 +209,7 @@ def test_search_by_code_name_or_road():
 @js
 def test_the_list_shows_25_at_a_time(made):
     show = lambda n, **o: Page(run_js("P.listHtml(D[0], D[1], D[2])", [quiet(i, flags=[{"problem": 0, "rank": i, "sure": "w", "line": f"line {i}"}]) for i in range(1, n + 1)], made[0], {"problem": 0, "many": 0, "clear": False, "found": "", "page": 0, **o}))
-    p = show(1260, page=1); assert len(p.all("li")) == 25 and [a["href"] for a in p.all("a")][:2] == ["#10026", "#10027"] and "1,260 stops, most buses an hour first." in p.text and "26 to 50 of 1,260" in p.text and [b["data-page"] for b in p.all("button")] == ["0", "2"] and "line 26 Data: one weak fact" in p.text
+    p = show(1260, page=1); assert len(p.all("li")) == 25 and [a["href"] for a in p.all("a")][:2] == ["#10026", "#10027"] and "1,260 stops, most buses an hour first." in p.text and "26 to 50 of 1,260" in p.text and [b["data-page"] for b in p.all("button")] == ["0", "2"] and "line 26 Data: some doubt" in p.text
     assert "disabled" in show(60).all("button")[0] and "disabled" in show(60, page=9).all("button")[1] and "51 to 60 of 60" in show(60, page=9).text and show(25).all("button") == [] and "1 stop with more than 40 buses an hour and clear data, most" in show(1, many=40, clear=True).text
     none = show(0, problem=2, clear=True).text; assert "No stop has clear data." in none and "never rated clear" in none and "never rated clear" not in show(0, problem=2, clear=True, many=40).text and "1 stop matches \u201ctoa\u201d" in show(1, found="toa").text and "Try a five-digit" in show(0, found="x").text and "2 stops match" in show(2, found="toa").text
     assert "10001 Blk 1 Test Rd Flag: no help to pull out" in show(1, found="toa").text
@@ -228,7 +228,7 @@ def card(made, code, what="P.cardHtml(s, c, D[0])"):
 def test_the_card_gives_answers_reasons_measures_and_checks(made):
     p, c = card(made, "52361"), made[1]["523.json"]["52361"]; assert "52361 Blk 1 Lor 6 Toa Payoh Buses go north \u00b7 3 services \u00b7 about 45 buses an hour in the morning peak, about 18 in the evening peak \u00b7 2 lanes this way \u00b7 limit 50 km/h" in p.text
     assert "Three of four problems flagged : no help to pull out, too close to signals and too short for its buses." in p.text and [a["class"] for a in p.all("li") if a.get("class")] == ["flag", "flag", "flag", "no"] and "Slow traffic, no bus lane No flag" in p.text and "Too short for its buses Flag" in p.text
-    for said in (*c["why"], c["doubts"], *(m[1] for m in c["measures"]), *(m[1] for m in c["not"]), *(v[1] for v in c["checks"]), made[0]["against"]["Longer stop"], "Data: one weak fact", "Picked by rules. Nobody has judged them on site.", "Seen on site on 2026-12-28", "3 minutes watched, 3 buses came, 3 had to wait to pull out, 3 could not enter the stop.", "the street agrees. No box and no bus lane", "counted again since this visit"):
+    for said in (*c["why"], c["doubts"], *(m[1] for m in c["measures"]), *(m[1] for m in c["not"]), *(v[1] for v in c["checks"]), made[0]["against"]["Longer stop"], "Data: some doubt", "Picked by rules. Nobody has judged them on site.", "Seen on site on 2026-12-28", "3 minutes watched, 3 buses came, 3 had to wait to pull out, 3 could not enter the stop.", "the street agrees. No box and no bus lane", "counted again since this visit"):
         assert " ".join(said.split()) in p.text, said
     assert p.all("a", href="#visit=52361") and p.all("div", id="plan") and p.all("a", data_back="1") and not p.all("img") and [a["href"] for a in p.all("a") if a["href"].startswith("http")] == ["https://www.openstreetmap.org/?mlat=1.3&mlon=103.8#map=19/1.3/103.8"]
 
@@ -247,7 +247,7 @@ def test_a_measure_shows_what_speaks_against_it_in_general_and_here(made):
 
 @js
 def test_the_card_of_an_estimate_a_quiet_stop_and_one_that_is_left_out(made):
-    e, q, out = card(made, "52371"), card(made, "01012"), card(made, "10009"); assert "Too short for its buses Our estimate only" in e.text and "Also seen: A second-hand list names a signal for buses" in e.text and "Less sure because:" in e.text and "No flag for any of the four problems." in e.text and "Data: one weak fact" in e.text and "Measures to consider" not in e.text
+    e, q, out = card(made, "52371"), card(made, "01012"), card(made, "10009"); assert "Too short for its buses Our estimate only" in e.text and "Also seen: A second-hand list names a signal for buses" in e.text and "Less sure because:" in e.text and "No flag for any of the four problems." in e.text and "Data: some doubt" in e.text and "Measures to consider" not in e.text
     assert "The screen has no question for this stop." in q.text and "Not judged : bus interchange or terminal." in out.text and not out.all("div", id="plan") and " ".join(EVIL.split()) in q.text and not q.all("img") and "Data:" not in q.text
 
 

@@ -34,7 +34,7 @@ def stop(**changes):
              alightings_am_per_bus=1.0, boardings_pm_per_bus=1.0, alightings_pm_per_bus=2.0, volume_flag="none", road_matched_share=0.9,
              speed_am_kmh=40.0, speed_am_q1_kmh=38.0, speed_am_q3_kmh=42.0, speed_night_kmh=48.0,
              full_am_1_berth=0.10, full_am_2_berths=0.02, full_am_3_berths=0.0, full_pm_1_berth=0.08, full_pm_2_berths=0.01, full_pm_3_berths=0.0,
-             signals_by_eye="", note="", note_on="", b_signal_listed="no")
+             signals_by_eye="", note="", note_on="", b_signal_listed="no", long_stop_listed="no", exit_paint=NAN, exit_paint_from_m=NAN, lane_paint="no")
     r.update({f"{what}_{peak}_per_h": 30.0 for what in ("boardings", "alightings") for peak in ("am", "pm")})
     r.update({f"turn_{way}_{peak}_per_h": 20.0 if way == "straight" else 0.0 for way in ("left", "straight", "right", "none", "unknown") for peak in ("am", "pm")})
     assert not set(changes) - set(r), "unknown field"
@@ -78,7 +78,10 @@ def test_stops_left_out_say_why_and_get_no_flag(changes, reason):
     ({"stop_form": "unclear", "bus_lane": "normal"}, "no", "no"),        # help there, bay or not
     ({"osm_bus_lane": "yes"}, "cannot tell", "cannot tell"),             # the other source has a bus lane
     ({"osm_bus_lane": "yes", "exit_box": "yes"}, "no", "cannot tell"),
-    ({"box_past_exit_m": 9.0}, "cannot tell", "yes"), ({"box_past_exit_m": 10.0}, "yes", "yes")])       # a yellow box just past the way out may help as well
+    ({"box_past_exit_m": 9.0}, "cannot tell", "yes"), ({"box_past_exit_m": 10.0}, "yes", "yes"),        # a yellow box just past the way out may help as well
+    ({"exit_paint": "a yellow box"}, "cannot tell", "yes"), ({"exit_paint": "a give-way box"}, "cannot tell", "cannot tell"), ({"exit_paint": "a yellow box; bus lane paint"}, "cannot tell", "cannot tell"),      # the drawing shows what the tables do not count
+    ({"lane_paint": "yes"}, "cannot tell", "cannot tell"), ({"exit_paint": "a yellow box", "exit_box": "yes"}, "no", "yes"), ({"exit_paint": "bus lane paint", "exit_box": "yes"}, "no", "cannot tell"),
+    ({"exit_paint": "a give-way box", "give_way_box": "yes"}, "no", "no"), ({"exit_paint": "a yellow box", "stop_form": "in-lane"}, "no", "no")])
 def test_no_help_to_pull_out(changes, answer, ignoring):
     j = judged(**{"give_way_box": "no", **changes})
     assert (j["no_help_out"], j["no_help_out_ignoring_yellow_box"]) == (answer, ignoring) and bool(j["no_help_out_why"]) == (answer != "no")
@@ -92,6 +95,13 @@ def test_the_reason_is_a_sentence_with_the_numbers():
     assert ss.stops_here(stop(buses_am_per_h=1.2, buses_pm_per_h=1)) == "About 1 bus an hour stops here in the morning peak."
 
 
+def test_paint_that_only_the_drawing_shows_is_named_and_no_measure_repeats_it():
+    j = judged(give_way_box="no", exit_paint="a yellow box; bus lane paint", exit_paint_from_m=-9.0, lane_paint="yes", junction_gap_m=60.0); assert j["no_help_out_why"] == "The stop is a bay set back 3.7 m, so a bus has to pull out into the traffic lane. The drawing shows a yellow box and bus lane paint beside the way out that our reading did not count. Look at this first."
+    assert j["paint_in_drawing"] == "a yellow box beside the way out; bus lane paint beside the way out; bus lane paint beside the stop" and j["measures"] == "" and "no_help_out_sure" not in j
+    assert "a give-way box just past the way out that" in judged(give_way_box="no", exit_paint="a give-way box", exit_paint_from_m=3.0)["no_help_out_why"] and judged(exit_paint="a give-way box")["paint_in_drawing"] == "" == judged(give_way_box="no", exit_box="yes", exit_paint="a yellow box")["paint_in_drawing"]
+    j = judged(give_way_box="no", lane_paint="yes", speed_am_kmh=20.0); assert "The drawing shows bus lane paint beside the way out that our" in j["no_help_out_why"] and j["slow_no_bus_lane_why"].endswith("The drawing shows bus lane paint beside the stop that our reading did not count. Look at this first.") and j["paint_in_drawing"] == "bus lane paint beside the stop"
+
+
 # ---------------------------------------------------------------- too close to the signals
 @pytest.mark.parametrize("form, lanes, need", [("bay", 1, 80), ("bay", 2, 80), ("bay", 3, 120), ("bay", 4, 160), ("bay", 6, 160), ("bay", NAN, 80),
                                                ("in-lane", 2, 40), ("in-lane", 3, 80), ("in-lane", 5, 120)])
@@ -102,7 +112,7 @@ def test_distance_where_buses_turn_right(form, lanes, need):
 
 
 @pytest.mark.parametrize("lanes, approach, right, few, many", [
-    (3, 3, 1, 2, 2), (3, 3, 2, 1, 1), (3, 3, 3, 1, 1), (4, 5, 2, 2, 3), (5, 3, 2, 1, 3), (2, 4, 1, 1, 3), (6, 6, 1, 3, 3), (NAN, 4, 2, 2, 2)])
+    (3, 3, 1, 2, 2), (3, 3, 2, 1, 1), (4, 5, 2, 2, 3), (5, 3, 2, 1, 3), (2, 4, 1, 1, 3), (6, 6, 1, 3, 3), (NAN, 4, 2, 2, 2)])
 def test_lane_changes_by_the_lanes_at_the_stop_and_at_the_junction(lanes, approach, right, few, many):
     """Too close by both counts: yes, with the shorter distance. By one only: cannot tell."""
     base = {**RIGHT, "lanes": float(lanes), "approach_tag": "x", "approach_lanes": float(approach), "right_lanes": float(right)}; assert ss.lane_changes(stop(**base), R) == sorted({few, many})
@@ -116,12 +126,47 @@ def test_the_reason_names_the_lanes_that_were_used():
     assert "about 12 buses an hour, after changing at least 1 lane (3 lanes at the stop and 3 lanes at the junction, where 2 turn right). For a new bay LTA asks for at least 80 m, so this one is 35 m short." in judged(**RIGHT, **two, junction_gap_m=45.0)["near_signals_why"]
     j = judged(**RIGHT, **{**two, "lanes": 4.0, "osm_lanes": 4.0}, junction_gap_m=100.0)
     assert "after changing 1 or 2 lanes (4 lanes at the stop and 3 lanes at the junction, where 2 turn right). LTA asks for 80 m or for 120 m; which one holds depends on how many lanes the buses change, and the data give two answers." in j["near_signals_why"]
-    every = dict(lanes=3.0, osm_lanes=3.0, approach_tag="right|right", approach_lanes=2.0, right_lanes=2.0); j = judged(**RIGHT, **every, junction_gap_m=45.0)
-    assert "about 12 buses an hour. All 2 lanes at the junction turn right, so 1 lane change was counted, the fewest in LTA's table. For a new bay" in j["near_signals_why"] and "every lane at the junction turns right, so these buses may not need to cross any lane." in j["measures_against"]
-    assert "every lane" not in judged(**RIGHT, **two, junction_gap_m=45.0)["measures_against"] and "The one lane at the junction turns right" in judged(**RIGHT, **{**every, "approach_tag": "right", "approach_lanes": 1.0, "right_lanes": 1.0, "lanes": 2.0, "osm_lanes": 2.0}, junction_gap_m=45.0)["near_signals_why"]
-    assert "after changing at least 1 lane (4 lanes at the stop and 2 lanes at the junction, where 2 turn right)" in judged(**RIGHT, **{**every, "lanes": 4.0, "osm_lanes": 4.0}, junction_gap_m=45.0)["near_signals_why"]
     assert "(3 lanes at the junction, where 1 turns right)" in judged(**RIGHT, **LANES, lanes=NAN, junction_gap_m=45.0)["near_signals_why"]
     j = judged(**RIGHT, approach_tag="through|through", approach_lanes=2.0, right_lanes=0.0, lanes=3.0, junction_gap_m=119.0); assert j["near_signals"] == "yes" and "one was assumed" in j["why_not_sure"]       # arrows without a right turn: as if none were mapped
+
+
+EVERY = dict(lanes=3.0, osm_lanes=3.0, approach_tag="right|right", approach_lanes=2.0, right_lanes=2.0)                    # every lane at the junction turns right
+
+
+@pytest.mark.parametrize("changes, gap, answer, need", [
+    ({}, 19.0, "yes", 20), ({}, 20.0, "cannot tell", NAN), ({}, 79.0, "cannot tell", NAN), ({}, 80.0, "no", 80), ({"junction_ways": "straight right"}, 29.0, "yes", 30), ({"junction_ways": "straight right"}, 30.0, "cannot tell", NAN),
+    ({"lanes": 4.0, "osm_lanes": 4.0}, 100.0, "cannot tell", NAN), ({"lanes": NAN, "osm_lanes": NAN}, 79.0, "cannot tell", NAN), ({"lanes": NAN, "osm_lanes": NAN}, 80.0, "no", 80), ({**INLANE, "stop_form": "in-lane"}, 39.0, "cannot tell", NAN), ({"right_lanes": 1.0}, 79.0, "yes", 80)])
+def test_where_every_lane_turns_right_a_bus_may_not_need_to_change(changes, gap, answer, need):
+    """Then LTA's distance for buses that do not turn right holds as well, and yes needs both."""
+    j = judged(**{**RIGHT, **EVERY, **changes, "junction_gap_m": gap}); assert (j["near_signals"], j["design_distance_m"]) == (answer, pytest.approx(need, nan_ok=True)) and ss.lane_changes(stop(**{**RIGHT, **EVERY}), R) == [0, 1]
+    if answer == "cannot tell":
+        assert "All 2 lanes at the junction turn right, so these buses may not need to change lanes. LTA asks for" in j["near_signals_why"] and "two answers" not in j["near_signals_why"] and j["lane_changes"] == 0
+
+
+def test_the_words_for_a_junction_where_every_lane_turns_right():
+    j = judged(**RIGHT, **EVERY, junction_gap_m=15.0); assert "about 12 buses an hour. All 2 lanes at the junction turn right, so these buses may not need to change lanes. For a new bay LTA asks for at least 20 m, so this one is 5 m short." in j["near_signals_why"] and "so these buses may not need to cross any lane." in j["measures_against"]
+    one = {**EVERY, "approach_tag": "right", "approach_lanes": 1.0, "right_lanes": 1.0}; assert "The one lane at the junction turns right, so these buses may not" in judged(**RIGHT, **one, junction_gap_m=45.0)["near_signals_why"] and "LTA asks for 120 m where buses change 2 lanes to turn right, and for 20 m where no bus turns right." in judged(**RIGHT, **one, junction_gap_m=45.0)["near_signals_why"]
+    assert "across the whole carriageway at a bay" in judged(**RIGHT, **EVERY, give_way_box="no", junction_gap_m=79.0)["measures_why"]                            # the yellow box: as for one lane change
+
+
+# ---------------------------------------------------------------- a stop line that was misread
+@pytest.mark.parametrize("gap, answer", [(-4.9, "yes"), (-5.0, "yes"), (-5.1, "cannot tell"), (-28.0, "cannot tell")])
+def test_a_way_out_that_ends_inside_the_junction_was_misread(gap, answer):
+    j = judged(junction_gap_m=gap, give_way_box="no", buses_pm_per_h=45.0); assert j["near_signals"] == answer and [j[f"{p}_sure"] for p in ("no_help_out", "too_short")] == (["clear", "some doubt"] if answer == "yes" else ["check the data first"] * 2)
+    assert ("was read as ending" in j["near_signals_why"]) == (answer != "yes") == ("the end of the bay was misread" in j["why_not_sure"])
+    if gap == -28.0:
+        assert j["near_signals_why"] == "The way out of the bay was read as ending 28 m past the stop line of the next junction with signals. That cannot be right, so the distance is not known."
+        assert judged(**INLANE, junction_gap_m=gap)["near_signals_why"].startswith("The yellow outline of the stop was read as ending 28 m past") and judged(junction_gap_m=gap, front_from="stop position")["near_signals_why"].startswith("The stop pole was read as standing")
+        assert judged(**{**INLANE, "full_am_1_berth": 0.2}, junction_gap_m=gap)["too_short_sure"] == "some doubt"                              # its length was read from the paint
+
+
+@pytest.mark.parametrize("changes, answer, more", [
+    ({"signal_gap_m": 20.0}, "cannot tell", None), ({"signal_gap_m": 19.9}, "yes", "20"), ({"signal_gap_m": 19.9, "signal_ahead_at": "crossing only"}, "yes", None), ({"signal_gap_m": 15.0}, "yes", None), ({"signal_gap_m": 45.0}, "cannot tell", None), ({"signal_gap_m": 45.1}, "yes", None), ({"signal_gap_m": NAN}, "yes", None)])
+def test_two_readings_of_one_stop_line(changes, answer, more):
+    """The two tables put the line of one junction more than 10 m and at most 40 m apart: yes only when both are too near."""
+    j = judged(**{"junction_gap_m": 5.0, **changes}); assert j["near_signals"] == answer and ("Read in another way, the stop line lies" in j["why_not_sure"] + j["near_signals_why"]) == (answer != "yes" or more is not None)
+    assert answer != "cannot tell" or "LTA asks for 20 m. Read in another way, the stop line lies" in j["near_signals_why"] and j["near_signals_why"].endswith("m ahead, which would be enough.")
+    assert more is None or f"the stop line lies {more} m ahead." in j["why_not_sure"] and j["near_signals_sure"] == "some doubt"
 
 
 def test_the_reason_for_cannot_tell_is_the_one_that_comes_first():
@@ -144,11 +189,11 @@ def test_signals_that_only_one_table_takes_for_a_junction():
     assert on(signal_gap_m=29.0, signal_ahead_m=59.0) and not on(signal_gap_m=30.0, signal_ahead_m=60.0) and on(stop_form="in-lane", signal_gap_m=39.0, signal_ahead_m=69.0) and not on(stop_form="in-lane", signal_gap_m=40.0, signal_ahead_m=70.0)
     assert on(signal_ahead_m=51.9) and not on(signal_ahead_m=52.0)                                      # another signal than the one in the facts table
     far = few({**skipped, **RIGHT, "turn_unknown_am_per_h": 4.0}, skipped, skipped, skipped, {}); by_eye = {s: {"decision": d, "ways_out": "straight right"} for s, d in (("10001", "junction"), ("10002", "crossing only"), ("10003", "cannot tell"), ("10005", "junction"))}
-    t = ss.with_looks(far, R, by_eye, {"10002": {"note": "Moved.", "bears_on": "near_signals"}}, ["10004"])
+    t = ss.with_looks(far, R, by_eye, {"10002": {"note": "Moved.", "bears_on": "near_signals"}}, ["10004"], ["10005"])
     assert t.signals_by_eye.tolist() == ["junction", "crossing only", "cannot tell", "not looked at", ""] and t.junction_gap_m.tolist() == [10, 300, 300, 300, 270] and t.junction_ways[0] == "straight right"
-    assert t.note.tolist() == ["", "Moved.", "", "", ""] and t.note_on[1] == "near_signals" and t.b_signal_listed.tolist() == ["no", "no", "no", "yes", "no"]
+    assert t.note.tolist() == ["", "Moved.", "", "", ""] and t.note_on[1] == "near_signals" and t.b_signal_listed.tolist() == ["no", "no", "no", "yes", "no"] and t.long_stop_listed.tolist() == ["no", "no", "no", "no", "yes"]
     j = ss.screen(t, R, ADVICE); assert j.near_signals.tolist() == ["yes", "no", "cannot tell", "cannot tell", "no"] and j.design_distance_m[0] == 30 and "No scheduled bus turns right there" in j.near_signals_why[0]
-    assert "found by eye" in j.why_not_sure[0] and j.near_signals_sure[0] == "one weak fact" and "Traffic signals stand 10 m after the way out, and the drawings do not show" in j.near_signals_why[2] and "nobody has looked yet" in j.near_signals_why[3]
+    assert "found by eye" in j.why_not_sure[0] and j.near_signals_sure[0] == "some doubt" and "Traffic signals stand 10 m after the way out, and the drawings do not show" in j.near_signals_why[2] and "nobody has looked yet" in j.near_signals_why[3]
     assert j.crossing_after_m.fillna(-99).tolist() == [-99, 10, -99, -99, -99] and judged(signals_by_eye="cannot tell", junction_gap_m=NAN)["near_signals"] == "cannot tell" and judged(signals_by_eye="cannot tell", junction_gap_m=5.0)["near_signals"] == "yes"
 
 
@@ -170,6 +215,12 @@ def test_an_unknown_turn_is_no_answer_only_where_it_matters():
     assert judged(**lost, junction_gap_m=50.0)["near_signals"] == "cannot tell" and "It could not be worked out which way about 6 buses an hour go at the junction." in judged(**lost, junction_gap_m=50.0)["near_signals_why"]
     assert judged(**lost, junction_gap_m=80.0)["near_signals"] == "no" and judged(**lost, junction_gap_m=19.0)["near_signals"] == "yes"
     assert judged(**lost, **RIGHT, junction_gap_m=90.0)["near_signals"] == "no" and judged(**lost, stop_form="unclear", junction_gap_m=79.0)["near_signals"] == "cannot tell"
+
+
+def test_distances_are_whole_metres_and_never_hide_a_miss():
+    why = lambda gap, **c: judged(**c, junction_gap_m=gap)["near_signals_why"]; assert "ends 15 m before the stop line" in why(14.5) and "so this one is 5 m short." in why(14.5) and "ends just under 20 m before" in why(19.6) and "so this one is less than 1 m short." in why(19.6)
+    assert "ends about at the stop line of the next junction with signals. No" in why(1.4) == why(-1.4).replace("21 m", "19 m") and "ends 2 m before" in why(1.5) and "ends 2 m past" in why(-1.6) and ss.metres(-0.4) == "0" and ss.length(29.9) == "29"
+    assert "Pace the distance from the end of the way out to the stop line: just under 20 m in the drawing, LTA asks for 20 m." in judged(junction_gap_m=19.6)["check_on_site"]
 
 
 def test_reason_for_the_signals():
@@ -229,10 +280,12 @@ def test_too_short_for_its_buses(changes, answer, signs):
 def test_reason_and_numbers_for_the_room():
     j = judged(buses_pm_per_h=46.0, full_pm_1_berth=0.18, room_m=19.4)
     assert j["too_short_why"] == ("About 46 buses an hour stop here in the evening peak. The straight part of the bay is 19 m long, room for 1 bus. LTA's size table asks for room for 2. "
-                                  "We estimate that 18% of the buses in the evening peak find the stop full, about 8 buses an hour.")
+                                  "We estimate that about 20% of the buses in the evening peak find the stop full, about 8 buses an hour.")
     assert (j["fits_buses"], j["asks_for_buses"], j["finds_full_share"]) == (1, 2, 0.18) and j["finds_full_per_h"] == pytest.approx(8.28)
     j = judged(buses_am_per_h=30.0, full_am_1_berth=0.2, buses_pm_per_h=10.0, full_pm_1_berth=0.3)        # most buses, not the largest share
-    assert j["finds_full_per_h"] == pytest.approx(6.0) and j["finds_full_share"] == 0.3 and "20% of the buses in the morning peak" in j["too_short_why"]
+    assert j["finds_full_per_h"] == pytest.approx(6.0) and j["finds_full_share"] == 0.3 and "about 20% of the buses in the morning peak find the stop full, about 6 buses an hour." in j["too_short_why"]
+    j2 = judged(buses_am_per_h=45.0, full_am_1_berth=0.1, buses_pm_per_h=30.0, full_pm_1_berth=0.42)                                         # two peaks in one paragraph: the second is named with its buses
+    assert "About 45 buses an hour stop here in the morning peak." in j2["too_short_why"] and "about 40% of the buses in the evening peak, when about 30 buses an hour stop here, find the stop full, about 13 buses an hour." in j2["too_short_why"]
     assert math.isnan(judged(**INLANE)["asks_for_buses"]) and j["too_short_why"].startswith("About 30 buses an hour stop here in the morning peak. The straight part of the bay is 18 m long, room for 1 bus. LTA's size table is satisfied. We estimate")
     assert "LTA's size table is for bays only. We estimate" in judged(**INLANE, full_pm_1_berth=0.2)["too_short_why"]
     assert "if buses also stand on the tapers, 2 buses fit." in judged(buses_pm_per_h=40.0, deep_length_m=43.0)["too_short_why"]
@@ -245,10 +298,12 @@ def test_buses_above_what_the_size_table_allows(n, room, above):
 
 def test_an_estimate_that_fills_the_stop_says_that_more_buses_fit():
     for n in (30.0, 45.0):                                                                               # below and above the size table's limit
-        low, high = judged(buses_pm_per_h=n, full_pm_1_berth=0.849), judged(buses_pm_per_h=n, full_pm_1_berth=0.85)
-        assert "We estimate that 85% of the buses" in low["too_short_why"] and low["too_short_sure"] == "one weak fact" and "nearly all the time" not in low["why_not_sure"]
-        assert "By our estimate 1 space could not serve these buses, so more buses probably fit than the drawing suggests." in high["too_short_why"] and "We estimate" not in high["too_short_why"]
-        assert high["too_short_sure"] == "check the data first" and "full nearly all the time, so the room or the estimate must be wrong here" in high["why_not_sure"]
+        low, high = judged(buses_pm_per_h=n, full_pm_1_berth=0.499), judged(buses_pm_per_h=n, full_pm_1_berth=0.5)
+        assert "We estimate that about 50% of the buses" in low["too_short_why"] and low["too_short_sure"] == "some doubt" and "most buses" not in low["why_not_sure"]
+        assert high["too_short_why"].endswith("If only 1 bus fits, as the drawing suggests, we estimate that most buses in the evening peak would find the stop full. Buses use it every day, so probably more fit: count them on site.") and "%" not in high["too_short_why"]
+        assert high["too_short_sure"] == "check the data first" and "By our estimate most buses would find the stop full, so the room or the estimate is probably wrong here." in high["why_not_sure"]
+    j = judged(buses_am_per_h=30.0, full_am_1_berth=0.45, buses_pm_per_h=20.0, full_pm_1_berth=0.6); assert "most buses in the evening peak, when about 20 buses an hour stop here, would find" in j["too_short_why"] and j["finds_full_per_h"] == pytest.approx(13.5)       # the peak with the larger share
+    assert "If only 2 buses fit, as" in judged(room_m=31.0, full_pm_2_berths=0.6)["too_short_why"]
 
 
 # ---------------------------------------------------------------- slow traffic and no bus lane
@@ -258,7 +313,8 @@ def test_an_estimate_that_fills_the_stop_says_that_more_buses_fit():
     ({"speed_am_kmh": NAN}, "cannot tell"), ({"speed_night_kmh": NAN}, "cannot tell"), ({"speed_am_kmh": NAN, "lanes": 1.0, "osm_lanes": 1.0}, "no"),
     ({"speed_am_kmh": 20.0, "lanes": NAN}, "cannot tell"), ({"lanes": NAN}, "no"),
     ({"speed_am_kmh": 20.0, "osm_lanes": 1.0}, "cannot tell"), ({"speed_am_kmh": 20.0, "lanes": 1.0, "osm_lanes": 1.0}, "no"),       # two sources, two answers
-    ({"speed_am_kmh": 20.0, "osm_lanes": NAN}, "yes"), ({"speed_am_kmh": 20.0, "osm_lanes": 3.0}, "yes"), ({"speed_am_kmh": 20.0, "osm_bus_lane": "yes"}, "cannot tell")])
+    ({"speed_am_kmh": 20.0, "osm_lanes": NAN}, "yes"), ({"speed_am_kmh": 20.0, "osm_lanes": 3.0}, "yes"), ({"speed_am_kmh": 20.0, "osm_bus_lane": "yes"}, "cannot tell"),
+    ({"speed_am_kmh": 20.0, "lane_paint": "yes"}, "cannot tell"), ({"speed_am_kmh": 20.0, "lane_paint": "yes", "bus_lane": "normal"}, "no"), ({"lane_paint": "yes"}, "no"), ({"speed_am_kmh": 20.0, "exit_paint": "bus lane paint"}, "yes")])
 def test_slow_traffic_and_no_bus_lane(changes, answer):
     j = judged(**changes); assert j["slow_no_bus_lane"] == answer and bool(j["slow_no_bus_lane_why"]) == (answer != "no")
 
@@ -289,26 +345,26 @@ FLAG = {"no_help_out": {"give_way_box": "no"}, "near_signals": {**RIGHT, **LANES
 
 
 @pytest.mark.parametrize("changes, expected", [
-    ({}, "clear clear one clear"),                                                                        # too short: never better than one weak fact
-    ({"osm_gap_m": 30.1}, "check check check check"), ({"osm_gap_m": 30.0}, "clear clear one clear"), ({"osm_same_carriageway": "no"}, "check check check check"),
-    ({"paint_check": "conflicts"}, "check check check clear"), ({"paint_check": "mixed"}, "one one one clear"), ({"paint_check": "no paint"}, "clear clear one clear"),
-    ({"set_back_m": 2.5}, "check clear check clear"), ({"exit_taper_m": 46.0}, "check check one clear"),
-    ({"junction_seen": "LTA"}, "clear check one clear"), ({"front_from": "stop position"}, "clear one one clear"),
-    ({"right_lanes": NAN}, "clear one one clear"), ({"turn_unknown_am_per_h": 3.0}, "clear one one clear"),
-    ({"junction_gap_m": 70.1}, "clear one one clear"), ({"junction_gap_m": 70.0}, "clear clear one clear"),
-    ({"volume_flag": "surge"}, "clear clear one clear"), ({"road_matched_share": 0.74}, "clear clear one one"),
-    ({"note": "Moved.", "note_on": "near_signals slow_no_bus_lane"}, "clear check one check")])
+    ({}, "clear clear some clear"),                                                                        # too short: never better than some doubt
+    ({"osm_gap_m": 30.1}, "check check check check"), ({"osm_gap_m": 30.0}, "clear clear some clear"), ({"osm_same_carriageway": "no"}, "check check check check"),
+    ({"paint_check": "conflicts"}, "check check check clear"), ({"paint_check": "mixed"}, "some some some clear"), ({"paint_check": "no paint"}, "clear clear some clear"),
+    ({"set_back_m": 2.5}, "check clear check clear"), ({"exit_taper_m": 46.0}, "check check some clear"),
+    ({"junction_seen": "LTA"}, "clear check some clear"), ({"front_from": "stop position"}, "clear some some clear"),
+    ({"right_lanes": NAN}, "clear some some clear"), ({"turn_unknown_am_per_h": 3.0}, "clear some some clear"),
+    ({"junction_gap_m": 70.1}, "clear some some clear"), ({"junction_gap_m": 70.0}, "clear clear some clear"),
+    ({"volume_flag": "surge"}, "clear clear some clear"), ({"road_matched_share": 0.74}, "clear clear some some"),
+    ({"note": "Moved.", "note_on": "near_signals slow_no_bus_lane"}, "clear check some check")])
 def test_how_sure(changes, expected):
     got = [judged(**{**FLAG[p], **changes})[f"{p}_sure"].split()[0] for p in ss.PROBLEMS]
     assert " ".join(got) == expected
 
 
 @pytest.mark.parametrize("changes, sure, said", [
-    ({}, "one", "came out too low at most of them"), ({"volume_flag": "surge"}, "check", "jumped in August 2026"), ({"volume_flag": "drop"}, "check", "fell in August 2026"), ({"volume_flag": "not tested"}, "one", ""),
+    ({}, "some", "came out too low at most of them"), ({"volume_flag": "surge"}, "check", "jumped in August 2026"), ({"volume_flag": "drop"}, "check", "fell in August 2026"), ({"volume_flag": "not tested"}, "some", ""),
     ({"boardings_am_per_bus": 40.1}, "check", "40 passengers per bus"), ({"alightings_am_per_bus": 41.0}, "check", "41 passengers per bus"), ({"boardings_pm_per_bus": 42.0}, "check", "42 passengers"),
-    ({"alightings_pm_per_bus": 43.0}, "check", "43 passengers"), ({"alightings_pm_per_bus": 40.0}, "one", ""),
-    ({"room_m": 28.0}, "one", "count for one more bus"), ({"room_m": 27.9}, "one", ""),
-    ({"deep_length_m": 43.0, "full_pm_2_berths": 0.1}, "check", "read that way 2 buses fit."), ({"deep_length_m": 42.9}, "one", ""), ({"deep_length_m": 43.0, "full_pm_2_berths": 0.15}, "one", ""), ({"deep_length_m": NAN}, "one", "")])
+    ({"alightings_pm_per_bus": 43.0}, "check", "43 passengers"), ({"alightings_pm_per_bus": 40.0}, "some", ""),
+    ({"room_m": 28.0}, "some", "count for one more bus"), ({"room_m": 27.9}, "some", ""),
+    ({"deep_length_m": 43.0, "full_pm_2_berths": 0.1}, "check", "read that way 2 buses fit."), ({"deep_length_m": 42.9}, "some", ""), ({"deep_length_m": 43.0, "full_pm_2_berths": 0.15}, "some", ""), ({"deep_length_m": NAN}, "some", "")])
 def test_how_sure_our_own_estimate_is(changes, sure, said):
     j = judged(**{"full_pm_1_berth": 0.3, **changes}); assert j["too_short"] == "our estimate only" and j["too_short_sure"].split()[0] == sure and said in j["why_not_sure"]
     assert said or not any(w in j["why_not_sure"] for w in ("August", "passengers", "one more bus", "that way"))
@@ -321,9 +377,20 @@ def test_how_sure_where_the_kind_of_stop_or_the_turn_is_not_known():
     j = judged(give_way_box="no", osm_gap_m=80.0, **FLAG["too_short"]); assert j["why_not_sure"].count("80 m apart") == 1 == j["check_on_site"].count("80 m apart")
 
 
+def test_a_long_stop_on_the_second_hand_list_speaks_against_too_short():
+    for changes in ({"buses_pm_per_h": 45.0}, {"full_pm_1_berth": 0.3}):
+        j = judged(**changes, long_stop_listed="yes"); assert j["too_short_sure"] == "check the data first" and "names this as a long stop for several buses" in j["why_not_sure"] and "fan website" not in j["also_seen"] and "fan website" not in judged(**changes)["why_not_sure"]
+    j = judged(long_stop_listed="yes", give_way_box="no"); assert "names this as a long stop" in j["also_seen"] and j["no_help_out_sure"] == "clear"
+
+
+def test_traffic_faster_than_the_limit_may_belong_to_another_road():
+    said = "is above the speed limit of 50 km/h, so the speeds may belong to the road next to it."; j = judged(speed_am_kmh=60.1); assert j["also_seen"] == f"Morning traffic of 60 km/h {said}" and judged(speed_am_kmh=60.0)["also_seen"] == "" == judged(speed_am_kmh=60.1, speed_limit_kmh=NAN)["also_seen"]
+    j = judged(speed_am_kmh=65.0, speed_am_q3_kmh=66.0, speed_night_kmh=80.0); assert (j["slow_no_bus_lane"], j["slow_no_bus_lane_sure"], j["also_seen"]) == ("yes", "check the data first", "") and said in j["why_not_sure"]
+
+
 def test_two_counts_of_the_lanes_that_differ_are_named():
     base = {**RIGHT, "approach_tag": "x", "approach_lanes": 5.0, "right_lanes": 1.0, "junction_gap_m": 119.0}
-    j = judged(**base, lanes=3.0, osm_lanes=4.0); assert (j["near_signals"], j["near_signals_sure"]) == ("yes", "one weak fact") and "LTA's paint shows 3 lanes beside the stop, OpenStreetMap 4." in j["why_not_sure"]
+    j = judged(**base, lanes=3.0, osm_lanes=4.0); assert (j["near_signals"], j["near_signals_sure"]) == ("yes", "some doubt") and "LTA's paint shows 3 lanes beside the stop, OpenStreetMap 4." in j["why_not_sure"]
     j = judged(**base, lanes=3.0, osm_lanes=2.0); assert (j["near_signals"], j["near_signals_sure"]) == ("yes", "check the data first") and "OpenStreetMap 2; with that number the stop would not surely be too close." in j["why_not_sure"]
     assert "The number of lanes at the stop is not known." in judged(**{**base, "junction_gap_m": 50.0}, lanes=NAN)["why_not_sure"]
 
@@ -344,8 +411,8 @@ def test_stop_just_after_a_junction(changes, metres):
 
 
 @pytest.mark.parametrize("changes, gap, text", [
-    ({"signal_gap_m": 4.0}, 4.0, "4 m after the way out."), ({"signal_gap_m": 19.9}, 19.9, "20 m after the way out."), ({"signal_gap_m": 20.0}, 20.0, ""), ({"signal_gap_m": -1.3}, -1.3, "1.3 m before the end of the way out."),
-    ({"signal_gap_m": 0.4}, 0.4, "right at the end of the way out."), ({**INLANE, "signal_gap_m": 4.0}, 4.0, "4 m after the front of the stop."), ({**INLANE, "signal_gap_m": -3.0}, -3.0, "3 m before the front of the stop."),
+    ({"signal_gap_m": 4.0}, 4.0, "4 m after the way out."), ({"signal_gap_m": 19.9}, 19.9, "20 m after the way out."), ({"signal_gap_m": 20.0}, 20.0, ""), ({"signal_gap_m": -1.6}, -1.6, "2 m before the end of the way out."), ({"signal_gap_m": -1.4}, -1.4, "about at the end of the way out."),
+    ({"signal_gap_m": 1.4}, 1.4, "about at the end of the way out."), ({"signal_gap_m": 1.5}, 1.5, "2 m after the way out."), ({**INLANE, "signal_gap_m": 0.0}, 0.0, "about at the front of the stop."), ({**INLANE, "signal_gap_m": 4.0}, 4.0, "4 m after the front of the stop."), ({**INLANE, "signal_gap_m": -3.0}, -3.0, "3 m before the front of the stop."),
     ({"signal_gap_m": 4.0, "junction_gap_m": 14.0}, NAN, ""), ({"signal_gap_m": 4.0, "junction_gap_m": 14.1}, 4.0, "4 m after"), ({"signal_gap_m": 4.0, "junction_gap_m": NAN}, 4.0, "4 m after"), ({"signal_gap_m": NAN}, NAN, ""),
     ({"signal_gap_m": 4.0, "signals_by_eye": "cannot tell"}, NAN, ""), ({"signal_gap_m": 4.0, "signals_by_eye": "crossing only"}, 4.0, "4 m after")])
 def test_a_pedestrian_crossing_at_the_way_out(changes, gap, text):
@@ -353,6 +420,7 @@ def test_a_pedestrian_crossing_at_the_way_out(changes, gap, text):
 
 
 def test_notes_and_the_second_hand_list_are_shown_in_the_row():
+    j = judged(note="Moved.", note_on="no_help_out", give_way_box="no"); assert j["also_seen"] == "" and j["why_not_sure"] == "Moved."                         # said once
     j = judged(note="LTA calls this a temporary stop.", note_on="no_help_out", b_signal_listed="yes"); assert j["also_seen"] == "LTA calls this a temporary stop. A second-hand list names a signal for buses (B-signal) at or near this stop."
     assert judged(note="Moved.", note_on="no_help_out", give_way_box="no")["no_help_out_sure"] == "check the data first" and judged(note="Moved.", note_on="too_short", give_way_box="no")["no_help_out_sure"] == "clear"
 
@@ -382,8 +450,8 @@ def test_yellow_box_at_the_bay_exit(changes, width):
 
 
 def test_no_yellow_box_that_would_reach_a_crossing():
-    assert "Yellow box at the bay exit: it would reach the line painted across the road 1 m before the end of the way out." in judged(give_way_box="no", junction_gap_m=-1.0)["not_suggested"]
-    j = judged(give_way_box="no", junction_gap_m=70.0, signal_gap_m=1.0); assert "box" not in j["measures"] and "Yellow box at the bay exit: it would reach the line painted across the road 1 m after the way out." in j["not_suggested"]
+    assert "Yellow box at the bay exit: it would reach the line painted across the road 2 m before the end of the way out." in judged(give_way_box="no", junction_gap_m=-2.0)["not_suggested"]
+    j = judged(give_way_box="no", junction_gap_m=70.0, signal_gap_m=1.0); assert "box" not in j["measures"] and "Yellow box at the bay exit: it would reach the line painted across the road about at the end of the way out." in j["not_suggested"]
 
 
 @pytest.mark.parametrize("changes, fits", [
@@ -411,12 +479,12 @@ def test_measures_near_the_signals():
     assert "The bus would leave about 80 m before the stop line, and for a stop in the lane LTA asks for 80 m." in j["measures_why"] and "about 60 m further back" in j["measures_why"]
     j = judged(**RIGHT, lanes=3.0, junction_gap_m=45.0); assert "Stop in the lane" not in j["measures"] and "about 65 m before the stop line, and LTA asks for 80 m there." in j["not_suggested"]
     j = judged(**INLANE, junction_gap_m=5.0); assert j["measures"] == "Move the stop"                       # nobody turns right, and there is no bay
-    j = judged(**INLANE, junction_gap_m=10.1); assert j["measures"] == "" and j["not_suggested"] == "Move the stop: only 9.9 m are missing, which is within the reading error." and judged(**INLANE, junction_gap_m=10.0)["measures"] == "Move the stop"
+    j = judged(**INLANE, junction_gap_m=10.1); assert j["measures"] == "" and j["not_suggested"] == "Move the stop: less than 10 m are missing, which is within the reading error." and judged(**INLANE, junction_gap_m=10.0)["measures"] == "Move the stop"
     listed = judged(**RIGHT, junction_gap_m=45.0, b_signal_listed="yes")["measures_against"]; assert "A second-hand list already names a B-signal at or near this stop: find out which buses it serves." in listed and "second-hand" not in judged(**RIGHT, junction_gap_m=45.0)["measures_against"]
 
 
 def test_measures_for_the_room():
-    j = judged(buses_pm_per_h=46.0); assert j["measures"].split("; ") == ["Longer stop", "Share the services between two stops"] and "asks for room for 2 buses, which takes about 32 m of straight kerb. Today it is 18 m." in j["measures_why"]
+    j = judged(buses_pm_per_h=46.0); assert j["measures"].split("; ") == ["Longer stop", "Share the services between two stops"] and "asks for room for 2 buses, which takes about 32 m of straight kerb. Today the straight part is 18 m." in j["measures_why"] and "3 services share room for 1 bus." in j["measures_why"]
     assert "two bays 10 m apart, for 2 and 2 buses" in judged(buses_pm_per_h=85.0)["measures_why"] and "for 2 and 3 buses" in judged(buses_pm_per_h=105.0)["measures_why"] and "Share" not in judged(buses_pm_per_h=46.0, services=1.0)["measures"]
     j = judged(full_pm_1_berth=0.5); assert j["too_short"] == "our estimate only" and j["measures"] == j["not_suggested"] == ""             # our own estimate suggests nothing
     j = judged(full_pm_1_berth=0.5, give_way_box="no"); assert "Give-way box" in j["measures"] and "Longer stop" not in j["measures"] and "Share" not in j["measures"]
@@ -443,23 +511,33 @@ def todo(**changes):
 def test_checks_on_site_are_numbered_and_at_most_five():
     everything = dict(give_way_box="no", **RIGHT, **LANES, junction_gap_m=60.0, signal_gap_m=5.0, buses_pm_per_h=46.0, speed_am_kmh=20.0, speed_am_q3_kmh=22.0, lanes=3.0, set_back_m=2.1, osm_gap_m=45.0, exit_taper_m=50.0)
     t = todo(**everything); assert [x[:2] for x in t] == ["1.", "2.", "3.", "4.", "5."] and "LTA's pole and OpenStreetMap's stop are 45 m apart" in t[0] and "60 m in the drawing, LTA asks for 120 m." in t[1]
-    assert "Look for a give-way box, a yellow box or a bus lane" in t[2] and "18 m in the drawing, room for 1 bus; 30 m would count as 2." in t[3] and "Look for bus lane lines and signs: the drawings show none. Count the lanes: 3 in the drawing." in t[4]
+    assert "Look for a give-way box, a yellow box or a bus lane" in t[2] and "18 m in the drawing, room for 1 bus. From 30 m on, 2 buses fit." in t[3] and "Look for bus lane lines and signs: the drawings show none. Count the lanes: 3 in the drawing." in t[4]
     assert judged(osm_gap_m=45.0)["check_on_site"] == "" and todo(full_pm_1_berth=0.2, osm_gap_m=45.0)[0].startswith("1. Make sure this is the place")             # nothing to check where nothing is flagged
-    assert ss.numbered([(2, "B."), (1, "A."), (2, "C.")], most=2) == "1. A. 2. B."
+    assert ss.numbered(ss.most_telling([(2, "B.", True), (1, "A.", False), (2, "C.", False)], most=2)) == "1. A. 2. B."
 
 
 def test_each_check_on_site_has_its_reason_and_its_figure():
     said = lambda **c: " ".join(todo(**c)); bay = dict(give_way_box="no")
-    assert todo(**bay) == ["1. Look for a give-way box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.", "2. In the morning peak, time for 15 minutes how long each bus waits before it can pull out; about 5 buses should come.",
+    assert todo(**bay) == ["1. Look for a give-way box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.", "2. In 15 minutes, time how long each bus waits before it can pull out; about 5 buses should come.",
                            "3. Look for side roads and driveways along the first 20 m of the way out, where a give-way box would lie.", "4. Look at the shelter and along the road: is it a high roof, and can drivers see a standing bus in time?"]
-    assert "Measure how deep the bay is: 2.1 m in the drawing; a bus is up to 2.6 m wide." in said(**bay, set_back_m=2.1) and "crossing 5 m after the way out: do its signals hang on an arm over the road?" in said(**bay, signal_gap_m=5.0)
+    assert "From the footpath, see whether a standing bus is clear of the traffic lane: the bay is 2.1 m deep in the drawing, and a bus is up to 2.6 m wide." in said(**bay, set_back_m=2.1) and "crossing 5 m after the way out: do its signals hang on an arm over the road?" in said(**bay, signal_gap_m=5.0)
     assert "Count the lanes beside the stop: 2 by LTA's paint, 3 in OpenStreetMap." in said(**bay, osm_lanes=3.0) and "way out was read as 46 m long." in said(**bay, exit_taper_m=46.0) and "on different roads." in said(**bay, osm_same_carriageway="no", osm_gap_m=NAN)
-    near = {**RIGHT, "junction_gap_m": 45.0}; assert "Count the lanes that turn right at the stop line: 1 of 3 in OpenStreetMap." in said(**near, **LANES) and "the map does not say." in said(**near) and "Watch the buses that turn right for 15 minutes in the peak (about 3 buses should come)" in said(**near)
+    near = {**RIGHT, "junction_gap_m": 45.0}; assert "Count the lanes that turn right at the stop line: 1 of 3 in OpenStreetMap." in said(**near, **LANES) and "the map does not say." in said(**near) and "In 15 minutes, watch the buses that turn right (about 3 buses should come)" in said(**near)
     assert ss.quarter(2.9) == "fewer than 1 bus" and ss.quarter(3.0) == "about 1 bus" and ss.quarter(8.0) == "about 2 buses"
     assert "the front of the yellow outline to the stop line: 5 m in the drawing" in said(**INLANE, junction_gap_m=5.0) and "in the drawing the line lies 4 m before that end, LTA asks for 80 m." in said(**{**near, "junction_gap_m": -4.0})
     assert "from the stop pole to" in said(**near, front_from="stop position") and "do not agree" in said(**near, junction_seen="LTA") and "do not agree" in said(junction_gap_m=5.0, signals_by_eye="junction") and "do not agree" not in said(**near)
-    assert "In the evening peak, watch for 15 minutes" in said(buses_pm_per_h=46.0) and "Pace the free kerb" in said(buses_pm_per_h=46.0) and "see whether the queue reaches the stop" in said(speed_am_kmh=20.0, speed_am_q3_kmh=22.0) and "Look for a place" in said(**near)
-    assert said(full_pm_1_berth=0.5) == "1. In the morning peak, count for 15 minutes how many buses wait behind the stop because it is full: our estimate is about 2 buses." and "nearly all, which is hard to believe." in said(full_pm_1_berth=0.9)
+    assert "In 15 minutes, watch how many buses stand in the bay at once: does one wait behind it?" in said(buses_pm_per_h=46.0) and "Pace the free kerb" in said(buses_pm_per_h=46.0) and "see whether the queue reaches the stop" in said(speed_am_kmh=20.0, speed_am_q3_kmh=22.0) and "Look for a place" in said(**near)
+    assert said(full_pm_1_berth=0.4) == "1. In 15 minutes, count the buses that wait behind the stop because it is full: our estimate is about 2 buses." and "our estimate says most of them, so probably more fit." in said(full_pm_1_berth=0.5)
+
+
+def test_all_counts_of_a_stop_belong_to_one_peak_and_one_watch():
+    """Traffic speeds are of the morning, the estimate has a peak of its own, and so have the buses that turn right."""
+    when = lambda **c: judged(**c)["visit"]; slow = {"speed_am_kmh": 20.0, "speed_am_q3_kmh": 22.0}
+    assert when(give_way_box="no") == "About 25 minutes, on a weekday between 07:30 and 08:30." and "between 17:00 and 19:00" in when(give_way_box="no", buses_pm_per_h=21.0) and when() == ""          # three other checks: 15 + 9 minutes
+    assert "07:30" in when(give_way_box="no", buses_pm_per_h=30.0, **slow) and "about 5 buses should come" in " ".join(todo(give_way_box="no", buses_pm_per_h=30.0, **slow)) and "about 8 buses should come" in " ".join(todo(give_way_box="no", buses_pm_per_h=30.0))
+    assert "17:00" in when(full_pm_1_berth=0.3) and "07:30" in when(buses_am_per_h=45.0) and "17:00" in when(buses_am_per_h=45.0, full_pm_1_berth=0.4) and "about 10 buses should come" in " ".join(todo(give_way_box="no", buses_am_per_h=60.0, buses_pm_per_h=40.0, full_pm_1_berth=0.3))
+    turn = {**RIGHT, "junction_gap_m": 30.0}; assert "07:30" in when(**turn) and "17:00" in when(**{**turn, "turn_right_pm_per_h": 13.0}) and "about 3 buses should come" in " ".join(todo(**{**turn, "turn_right_pm_per_h": 13.0})) and "07:30" in when(**{**turn, "turn_right_pm_per_h": 13.0}, give_way_box="no")
+    assert when(**INLANE, junction_gap_m=5.0) == "About 10 minutes, at any time of day." and when(full_pm_1_berth=0.3) == "About 15 minutes, on a weekday between 17:00 and 19:00." and "17:00" in when(**{**turn, "turn_right_am_per_h": 0.0, "turn_right_pm_per_h": 0.0, "buses_pm_per_h": 21.0})
 
 
 # ---------------------------------------------------------------- order, checks, counts
@@ -515,6 +593,7 @@ def test_right_turning_buses_are_counted_only_at_flagged_stops_of_the_list():
 def test_every_cannot_tell_has_its_reason_counted():
     rows = few({"give_way_box": "no", "exit_box": "unknown"}, {"give_way_box": "no", "box_past_exit_m": 1.0}, {"give_way_box": "no", "osm_bus_lane": "yes"}, {"stop_form": "unclear", "give_way_box": "no"},
                {**RIGHT, "lanes": 3.0, "osm_lanes": 3.0, "approach_lanes": 4.0, "right_lanes": 2.0, "junction_gap_m": 100.0}, {"signals_by_eye": "cannot tell"}, {"turn_unknown_am_per_h": 5.0, "junction_gap_m": 50.0},
+               {**RIGHT, **EVERY, "junction_gap_m": 50.0}, {"junction_gap_m": -9.0}, {"junction_gap_m": 5.0, "signal_gap_m": 30.0}, {"give_way_box": "no", "exit_paint": "a yellow box"}, {"speed_am_kmh": 20.0, "lane_paint": "yes"},
                {"buses_pm_per_h": 40.0, "deep_length_m": 50.0}, {"room_m": NAN, "full_am_1_berth": 0.3}, {"full_am_1_berth": NAN}, {"speed_am_kmh": NAN}, {"speed_am_kmh": 20.0, "osm_lanes": 1.0}, {"speed_am_kmh": 20.0, "osm_bus_lane": "yes"}, {"speed_am_kmh": 20.0, "lanes": NAN})
     P = ss.summary(ss.tidy(ss.screen(rows, R, ADVICE)), rows, R, [], [], {})["problems"]; assert all(set(v["cannot_tell_because"].values()) == {1} and sum(v["cannot_tell_because"].values()) == v["cannot tell"] for v in P.values())
 
@@ -523,7 +602,7 @@ def test_more_than_40_buses_and_our_own_estimate_are_counted_apart():
     rows = few({"give_way_box": "no", "buses_am_per_h": 40.0, "room_m": 30.0}, {"give_way_box": "no", "buses_am_per_h": 40.1, "room_m": 30.0}, {"full_pm_1_berth": 0.2}, {**INLANE, "full_pm_1_berth": 0.9}, {"buses_am_per_h": 41.0, "full_pm_1_berth": 0.3})
     s = ss.summary(ss.tidy(ss.screen(rows, R, ADVICE)), rows, R, [], [], {}); a, c = s["problems"]["no_help_out"], s["problems"]["too_short"]
     assert (a["yes"], a["more_than_40_buses"], c["yes"], c["more_than_40_buses"], c["no"]) == (2, 1, 1, 1, 2) and s["stops_with_a_flag"] == 3
-    e = c["our_estimate_only"]; assert (e["stops"], e["bays"], e["spaces_in_use_nearly_all_the_time"]) == (2, 1, 1) and e["sure"] == {"clear": 0, "one weak fact": 1, "check the data first": 1} and c["signs"] == {"strong": 1}
+    e = c["our_estimate_only"]; assert (e["stops"], e["bays"], e["most_buses_would_find_it_full"]) == (2, 1, 1) and e["sure"] == {"clear": 0, "some doubt": 1, "check the data first": 1} and c["signs"] == {"strong": 1}
 
 
 def test_the_range_of_our_estimate_comes_from_the_ends_of_the_assumptions():
@@ -563,6 +642,9 @@ def test_measures_file_matches_the_code():
     assert all(against and check for against, check in ADVICE.values())
 
 
+SECOND_LOOK = ["stop", "exit_paint", "exit_paint_from_m", "lane_paint"]
+
+
 def test_copies_of_the_tables_hold_only_known_columns():
     import stop_demand
     assert set(ss.LAYOUT) - {"lat", "lon", "deep_length_m"} <= set(sl.COLUMNS) and set(ss.FACTS) <= set(sf.COLUMNS) and set(ss.DEMAND) - {"stop"} <= set(stop_demand.COLUMNS)
@@ -573,6 +655,7 @@ def test_from_the_full_tables_to_the_results(tmp_path):
     rows = few({"give_way_box": "no"}, {**RIGHT, "junction_gap_m": 30.0}); full = tmp_path / "full"; out = tmp_path / "out"; full.mkdir(); out.mkdir()
     rows.assign(x=29000.0, y=31000.0, lta_x=0.0, lta_y=0.0).assign(x=[29000.0, NAN], lta_x=[0.0, 30000.0], y=[31000.0, NAN], lta_y=[0.0, 32000.0]).drop(columns=["lat", "lon"]).to_csv(full / "stops_geo.csv", index=False)
     rows.to_csv(full / "stops_extra.csv", index=False); rows.rename(columns={"stop": "stop_code"}).to_csv(full / "stops_traffic.csv", index=False)
+    rows[["stop"]].assign(exit_paint=["", "a yellow box"], exit_paint_from_m=[NAN, -3.0], lane_paint="no").to_csv(out / ss.PAINT, index=False)
     s = ss.main(["--tables", str(full), "--out", str(out)]); t = ss.read(out / "stop_screen.csv")
     assert t.no_help_out.tolist() == ["yes", "no"] and t.near_signals.tolist() == ["no", "yes"] and s["stops"] == 2
     assert ss.read(out / "stop_layout.csv").deep_length_m.tolist() == [18.0, 18.0]                    # the layout table calls it room_m
@@ -582,7 +665,7 @@ def test_from_the_full_tables_to_the_results(tmp_path):
 
 
 def test_tables_must_fit_together(tmp_path):
-    rows = few({}, {}); [rows[c].to_csv(tmp_path / n, index=False) for n, (_, c) in ss.TABLES.items()]; assert len(ss.join_tables(tmp_path)) == 2
+    rows = few({}, {}); [rows[c].to_csv(tmp_path / n, index=False) for n, (_, c) in ss.TABLES.items()]; rows[SECOND_LOOK].to_csv(tmp_path / ss.PAINT, index=False); assert len(ss.join_tables(tmp_path)) == 2
     pd.concat([rows, rows])[ss.DEMAND].to_csv(tmp_path / "stop_demand.csv", index=False)
     with pytest.raises(ValueError, match="twice"):
         ss.join_tables(tmp_path)
@@ -672,7 +755,7 @@ def test_the_key_is_joined_to_the_labels_only_when_asked(tmp_path):
 
 def test_draw_writes_an_empty_sheet_without_codes_and_the_key_elsewhere(tmp_path, monkeypatch):
     rows = pd.DataFrame([stop(stop=f"{20000 + i}", **([{}, {"exit_box": "yes"}, {"bus_lane": "normal"}, {"room_m": 31.0}, {"junction_gap_m": 25.0}][i % 5])) for i in range(150)]); tables = tmp_path / "tables"; tables.mkdir()
-    [rows[c].to_csv(tables / n, index=False) for n, (_, c) in ss.TABLES.items()]; ss.tidy(ss.screen(rows, R, ADVICE)).to_csv(tables / "stop_screen.csv", index=False); rows.assign(x=1.0, y=2.0, heading_deg=90.0).to_csv(tables / "geo.csv", index=False)
+    [rows[c].to_csv(tables / n, index=False) for n, (_, c) in ss.TABLES.items()]; rows[SECOND_LOOK].to_csv(tables / ss.PAINT, index=False); ss.tidy(ss.screen(rows, R, ADVICE)).to_csv(tables / "stop_screen.csv", index=False); rows.assign(x=1.0, y=2.0, heading_deg=90.0).to_csv(tables / "geo.csv", index=False)
     drawn = []; monkeypatch.setattr(sc.lc, "load", lambda a: {}); monkeypatch.setattr(sc, "sheets", lambda layers, items, folder: drawn.extend(items) or ["one"])
     sc.main(["draw", "--second", "--folder", str(tmp_path / "v"), "--key-folder", str(tmp_path / "k"), "--tables", str(tables), "--layout", str(tables / "geo.csv")])
     assert sorted(f.name for f in (tmp_path / "v").iterdir()) == ["labelling_rules.txt", "labels.csv"] and [f.name for f in (tmp_path / "k").iterdir()] == [sc.KEY] and [d[0] for d in drawn] == list(range(1, 61))

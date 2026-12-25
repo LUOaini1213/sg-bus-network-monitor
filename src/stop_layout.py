@@ -70,7 +70,10 @@ STN = np.arange(LO, HI + 1).astype(float)
 BOX_CODES = {"S", "L", "G"}                                                       # yellow lines used for box outlines
 LANE_CODES = {"B", "B1", "B2", "C", "A", "A5", "L", "Q", "Q1", "Q2", "A1", "A6"}   # lines between two lanes
 BUS_LANE = {"L": "normal", "A1": "normal", "Q": "full-day", "Q1": "full-day", "Q2": "full-day", "A6": "full-day"}
-BROKEN = {"A1", "A6", "Q2"}
+GUIDE = "A3"                       # bus lane guide line for emerging traffic: a normal bus lane, but only together with another bus lane code
+BROKEN = {"A1", GUIDE, "A6", "Q2"}
+RUNS_ON = 3.0                      # a yellow line that runs on more than this many metres past a stop outline of code S is a bus lane line that touches it, not a
+                                   # part of the outline. This and GUIDE: 25 December 2026, after a review found bus lanes at 83101, 05069 and 60159 that were read as none
 USED_TAGS = ("highway", "name", "lanes", "lanes:forward", "busway:left", "lanes:bus", "bus:lanes")
 ROAD_TYPES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service",
               "living_street", "busway", "bus_guideway", "road"}
@@ -808,7 +811,8 @@ def boxes(code, lines, left, touch=0.8):
         p = [part[i] for i in range(len(part)) if group[i] == g]; x = np.concatenate([q[1] for q in p]); off = np.concatenate([q[3] for q in p])
         size = np.ptp(x); codes = [code[q[0]] for q in p]; one = "S" if "S" in codes else max(set(codes), key=codes.count)
         own = np.concatenate([q[1] for q, c in zip(p, codes) if c == one]); own = own if np.ptp(own) >= 5 else x    # not a yellow line that touches it
-        box = {"src": [int(q[0]) for q in p], "code": one, "from": float(own.min()), "to": float(own.max())}
+        a, b = float(own.min()), float(own.max()); inside = [one != "S" or c == "S" or q[1].min() >= a - RUNS_ON and q[1].max() <= b + RUNS_ON for q, c in zip(p, codes)]
+        box = {"src": [int(q[0]) for q, k in zip(p, inside) if k], "code": one, "from": a, "to": b}
         deep = np.nanpercentile(off, 90); side = len(np.unique(np.round(x[off >= 0.55 * deep]))) / max(size, 1)
         if np.nanmin(off) <= 1.5 and deep >= (1.0 if one == "S" else 1.8) and size >= 5 and side >= 0.5:
             out.append(box)
@@ -872,22 +876,24 @@ def count_lanes(cross, left, right, two_way, long_enough, skip=(), first=-25, la
 def bus_lane(cross, left, skip=(), window=BUS_LANE_WINDOW):
     """Bus lane beside the left edge: its kind at the stop, solid or broken there, where it starts and ends.
 
-    Codes L, Q, Q1 (solid) and A1, A6, Q2 (broken: other traffic may enter to turn), 2.3 to 5.4 m from the left edge.
+    Codes L, Q, Q1 (solid) and A1, A3, A6, Q2 (broken: other traffic may enter to turn), 2.3 to 5.4 m from the left edge. A3 alone,
+    the guide line for traffic from a side road, is not taken for a bus lane.
     A full-day lane is drawn as a yellow line and a red one side by side, so a red line decides.
     The same code L is also used for bus boxes and for the yellow band on the platform kerb; those are left out.
     """
     out = {"bus_lane": "none", "bus_lane_line": "", "bus_lane_starts_m": np.nan, "bus_lane_ends_m": np.nan}
     off = left[cross["q"] - LO] - cross["d"]
-    keep = np.isin(cross["code"], list(BUS_LANE)) & ~np.isin(cross["src"], list(skip)) & (off >= 2.3) & (off <= 5.4)
+    keep = np.isin(cross["code"], [*BUS_LANE, GUIDE]) & ~np.isin(cross["src"], list(skip)) & (off >= 2.3) & (off <= 5.4)
     own, n = np.unique(cross["src"][keep], return_counts=True)       # lines that run beside the left edge for 8 m or more
     keep = np.isin(cross["src"], own[n >= 8]); q, code = cross["q"][keep], cross["code"][keep]; i = np.unique(q)
     if not len(i):
         return out
     cut = np.flatnonzero(np.diff(i) > 15); runs = [(int(a), int(b)) for a, b in zip(i[np.r_[0, cut + 1]], i[np.r_[cut, len(i) - 1]]) if b - a >= 8]
+    runs = [(a, b) for a, b in runs if (code[(q >= a) & (q <= b)] != GUIDE).any()]
     gap = [max(a, -12 - b, 0) for a, b in runs]
     if not runs or min(gap) > window:
         return out
-    a, b = runs[int(np.argmin(gap))]; on = (q >= a) & (q <= b); red = np.array([BUS_LANE[c] == "full-day" for c in code[on]])
+    a, b = runs[int(np.argmin(gap))]; on = (q >= a) & (q <= b); red = np.array([BUS_LANE.get(c) == "full-day" for c in code[on]])
     kind = "full-day" if len(np.unique(q[on][red])) >= 0.3 * len(np.unique(q[on])) else "normal"
     if min(gap) <= 3:
         here = code[on & (q >= -15) & (q <= 3)]; here = here if len(here) else code[on]

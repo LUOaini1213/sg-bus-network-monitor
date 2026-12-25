@@ -305,6 +305,19 @@ def test_yellow_band_on_the_kerb_and_box_outline_are_not_a_bus_lane():
     assert sl.bus_lane(cross(("L", 0.4, -18, 0)), FLAT, skip=[0])["bus_lane"] == "none"
 
 
+def test_the_guide_line_for_traffic_from_a_side_road_carries_a_bus_lane_on_but_makes_none():
+    r = sl.bus_lane(cross(("A1", 0.0, -60, -30), ("A3", 0.0, -29, 20), ("L", 0.0, 21, 60)), FLAT); assert (r["bus_lane"], r["bus_lane_line"], r["bus_lane_starts_m"], r["bus_lane_ends_m"]) == ("normal", "broken", -60, 60)
+    assert sl.bus_lane(cross(("A3", 0.0, -29, 20)), FLAT)["bus_lane"] == "none"
+    r = sl.bus_lane(cross(("A3", 0.0, -29, 20), ("L", 0.0, 50, 90)), FLAT); assert (r["bus_lane"], r["bus_lane_starts_m"]) == ("nearby: normal", 50)               # 30 m further on: another lane
+
+
+@pytest.mark.parametrize("first, last, part", [(-18, 0, True), (-21, 0, True), (-21.1, 0, False), (-18, 3, True), (-18, 3.1, False), (-50, 0, False)])
+def test_a_bus_lane_line_that_touches_a_stop_outline_is_not_part_of_it(first, last, part):
+    """As at stops 83101 and 05069: the line of the bus lane runs along the long side of the outline and past it."""
+    code, lines = painted(("S", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]), ("L", [(first, 0.3), (last, 0.3)])); z, = sl.boxes(code, lines, FLAT); assert (z["from"], z["to"], z["src"]) == (-18, 0, [0, 1] if part else [0])
+    code, lines = painted(("L", [(-30, 3.4), (-30, 0.6), (5, 0.6), (5, 3.4)])); assert sl.boxes(code, lines, FLAT)[0]["src"] == [0]                               # an outline drawn with code L alone stays whole
+
+
 def painted(*lines):
     """(code, [(s, d), ...]) -> codes and points as marks() returns them"""
     src, s, d = [], [], []

@@ -104,7 +104,7 @@ def test_no_answer_is_stronger_than_the_data():
     has = lambda m: t.measures.fillna("").str.split("; ").map(lambda v: m in v); assert (num("speed_limit_kmh")[has("Give-way box")] <= 60).all() and (num("buses_per_h")[t.measures.notna()] >= 10).all()
     assert (num("short_by_m")[has("Move the stop")] >= 10).all() and (t.too_short[has("Longer stop") | has("Share the services between two stops")] == "yes").all() and (num("buses_per_h")[has("Bus lane past the stop") | has("Close the gap in the bus lane")] >= 30).all()
     lane = has("Stop in the lane instead of the bay"); assert not ((num("buses_per_h") >= 40) & (num("lanes") <= 2) & lane).any() and (num("crossing_after_m")[has("Give-way box") | has("Yellow box at the bay exit")].dropna() >= 2).all()
-    assert (num("finds_full_share")[t.too_short_sure == "one weak fact"] < 0.85).all() and not t.too_short_why.fillna("").str.contains("100% of the buses").any()
+    assert (num("finds_full_share")[t.too_short_sure == "some doubt"] < 0.85).all() and not t.too_short_why.fillna("").str.contains("100% of the buses").any()
 
 
 def test_known_stops_have_the_answers_that_the_reviews_and_the_drawings_give():
@@ -145,7 +145,7 @@ def test_numbers_on_the_page():
     has(f"{n(s['stops_with_a_flag'])} stops have at least one flag: {n(F['1'])} have one, {n(F['2'])} two, {n(F['3'])} three and {n(F['4'])} all four.")
     for p in P.values():
         row = next(x for x in page.splitlines() if x.startswith(f"| **{p['problem'].capitalize()}** |"))
-        assert row.endswith(f"| {n(p['yes'])} | {n(p['more_than_40_buses'])} | {n(p['cannot tell'])} | " + " / ".join(n(p["sure"][k]) for k in ("clear", "one weak fact", "check the data first")) + f" | {p['first_ten'][0]} |"), row
+        assert row.endswith(f"| {n(p['yes'])} | {n(p['more_than_40_buses'])} | {n(p['cannot tell'])} | " + " / ".join(n(p["sure"][k]) for k in ("clear", "some doubt", "check the data first")) + f" | {p['first_ten'][0]} |"), row
     near, short = P["near_signals"], P["too_short"]; only = short["our_estimate_only"]; eyes = near["signals_looked_at_by_eye"]; R = ss.load_rules()
     has(f"the {near['with_right_turning_buses']} of the {near['yes']} stops too close to signals where buses turn right"); has(f"{near['of_these_bays']} of these are bays.")
     has(f"at {n(only['stops'])} more stops ({only['bays']} bays, {only['stops'] - only['bays']} stops in the lane)"); has(f"at least {100 * R['full_share']:.0f}% of the buses find the stop full. That is no flag.")
