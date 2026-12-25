@@ -9,9 +9,12 @@ So this script looks at the drawing itself, with wider limits:
   beside the way out of a bay    a give-way box, a yellow box or bus lane paint, from the start of the way out to 10 m after its end
   beside the stop                bus lane paint, from 15 m before the stop to 3 m after it
 
-It counts when at least 3 m of it lie along the road there, on this side of the road (no kerb and no centre line between) and at most 11.1 m from the
-edge of the lanes. The limits are in data/reference/stop_screen_rules.csv (paint_..., box_just_past). They were fixed on 25 December 2026, before the
-stops found by them were counted. stop_screen.py never says "yes" where this look finds what the tables did not: then the answer is "cannot tell".
+It counts when at least 3 m of it lie along the road there, on this side of the road and at most 11.1 m from the edge of the lanes. This side ends at the
+first kerb or centre line, which is taken to run on across an opening in it, and where the lanes of the layout table end. The limits are in
+data/reference/stop_screen_rules.csv (paint_..., box_just_past). They were fixed on 25 December 2026, before the stops found by them were counted.
+The first run found 42 bays. Drawn and looked at, 20 of them had their box on the other side of the road, seen through an opening in the median, so
+"this side" was then defined as above; no other limit was changed. stop_screen.py never says "yes" where this look finds what the tables did not: then
+the answer is "cannot tell".
 """
 import argparse
 import json
@@ -28,8 +31,10 @@ ROOT = Path(__file__).resolve().parents[1]
 NAMES = {"p": "a give-way box", "q": "give-way lines", "n": "a yellow box", "b": "bus lane paint", "f": "bus lane paint"}      # kinds of line in docs/plans/, in the order in which they are named
 LANE = ("b", "f")
 STEP = 1.0                       # the drawing is read once per metre of road, as in stop_layout.py
-INSIDE = 0.5                     # paint this near to a line lies on it, metres: nothing is between the two
+INSIDE = 0.5                     # paint up to this far behind the kerb lies on it, metres
 KERB_STEP = 1.5                  # from one metre to the next the kerb moves at most this far sideways, metres
+OPENING = 40                     # a kerb or centre line that is there at most this many metres before and after a place runs on between the two: an opening for turning
+NARROW = 2.5                     # a lane is at least this wide, metres: nearer lines are islands in the bay; a strip with less for each lane, by either count, was cut short
 BAR = 12.0                       # on a road drawn as one line for both directions a solid white line this long is a centre line, metres
 COLUMNS = {
     "stop": ("LTA bus stop code, 5 characters", "text"),
@@ -69,38 +74,53 @@ def lanes_edge(record, frame, lo, hi):
     x = np.arange(len(low)); there = ~np.isnan(low); low, high = np.interp(x, x[there], low[there]), np.interp(x, x[there], high[there]); return low[lo - a:hi - a + 1], high[lo - a:hi - a + 1]
 
 
-def beside(record, frame, kinds, lo, hi, R, two_way=False):
+def lines_of(record, kinds):
+    return [v for c in kinds for v in record["lines"].get(c, [])]
+
+
+def this_side(record, frame, lo, hi, row):
+    """How far this side of the road reaches for each metre from lo to hi, metres from the edge of the lanes: to the nearest kerb or centre line, across
+    openings, and no further than the lanes that the layout table counted (strip_m)."""
+    a, b = lo - OPENING, hi + OPENING; edge = lanes_edge(record, frame, a, b)[0]; far = np.full(b - a + 1, np.inf)
+    walls = lines_of(record, "kc") + [v for v in lines_of(record, "m") if row.two_way == "yes" and np.hypot(*np.reshape(v, (-1, 2))[1:].T).sum() / 10 >= BAR]
+    for q, d in zip(*crossings(walls, frame, a, b)[:2]):
+        if edge[q - a] - d >= NARROW:
+            far[q - a] = min(far[q - a], edge[q - a] - d)
+    before = np.array([far[i:i + OPENING + 1].min() for i in range(hi - lo + 1)]); after = np.array([far[i + OPENING:i + 2 * OPENING + 1].min() for i in range(hi - lo + 1)])
+    lanes = max([n for n in (row.lanes, row.osm_lanes) if n == n], default=1.0); whole = row.strip_m >= NARROW * lanes                # missing: False
+    return np.minimum(np.maximum(before, after), row.strip_m if whole else np.inf)
+
+
+def beside(record, frame, kinds, lo, hi, R, row):
     """Metres of road between lo and hi beside which paint of these kinds lies on this side of the road. -> the metres, sorted"""
     lo, hi = math.ceil(lo), math.floor(hi)
     if hi < lo:
         return np.empty(0, int)
-    lines = record["lines"]; k, d, slope = crossings([v for c in kinds for v in lines.get(c, [])], frame, lo, hi); keep = np.abs(slope) <= 0.3 if set(kinds) <= set(LANE) else np.full(len(k), True); k, d = k[keep], d[keep]
+    k, d, slope = crossings(lines_of(record, kinds), frame, lo, hi); keep = np.abs(slope) <= 0.3 if set(kinds) <= set(LANE) else np.full(len(k), True); k, d = k[keep], d[keep]
     if not len(k):
         return k
-    edge, kerb = lanes_edge(record, frame, lo, hi); walls = lines.get("k", []) + lines.get("c", []) + [v for v in lines.get("m", []) if two_way and np.hypot(*np.reshape(v, (-1, 2))[1:].T).sum() / 10 >= BAR]
-    q, w, _ = crossings(walls, frame, lo, hi); e, b = edge[k - lo], kerb[k - lo]
-    between = np.array([np.any((q == s) & (w > x + INSIDE) & (w < y - INSIDE)) for s, x, y in zip(k, d, e)], bool)
-    return np.unique(k[(d >= e - R["paint_across"]) & (d <= b + INSIDE) & ~between])
+    edge, kerb = lanes_edge(record, frame, lo, hi); reach = np.minimum(this_side(record, frame, lo, hi, row), R["paint_across"])
+    return np.unique(k[(d >= edge[k - lo] - reach[k - lo]) & (d <= kerb[k - lo] + INSIDE)])
 
 
 def look(record, row, R):
-    """The row of one stop. ``row``: stop_form, two_way, front_m and exit_taper_m of the stop tables."""
-    frame = frame_of(record); two_way = row.two_way == "yes"; out = {"stop": row.stop, "exit_paint": "", "exit_paint_from_m": np.nan, "lane_paint": "no"}; long = R["paint_long"]
+    """The row of one stop. ``row``: stop_form, two_way, lanes, osm_lanes, strip_m, front_m and exit_taper_m of the stop tables."""
+    frame = frame_of(record); out = {"stop": row.stop, "exit_paint": "", "exit_paint_from_m": np.nan, "lane_paint": "no"}; long = R["paint_long"]
     if row.stop_form == "bay":
         start = row.front_m - (row.exit_taper_m if row.exit_taper_m == row.exit_taper_m else R["exit_taper"]); found = {}
         for kind, name in NAMES.items():
-            at = beside(record, frame, (kind,), start, row.front_m + R["box_just_past"] + long, R, two_way)
+            at = beside(record, frame, (kind,), start, row.front_m + R["box_just_past"] + long, R, row)
             if len(at) >= long and at[0] < row.front_m + R["box_just_past"]:
                 found[name] = min(found.get(name, math.inf), float(at[0]))
         if found:
             out.update(exit_paint="; ".join(found), exit_paint_from_m=min(found.values()) - row.front_m)
-    out["lane_paint"] = "yes" if len(beside(record, frame, LANE, -R["paint_before"], R["paint_after"], R, two_way)) >= long else "no"
+    out["lane_paint"] = "yes" if len(beside(record, frame, LANE, -R["paint_before"], R["paint_after"], R, row)) >= long else "no"
     return out
 
 
 def build(plans, layout, facts, R):
     """The table for every stop that has a drawing. ``layout``, ``facts``: outputs/stop_layout.csv and stop_facts.csv."""
-    t = layout[["stop", "stop_form", "two_way"]].merge(facts[["stop", "front_m", "exit_taper_m"]], on="stop", validate="1:1")
+    t = layout[["stop", "stop_form", "two_way", "lanes", "osm_lanes", "strip_m"]].merge(facts[["stop", "front_m", "exit_taper_m"]], on="stop", validate="1:1")
     return pd.DataFrame([look(plans[r.stop], r, R) for r in t.sort_values("stop").itertuples(index=False) if r.stop in plans], columns=list(COLUMNS))
 
 

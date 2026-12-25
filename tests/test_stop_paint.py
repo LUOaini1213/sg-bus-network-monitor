@@ -1,4 +1,4 @@
-"""The second look at the drawings: src/stop_paint.py on hand-made drawings, and the committed table against the committed drawings."""
+"""The second look at the drawings: src/stop_paint.py on hand-made drawings. The committed table is tested in test_stop_paint_results.py."""
 import math
 import sys
 from pathlib import Path
@@ -10,7 +10,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-import stop_page as pg  # noqa: E402
 import stop_paint as pt  # noqa: E402
 import stop_plan as sp  # noqa: E402
 import stop_screen as ss  # noqa: E402
@@ -29,7 +28,7 @@ def drawing(kerb=KERB, bay=True, way=((-60, 0), (180, 0)), **lines):
 
 
 def look(record, **changes):
-    r = pt.look(record, SimpleNamespace(**{**dict(stop="10001", stop_form="bay", two_way="no", front_m=30.0, exit_taper_m=20.0), **changes}), R); return r["exit_paint"], None if math.isnan(r["exit_paint_from_m"]) else r["exit_paint_from_m"], r["lane_paint"]
+    r = pt.look(record, SimpleNamespace(**{**dict(stop="10001", stop_form="bay", two_way="no", lanes=2.0, osm_lanes=2.0, strip_m=float("nan"), front_m=30.0, exit_taper_m=20.0), **changes}), R); return r["exit_paint"], None if math.isnan(r["exit_paint_from_m"]) else r["exit_paint_from_m"], r["lane_paint"]
 
 
 NONE = ("", None, "no")
@@ -55,6 +54,19 @@ def test_nothing_counts_behind_a_kerb_or_a_centre_line():
     bar = [[(-60, -2), (180, -2)]]; assert wall(m=bar) == "bus lane paint" and look(drawing(**beyond, m=bar), two_way="yes")[0] == "" and look(drawing(**beyond, m=[[(12, -2), (23.9, -2)], [(24, -2), (35, -2)]]), two_way="yes")[0] == "bus lane paint"      # on a road drawn as one line a long solid line is its middle
 
 
+def test_an_opening_in_the_median_does_not_show_the_other_side():
+    """As at 20 of the 42 stops that the first run found: a box for cars that turn across, on the other side of the road."""
+    d = lambda *walls, k="k": {**drawing(n=box(20, 38, -6, -3.5)), "lines": {**drawing(n=box(20, 38, -6, -3.5))["lines"], k: [sp.small(KERB)] * (k == "k") + [sp.small(w) for w in walls]}}; first, then = [(-60, -3), (15, -3)], [(45, -3), (180, -3)]
+    assert look(d())[0] == "a yellow box" and look(d(first, then))[0] == "" == look(d(first, then, k="c"))[0] and look(d(first))[0] == "a yellow box" == look(d(then))[0]            # an opening has two ends
+    assert [look(d([(-60, -3), (a, -3)], [(b, -3), (180, -3)]))[0] for a, b in ((-2, 45), (-7, 45), (15, 61), (15, 64))] == ["", "a yellow box", "", "a yellow box"]             # each end within 40 m of the box, less the 3 m that have to be seen
+    assert look(d([(-60, 1.5), (180, 1.5)]))[0] == "a yellow box" and look(d([(-60, 1.1), (180, 1.1)]))[0] == ""                                                                   # an island in the bay is not the median
+
+
+def test_the_lanes_of_the_layout_table_end_this_side():
+    d = drawing(n=box(12, 28, -6, -3.5)); assert look(d, strip_m=7.1)[0] == "" and look(d, strip_m=7.3)[0] == "a yellow box" and look(d, strip_m=7.1, osm_lanes=3.0)[0] == "a yellow box" == look(d, strip_m=7.1, lanes=3.0)[0] == look(d, strip_m=7.1, lanes=3.0, osm_lanes=float("nan"))[0]      # less than 2.5 m for each lane: cut short
+    assert look(d, strip_m=7.1, lanes=float("nan"), osm_lanes=float("nan"))[0] == ""
+
+
 def test_only_a_bay_has_a_way_out_and_its_taper_may_be_unknown():
     d = drawing(n=box(12, 28, 0.5, 3.5)); assert look(d, stop_form="in-lane") == NONE == look(d, stop_form="unclear") and look(d, exit_taper_m=float("nan")) == ("a yellow box", -18, "no") and look(drawing(n=box(2, 9, 0.5, 3.5)), exit_taper_m=float("nan")) == NONE
     assert look(drawing(n=box(2, 9, 0.5, 3.5)), exit_taper_m=28.0)[0] == "a yellow box"
@@ -76,41 +88,10 @@ def test_the_edge_follows_the_kerb_past_the_bay():
 
 
 def test_metres_are_counted_along_a_road_that_bends():
-    turn = [(-60, 0), (20, 0), (20, -160)]; d = {**drawing(bay=False), "way": sp.small(turn), "lines": {"k": [], "b": [sp.small([(24, -10), (24, -60)])]}}; frame = pt.frame_of(d); assert frame.sd([(24, -10)])[0][0] == pytest.approx(30) and frame.sd([(24, -10)])[1][0] == pytest.approx(4)
-    assert pt.beside(d, frame, ("b",), 28.0, 40.0, R).tolist() == list(range(30, 41)) and pt.beside(d, frame, ("b",), 41.0, 40.0, R).tolist() == []
+    row = SimpleNamespace(two_way="no", lanes=2.0, osm_lanes=2.0, strip_m=float("nan")); turn = [(-60, 0), (20, 0), (20, -160)]; d = {**drawing(bay=False), "way": sp.small(turn), "lines": {"k": [], "b": [sp.small([(24, -10), (24, -60)])]}}; frame = pt.frame_of(d); assert frame.sd([(24, -10)])[0][0] == pytest.approx(30) and frame.sd([(24, -10)])[1][0] == pytest.approx(4)
+    assert pt.beside(d, frame, ("b",), 28.0, 40.0, R, row).tolist() == list(range(30, 41)) and pt.beside(d, frame, ("b",), 41.0, 40.0, R, row).tolist() == []
 
 
 def test_the_table_has_a_row_for_every_drawing():
-    layout = pd.DataFrame({"stop": ["10002", "10001", "10003"], "stop_form": "bay", "two_way": "no"}); facts = pd.DataFrame({"stop": ["10001", "10002", "10003"], "front_m": 30.0, "exit_taper_m": 20.0})
+    layout = pd.DataFrame({"stop": ["10002", "10001", "10003"], "stop_form": "bay", "two_way": "no", "lanes": 2.0, "osm_lanes": 2.0, "strip_m": 7.0}); facts = pd.DataFrame({"stop": ["10001", "10002", "10003"], "front_m": 30.0, "exit_taper_m": 20.0})
     t = pt.build({"10001": drawing(), "10002": drawing(n=box(12, 28, 0.5, 3.5))}, layout, facts, R); assert list(t) == list(pt.COLUMNS) and t.stop.tolist() == ["10001", "10002"] and t.exit_paint.tolist() == ["", "a yellow box"]
-
-
-# ---------------------------------------------------------------- the committed files
-@pytest.fixture(scope="module")
-def plans():
-    return pt.read_plans()
-
-
-def test_the_committed_table_follows_from_the_committed_drawings(tmp_path):
-    pt.main(["--out", str(tmp_path)]); assert (tmp_path / ss.PAINT).read_text() == (ss.OUT / ss.PAINT).read_text(), "run python src/stop_paint.py"
-
-
-def test_no_card_denies_what_its_own_drawing_shows(plans):
-    """Read in another way than stop_paint.py does it: straight from the numbers of the drawing, between the stop's kerb and the first kerb or centre line."""
-    t = ss.read(ss.OUT / "stop_screen.csv").set_index("stop", drop=False); f = ss.read(ss.OUT / "stop_facts.csv").set_index("stop"); wrong = []
-    inside = lambda xy, a, b: ((xy[:, 0] >= a) & (xy[:, 0] <= b) & (xy[:, 1] <= 0) & (xy[:, 1] >= -9)).sum() >= 8
-    for s in t.stop[(t.no_help_out == "yes") | (t.slow_no_bus_lane == "yes")]:
-        r = plans[s]; kerb = r["side"][0] - 10; dense = lambda k: [np.concatenate([np.linspace(p, q, max(int(np.hypot(*(q - p)) * 2), 2)) for p, q in zip(v[:-1], v[1:])]) - [0, kerb] for v in map(sp.large, r["lines"].get(k, []))]
-        walls = [v for k in "kc" for v in dense(k)]; free = lambda xy, a, b: not any(((w[:, 0] > a) & (w[:, 0] < b) & (w[:, 1] < -4.5) & (w[:, 1] > xy[(xy[:, 0] >= a) & (xy[:, 0] <= b), 1].max(initial=-99) + .5)).any() for w in walls)
-        seen = lambda kinds, a, b: any(inside(v, a, b) and free(v, a, b) for k in kinds for v in dense(k))
-        if t.no_help_out[s] == "yes" and r["bay"] and f.exit_taper_m[s] == f.exit_taper_m[s] and seen("pqnbf", f.front_m[s] - f.exit_taper_m[s], f.front_m[s]):
-            wrong.append((s, "way out"))
-        if t.slow_no_bus_lane[s] == "yes" and seen("bf", -12, 0):
-            wrong.append((s, "stop"))
-    assert wrong == [] and len(plans) > 4900
-
-
-def test_the_stops_that_two_reviews_named():
-    t = ss.read(ss.OUT / "stop_screen.csv").set_index("stop"); named = "91059 78119 70201 46571 44709 40249 54489 23371 28289 28299 60269 61039 62021 75379 45321 66599".split(); assert set(t.no_help_out[named]) == {"cannot tell"} and t.paint_in_drawing[named].str.contains("beside the way out").all()
-    assert set(t.slow_no_bus_lane[["04019", "06129", "75379"]]) == {"cannot tell"} and (t.bus_lane[["83101", "05069", "60159"]] == "normal").all() and set(t.slow_no_bus_lane[["83101", "05069", "60159"]]) == {"no"}
-    assert t.measures[["28289", "91059"]].fillna("").str.contains("box").sum() == 0

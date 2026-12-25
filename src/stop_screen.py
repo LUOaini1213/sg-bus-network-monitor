@@ -658,7 +658,7 @@ def measures(r, answers, R, short_by=math.nan):
     if n < R["measure_buses"]:
         return out, [f"All measures: fewer than {R['measure_buses']:.0f} buses an hour stop here in the busier peak."]
     if answers["no_help_out"] == YES:
-        free = room_for_box(r, R); reach = f"it would reach the line painted across the road {at(r, free - taper)}."
+        free = room_for_box(r, R); reach = f"it would reach the line painted across the road {at(r, free - taper)}." if free < math.inf else ""
         if not known(limit):
             left.append("Give-way box: the speed limit is not known.")
         elif limit > R["box_speed"]:
@@ -798,11 +798,11 @@ HOURS = {"morning": "between 07:30 and 08:30", "evening": "between 17:00 and 19:
 
 
 def visit(todo, peak, R):
-    """"About 25 minutes, on a weekday between 07:30 and 08:30." The minutes are our own guess: one watch for all counts, a few minutes for each other check."""
+    """"About 25 minutes, on a weekday between 07:30 and 08:30. One watch of 15 minutes answers all counts." The minutes are our own guess: one watch for all counts, a few minutes for each other check."""
     if not todo:
         return ""
     watch = any(v[2] for v in todo); minutes = R["watch_minutes"] * watch + R["check_minutes"] * sum(not v[2] for v in todo)
-    return f"About {5 * math.ceil(minutes / 5):.0f} minutes, {f'on a weekday {HOURS[peak]}' if watch else 'at any time of day'}."
+    return f"About {5 * math.ceil(minutes / 5):.0f} minutes, " + (f"on a weekday {HOURS[peak]}. One watch of {R['watch_minutes']:.0f} minutes answers all counts." if watch else "at any time of day.")
 
 
 # ------------------------------------------------------------------------------------------- the screen

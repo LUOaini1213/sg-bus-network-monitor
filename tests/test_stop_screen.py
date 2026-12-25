@@ -449,6 +449,10 @@ def test_yellow_box_at_the_bay_exit(changes, width):
     j = judged(give_way_box="no", **changes); assert ("Yellow box at the bay exit" in j["measures"]) == (width is not None) and (width is None or f"across {width} at a bay" in j["measures_why"])
 
 
+def test_a_road_without_any_line_ahead_has_room():
+    assert "Give-way box: no stop line or crossing is near the way out; the box needs about 20 m." in judged(give_way_box="no", stop_line_ahead_m=NAN, crossing_m=NAN, signal_gap_m=NAN, junction_gap_m=NAN)["measures_why"].replace("No stop", "no stop")
+
+
 def test_no_yellow_box_that_would_reach_a_crossing():
     assert "Yellow box at the bay exit: it would reach the line painted across the road 2 m before the end of the way out." in judged(give_way_box="no", junction_gap_m=-2.0)["not_suggested"]
     j = judged(give_way_box="no", junction_gap_m=70.0, signal_gap_m=1.0); assert "box" not in j["measures"] and "Yellow box at the bay exit: it would reach the line painted across the road about at the end of the way out." in j["not_suggested"]
@@ -533,11 +537,11 @@ def test_each_check_on_site_has_its_reason_and_its_figure():
 def test_all_counts_of_a_stop_belong_to_one_peak_and_one_watch():
     """Traffic speeds are of the morning, the estimate has a peak of its own, and so have the buses that turn right."""
     when = lambda **c: judged(**c)["visit"]; slow = {"speed_am_kmh": 20.0, "speed_am_q3_kmh": 22.0}
-    assert when(give_way_box="no") == "About 25 minutes, on a weekday between 07:30 and 08:30." and "between 17:00 and 19:00" in when(give_way_box="no", buses_pm_per_h=21.0) and when() == ""          # three other checks: 15 + 9 minutes
+    assert when(give_way_box="no") == "About 25 minutes, on a weekday between 07:30 and 08:30. One watch of 15 minutes answers all counts." and "between 17:00 and 19:00" in when(give_way_box="no", buses_pm_per_h=21.0) and when() == ""          # three other checks: 15 + 9 minutes
     assert "07:30" in when(give_way_box="no", buses_pm_per_h=30.0, **slow) and "about 5 buses should come" in " ".join(todo(give_way_box="no", buses_pm_per_h=30.0, **slow)) and "about 8 buses should come" in " ".join(todo(give_way_box="no", buses_pm_per_h=30.0))
     assert "17:00" in when(full_pm_1_berth=0.3) and "07:30" in when(buses_am_per_h=45.0) and "17:00" in when(buses_am_per_h=45.0, full_pm_1_berth=0.4) and "about 10 buses should come" in " ".join(todo(give_way_box="no", buses_am_per_h=60.0, buses_pm_per_h=40.0, full_pm_1_berth=0.3))
     turn = {**RIGHT, "junction_gap_m": 30.0}; assert "07:30" in when(**turn) and "17:00" in when(**{**turn, "turn_right_pm_per_h": 13.0}) and "about 3 buses should come" in " ".join(todo(**{**turn, "turn_right_pm_per_h": 13.0})) and "07:30" in when(**{**turn, "turn_right_pm_per_h": 13.0}, give_way_box="no")
-    assert when(**INLANE, junction_gap_m=5.0) == "About 10 minutes, at any time of day." and when(full_pm_1_berth=0.3) == "About 15 minutes, on a weekday between 17:00 and 19:00." and "17:00" in when(**{**turn, "turn_right_am_per_h": 0.0, "turn_right_pm_per_h": 0.0, "buses_pm_per_h": 21.0})
+    assert when(**INLANE, junction_gap_m=5.0) == "About 10 minutes, at any time of day." and when(full_pm_1_berth=0.3) .startswith("About 15 minutes, on a weekday between 17:00 and 19:00.") and "17:00" in when(**{**turn, "turn_right_am_per_h": 0.0, "turn_right_pm_per_h": 0.0, "buses_pm_per_h": 21.0})
 
 
 # ---------------------------------------------------------------- order, checks, counts
