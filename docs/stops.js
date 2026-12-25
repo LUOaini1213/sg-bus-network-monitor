@@ -38,14 +38,19 @@
     return stops.filter(s => { const f = flagOf(s, o.problem); return f && (!o.many || s.buses > o.many) && (!o.clear || f.sure === "c"); }).sort((a, b) => flagOf(a, o.problem).rank - flagOf(b, o.problem).rank);
   }
 
-  const plain = v => String(v).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  /** LTA writes "Upp S'goon Rd"; a reader may type "Upper Serangoon Road". Each word stands for the short form behind it as well. */
+  const SHORT = Object.fromEntries(("after aft avenue ave before bef block blk boulevard blvd building bldg bukit bt central ctrl centre ctr church ch commonwealth cwealth complex cplx court ct crescent cres drive dr estate est garden gdn "
+    + "gardens gdns home hme hospital hosp house hse industrial ind interchange int jalan jln kampong kg lorong lor market mkt mosque mque north nth opposite opp park pk place pl point pt primary pr road rd school sch secondary sec "
+    + "serangoon sgoon singapore spore south sth square sq station stn street st sungei sg tanjong tg temple tp terminal ter terrace terr upper upp walk wk woodlands wlands").split(" ").map((w, i, all) => [w, all[i + 1]]).filter((v, i) => i % 2 === 0));
+  const plain = v => String(v).toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   /** All stops whose code starts with the text, or whose name and road hold the start of each word of it. First those that hold the words side by
       side, then those with more flags, then those with more buses. */
   function find(stops, text) {
     const q = plain(text); if (!q) return [];
     if (/^\d{3,5}$/.test(q)) { const hit = stops.filter(s => s.stop.startsWith(q)); if (hit.length) return hit; }
-    const words = q.split(" "), all = s => " " + plain(s.name + " " + s.road), whole = s => all(s).includes(" " + q) ? 1 : 0;
-    return stops.filter(s => { const have = all(s).split(" "); return words.every(w => have.some(v => v.startsWith(w))); })
+    const words = q.split(" "), all = s => " " + plain(s.name + " " + s.road), brief = words.map(w => SHORT[w] || w).join(" "), whole = s => all(s).includes(" " + q) || all(s).includes(" " + brief) ? 1 : 0;
+    const wanted = words.map(w => [w].concat(w.length < 4 ? [] : Object.keys(SHORT).filter(k => k.startsWith(w)).map(k => SHORT[k])));
+    return stops.filter(s => { const have = all(s).split(" "); return wanted.every(any => any.some((w, i) => have.some(v => i ? v === w : v.startsWith(w)))); })
       .sort((a, b) => whole(b) - whole(a) || b.flags.length - a.flags.length || (b.buses || 0) - (a.buses || 0) || (a.stop < b.stop ? -1 : 1));
   }
 
@@ -144,7 +149,7 @@
   /** All visits kept in this browser, those set aside included, by stop and day. */
   function all(store) {
     const out = [], order = v => v.stop + v.visited_on + v.start_time;
-    for (let i = 0; store && i < store.length; i++) { try { const k = store.key(i), v = k.startsWith("stop-visit-") && JSON.parse(store.getItem(k)); if (v && k.startsWith(keyOf(v.stop))) out.push(v); } catch (e) { /* not a visit */ } }
+    for (let i = 0; store && i < store.length; i++) { try { const k = store.key(i), v = JSON.parse(store.getItem(k)); if (v && k.startsWith(keyOf(v.stop))) out.push(v); } catch (e) { /* not a visit */ } }
     return out.sort((a, b) => order(a) < order(b) ? -1 : 1);
   }
   /** Something was filled in, not only the day. */

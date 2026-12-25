@@ -203,7 +203,7 @@ def test_a_problem_is_listed_by_rank_and_filtered():
 def test_search_by_code_name_or_road():
     stops = [quiet(1, stop="52361", name="Blk 1", road="Lor 6 Toa Payoh"), quiet(2, stop="52371", name="Blk 1A", road="Lor 6 Toa Payoh", flags=[]), quiet(3, stop="17171", name="Clementi Stn Exit A", road="C'wealth Ave West", flags=[]), quiet(4, stop="20109", name="Aft Clementi Fire Stn", road="C'wealth Ave West"), quiet(5, stop="80523", name="Opp X", road="Y Rd")]
     found = lambda text: [s["stop"] for s in run_js("P.find(D[0], D[1])", stops, text)]
-    assert found("523") == ["52361", "52371"] and found("52371") == ["52371"] and found("  toa  PAYOH ") == ["52361", "52371"] and found("clementi stn") == ["17171", "20109"] and found("stn clem") == ["20109", "17171"] and found("c'wealth") == ["20109", "17171"] and found("payoh toa x") == [] == found(" ") and found("ayoh") == []
+    assert found("523") == ["52361", "52371"] and found("52371") == ["52371"] and found("  toa  PAYOH ") == ["52361", "52371"] and found("clementi stn") == ["17171", "20109"] and found("stn clem") == ["20109", "17171"] and found("c'wealth") == ["20109", "17171"] == found("C\u2019wealth-Ave") and found("commonwealth avenue") == ["20109", "17171"] == found("commonw") and found("block 1") == ["52361", "52371"] and found("clementi station") == ["17171", "20109"] and found("comm") == ["20109", "17171"] and found("com") == [] and found("station") == ["20109", "17171"] and found("payoh toa x") == [] == found(" ") and found("ayoh") == []
 
 
 @js

@@ -410,6 +410,12 @@ def test_the_window_follows_the_distances_unless_the_caller_sets_it():
 
 
 @js
+def test_the_arrow_of_travel_never_touches_the_north_arrow():
+    for width in range(280, 720, 20):
+        _, t = draw({"width": width, "from": -30, "to": 50}); way, north = one(t, "way")[0].get("d"), next(e for e in one(t, "foot", "text") if e.text == "N"); x, y = map(float, re.match(r"M([\d.]+),([\d.]+)h22", way).groups()); assert abs(y - float(north.get("y"))) > 12 or x + 22 + 6 < float(north.get("x")) - 9, width
+
+
+@js
 def test_the_text_alternative_names_the_stop_the_side_and_the_distances():
     text = run_js("P.text(D[0], D[1])", SIMPLE, {"stop": "52361", "name": "Blk 1", "distances": [{"from": 8, "to": 50, "label": "42 m to the stop line"}, {"from": 8, "to": 90, "label": "82 m asked for", "asked": True}]})
     for part in ("stop 52361, Blk 1", "left to right", "upper side of the road, on the left of the bus", "The stop is a bay", "A bus 18 m long", "show here: stop line, yellow box and lane line.", "Marked: 42 m to the stop line.", "Asked for: 82 m asked for."):

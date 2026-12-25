@@ -123,6 +123,7 @@ MUTANTS = [
     (JS, "if (bend > 0 && right < 0) {", "if (false) {"),
     (JS, "if (right < 0) add(c, r, v); else {", "add(c, r, v); if (false) {"),
     (JS, "if (!fits) y += 20;", ""),
+    (JS, "+ 76 < W", "+ 60 < W"),
     (JS, "end(r.to, r.x.to <= b)", "end(r.to, true)"),
     (JS, "const past = r.x.to > b ?", "const past = r.x.to > 1e9 ?"),
     (JS, 'kind = r.x.asked ? " asked" : ""', 'kind = ""'),

@@ -27,7 +27,7 @@ None of these tests reads LTA's or OpenStreetMap's files. What the scripts answe
 
 | Files | Tests | Mutants | What the tests use |
 |---|---|---|---|
-| `src/stop_plan.py`, `src/stop_plan_check.py`, `docs/stop_plan.js` | `test_stop_plan.py`, 76 | 120, in `tests/mutate_stop_plan.py` | the made-up street of `test_stop_layout.py`, single lines with known answers, one record drawn by Node |
+| `src/stop_plan.py`, `src/stop_plan_check.py`, `docs/stop_plan.js` | `test_stop_plan.py`, 77 | 121, in `tests/mutate_stop_plan.py` | the made-up street of `test_stop_layout.py`, single lines with known answers, one record drawn by Node |
 | `docs/plans/`, `docs/basemap.json`, `outputs/stop_plan_check.json` | `test_stop_plan_results.py`, 6 | none | the committed files against the stop tables, the size limits and the data dictionary |
 
 `python tests/mutate_stop_plan.py` plants the bugs in the same way as `tests/mutate.py`; before it starts, it runs `test_stop_plan.py` only, not the whole suite. The first round let 11 of 118 through, among them a stop near a dead end that was put on the wrong side of the road, a side road's crossing drawn as stop lines, and holes in the drawn strip at sharp bends. Each has a test now.
@@ -38,7 +38,7 @@ The drawings themselves were compared with LTA's raw layers twice: all of them b
 
 | Files | Tests | Mutants | What the tests use |
 |---|---|---|---|
-| `src/stop_page.py`, `docs/stops.js` | `test_stop_page.py`, 56 | 177 with the next row, in `tests/mutate_stop_page.py` | four made-up stops from the table to the card; the functions of the page run by Node |
+| `src/stop_page.py`, `docs/stops.js` | `test_stop_page.py`, 56 | 180 with the next row, in `tests/mutate_stop_page.py` | four made-up stops from the table to the card; the functions of the page run by Node |
 | `src/stop_visits.py` | `test_stop_visits.py`, 38 | see above | made-up visits; the committed list has none |
 | `docs/stops.html`, `docs/stops_index.json`, `docs/cards/`, `docs/stops.css`, `docs/stops_offline.js` | `test_stop_page_results.py`, 24 | none | the committed files made again from the committed tables, five fixed stops, sizes, links, contrast in light and dark |
 
@@ -58,4 +58,4 @@ The check has found test gaps nine times, and each was closed:
 - the first tests of `src/stop_facts.py` let 9 of 97 through, among them a bus that turns round on the spot in a dead end and a signal mapped on the junction itself. Two later rounds let 2 and 3 more through. The test written for one of them also found a real error: a stop without a junction ahead was given the distance to the next pedestrian crossing.
 - the first tests of `src/stop_screen_check.py` let 2 of its 13 through: a label "cannot tell" that is read as a number, and give-way lines without a box. One of the bugs planted in `src/stop_screen.py` could change nothing; the redundant condition behind it was removed.
 - the tests for the second round of the stop screen (25 December 2026) let 9 of 215 through. Four changed only the reason given or a measure at stops where two rules meet, four a count or a sample that the made-up stops could not tell apart, and one could change nothing in the measures; that redundant condition was removed. Before that, a reviewer had planted 13 other bugs and found two gaps: the evening passengers in the check for more than 40 people per bus, and the ranking of short stops by share instead of by buses. Both now have a test and a planted bug.
-- the first tests of the page of the stop screen let 17 of 172 through. Two could change nothing and were taken out. The other 15 have a test now, among them a line for what LTA asks for at bays where its table asks for no more, a note with quotation marks in the CSV, and an older table that was not named as older.
+- the first tests of the page of the stop screen let 19 through in three rounds. Three could change nothing and were taken out. The other 16 have a test now, among them a line for what LTA asks for at bays where its table asks for no more, a note with quotation marks in the CSV, and an older table that was not named as older.
