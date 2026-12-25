@@ -275,7 +275,7 @@ Fare scenarios (Scenarios sheet):
 - **Buses involved per registered bus.** 462 buses were involved in fatal or injury accidents in 2025: **24.6 per 1,000 registered buses** (95% CI 22.4–26.9). The 2017–2019 rate was 25.2, giving a rate ratio of 0.97 (0.88–1.08). The post-COVID rise has returned to the pre-COVID level, not above it.
 - **Fatal involvements.** 18 in 2025 against 14 a year in 2022–2024: rate ratio 1.26 (0.68–2.23). There are too few events to call a change.
 - **Public buses only.** The Taskforce counted 191, 200 and 185 serious collisions in 2022–2024. Per ride, 2024 against 2022 is 0.87 (0.71–1.07). The bus captain was at fault in 45–50% of them.
-- **Exposure gap.** Official bus-km stops in 2014. The 2017 statements imply about 1.19 M bus-km a day, so a public-bus accident rate per bus-km for 2022–2025 cannot be rebuilt from public data.
+- **Exposure gap.** Official bus-km stops in 2014. The 2017 statements imply about 1.19 M bus-km a day. LTA has shown its own accident rates per bus-km for 2022 to March 2026 (0.118 to 0.150 per 100,000 bus-km), but not the counts behind them, so they cannot be recomputed.
 - **Live incidents (DataMall).** 167 distinct incidents were reported from 13 October 21:44 to 14 October 09:40. 124 of them were on expressways, which few bus routes use. Off expressways, 6 of 43 (14%, 95% CI 5–28%) fell on bus-route segments, which make up 23% of non-expressway road length. Nine were accidents, and none was on a bus-route segment. Half a day of data supports no conclusion; the archive grows with the collector.
 
 ## Method
@@ -291,7 +291,7 @@ Fare scenarios (Scenarios sheet):
 | OD | `src/od.py` | Planning-area matrix, top pairs, trip lengths, flows from flagged stops, and the OD vs tap-in check |
 | Anomalies | `src/anomalies.py` | Evidence table per flagged stop: monthly series, service changes (renumbering aware), OD changes, category, and verified events from `data/reference/network_events_2026.csv` |
 | Coverage | `src/coverage.py`, `src/coverage_walk.py` | Dasymetric population; straight-line and walking-network reach |
-| Priority | `src/priority.py` | Matches 143,787 speed-band segments to bus links, then computes peak and night speeds and bus-hours lost |
+| Priority | `src/priority.py` | Reads 143,787 speed-band segments, matches those on bus links, then computes peak and night speeds and bus-hours lost |
 | Collector | `src/collect.py`, `.github/workflows/collect.yml` | Speed bands every 15 minutes and Traffic Incidents every 2 minutes, written atomically; `status` and `stop` subcommands. A full snapshot is 288 paged calls; at 5- and 10-minute cadences DataMall's call quota cut pulls off after 5-7 snapshots an hour. From 16 October 2026 GitHub Actions takes the weekday-morning and nightly snapshots (`gate`, `next` and `once` subcommands; one looping job per morning and one per night) and commits them to the `data-collect` branch |
 | Bus Arrival | `src/busarrival_stops.py`, `src/busarrival.py`, `.github/workflows/busarrival.yml` | Picks the 41 stops of three shared corridors from the corridor analysis, then polls DataMall v3/BusArrival at each one every 2 minutes on weekday mornings: one call every 2.9 s, never in bursts, with quota backoff. Sweeps go to the `data-collect` branch with a manifest |
 | Arrival accuracy | `src/busarrival_analysis.py` | Infers observed arrivals from successive next-bus lists, then reports ETA error by prediction horizon, headway regularity (coefficient of variation), bunching and data quality |
@@ -319,7 +319,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 1360 tests, and `tests/mutate.py`, which makes 795 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 1361 tests, and `tests/mutate.py`, which makes 795 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -330,7 +330,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
 - Speed bands describe general traffic. Buses also stop at bus stops.
 - Speed coverage is estimated from matched segment lengths, not a union of road geometry. Band midpoint speeds and the resulting priority scores are screening approximations; the AM sample covers 14 mornings (16 October to 5 November 2026), and the night reference only 00:32–05:00.
 - The finance model's fare-group and transfer shares are 2018–2021 proxies, and monthly and concession passes are not modelled. Its revenue is 17.6% above LTA's restated audited figure, and the README reports that gap rather than tuning it away.
-- Traffic Police bus counts cover all bus types, and there is no public bus-km series after 2014, so public-bus accident rates per bus-km after 2017 cannot be rebuilt.
+- Traffic Police bus counts cover all bus types, and there is no public bus-km series after 2014, so LTA's public-bus accident rates per bus-km after 2017 can be quoted but not recomputed.
 - Bus Arrival publishes predictions only, so observed arrivals are inferred from when a bus leaves the next-bus list or its monitored ETA crosses zero. At a 2-minute cadence each arrival is known to about ±1 minute, which is coarse against the 0–2 minute horizon, and part of that horizon scores the system against its own at-the-stop estimate. Headways and bunching come from these inferred arrivals, not from vehicle logs or the operators' fleet management systems.
 - A surveillance flag with no verified cause is a lead. It becomes a finding when a source or the next month confirms it.
 

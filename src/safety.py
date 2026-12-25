@@ -96,6 +96,15 @@ def public_bus(t):
     return s, implied
 
 
+def lta_rates():
+    """LTA's own accident rates per 100,000 bus-km since 2022 as one phrase, from the table of quoted figures."""
+    f = pd.read_csv(REF / "public_bus_figures.csv", dtype={"period": str})
+    f = f[f.metric == "accidents_per_100k_bus_km"]
+    f = f[f.period.str[:4].astype(int) >= 2022]
+    parts = [f"{float(v):.3f} ({p.replace(' Jan-Mar', ', January to March')})" for p, v in zip(f.period, f.value)]
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
 def comparisons(t, s):
     def yrs(a, b, col, expo):
         x = t[(t.year >= a) & (t.year <= b)]
@@ -291,11 +300,12 @@ def brief(t, s, comp, implied, by_type, base, inc, polls, path):
         f"- 2024 against 2022, per ride: {ci(c['public_serious_collisions_per_ride_2024_vs_2022'])}. The Taskforce "
         "described the count as stable; per ride it is flat to slightly down, and the interval includes no change.",
         "- LTA's public-bus accident rate fell from about 0.15-0.16 per 100,000 bus-km (2017) to 0.10 (January-August "
-        "2021); operators are held to below 0.50 per 100,000 bus-km for each package each month.",
+        f"2021). LTA's chart of June 2026 shows {lta_rates()}. Operators are held to below 0.50 for each package each "
+        "month.",
         f"- Exposure: the official daily bus-km series stops in 2014 ({implied['bus_km_2014']:,.0f} km a day). The 2017 "
         "figures imply "
         f"about {implied['implied_bus_km_per_day_2017'] / 1e6:.2f} million bus-km a day (270 accidents in "
-        "January-May at about 0.15 per 100,000 bus-km). Rates per bus-km after 2017 cannot be rebuilt from public data.",
+        "January-May at about 0.15 per 100,000 bus-km). LTA's later rates cannot be recomputed: the bus-km are not published.",
         "",
         "## 3. Where live incidents fall relative to the bus network (LTA DataMall Traffic Incidents)",
         "",
@@ -335,8 +345,8 @@ def brief(t, s, comp, implied, by_type, base, inc, polls, path):
         "- Traffic Police counts cover all buses (public, school, private, excursion) and only accidents with "
         "death or injury that must be reported; damage-only accidents are not tracked.",
         "- Bus-occupant casualties exclude pedestrians and other road users hurt in collisions with buses.",
-        "- There is no published yearly series of public-bus accidents or of bus-km after 2014, so a system "
-        "accident rate per bus-km for 2022-2025 cannot be computed from public sources.",
+        "- LTA shows its accident rate per bus-km for 2022 to March 2026, but not the accidents and bus-km behind it. So "
+        "the rate cannot be checked, split by operator or given an interval from public sources.",
         "",
         "## Sources",
         "",
