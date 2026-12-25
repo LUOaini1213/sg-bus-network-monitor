@@ -68,3 +68,10 @@ def test_bus_route_share_is_by_length_and_needs_a_match():
     row = by_type.iloc[0]
     assert (row.incidents, row.on_bus_route, row.non_expressway_incidents, row.non_expressway_on_bus_route) == \
         (3, 1, 2, 1)
+
+
+def test_the_brief_quotes_ltas_own_rates_as_the_table_has_them():
+    phrase = safety.lta_rates()
+    assert phrase == "0.118 (2022), 0.134 (2023), 0.131 (2024), 0.150 (2025) and 0.124 (2026, January to March)"
+    brief = (safety.ROOT / "docs" / "BUS_SAFETY_BRIEF.md").read_text(encoding="utf-8")
+    assert phrase in brief and "cannot be recomputed" in brief and "no published yearly series" not in brief
