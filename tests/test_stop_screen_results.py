@@ -2,6 +2,7 @@
 
 These tests read outputs/ only: no raw files. The rules themselves are tested in test_stop_screen.py.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -65,6 +66,18 @@ def test_the_committed_check_by_eye_follows_from_the_committed_labels(second):
     labelled = pd.read_csv(sc.LABELLED[second], dtype=str, keep_default_na=False); old = j(sc.RESULT[second]); assert len(labelled) == sc.N and old["screen_sha256"] == ss.sha(OUT / "stop_screen.csv") and (second or (labelled.flagged == "yes").sum() == sc.N / 2)
     same(json.loads(json.dumps(sc.score(ss.join_tables(), labelled, ss.load_measures(), second))), {k: v for k, v in old.items() if k != "screen_sha256"})
     assert sc.line_for_the_page(old) in next(x for x in text("docs/STOP_SCREEN.md").splitlines() if x.startswith("| V6." if second else "| V5."))
+
+
+def test_the_labels_of_the_second_sample_are_those_that_were_closed_before_the_key_was_opened():
+    d = pd.read_csv(sc.LABELLED[True], dtype=str, keep_default_na=False); sheet = d.drop(columns=["stop", "flagged", "group"]).to_csv(index=False, lineterminator="\n").encode("utf-8")
+    assert hashlib.sha256(sheet).hexdigest() in text("docs/DATA_DICTIONARY.md") and list(d.number.astype(int)) == list(range(1, 61)) and (d.groupby("group").size() == 12).all()
+
+
+def test_what_the_page_says_about_the_second_sample():
+    e = j(sc.RESULT[True]); row = next(x for x in text("docs/STOP_SCREEN.md").splitlines() if x.startswith("| V6.")); d = pd.read_csv(sc.LABELLED[True], dtype=str, keep_default_na=False).set_index("stop"); f = ss.read(OUT / "stop_facts.csv").set_index("stop")
+    yes = [v["flagged"] for v in e["answers_that_stay"].values()]; new = sum(v["not_flagged"]["of"] - v["not_flagged"]["yes"] for v in e["answers_that_stay"].values())
+    assert f"Of {sum(v['of'] for v in yes)} \"yes\" answers {sum(v['yes'] for v in yes)} stay \"yes\", and {new} new one appears" in row
+    other = [x["stop"] for x in e["differences"] if "buses that fit" in x["facts"]]; assert f"At all {len(other)} stops where another number of buses fits, the reader saw less room" in row and all(float(d.room_m[s]) < f.room_m[s] for s in other)
 
 
 def test_the_figures_of_the_facts_table_and_the_screen_agree():
@@ -182,7 +195,8 @@ def test_numbers_in_the_readme():
     page, s, e = text("README.md"), j("stop_screen_summary.json"), j("stop_screen_by_eye.json"); P = s["problems"]; part = page.split("### Which bus stops need a look\n")[1].split("\n### ")[0]
     assert len(part.strip().splitlines()) <= 13 and f"checks {n(s['judged'])} street stops" in part and "no stop has been visited yet" in part and "same AI agent that wrote the screen" in part
     assert [r.split("| ")[2:] for r in part.splitlines() if r.startswith("| ")][1:] == [[f"{n(P[p]['yes'])} ", f"{n(P[p]['more_than_40_buses'])} |"] for p in ss.PROBLEMS]
-    k, v = e["stops_with_all_answers_unchanged"], s["checks"]["V4 long stops (second-hand list)"]; assert f"read {k['of']} of the drawings again without seeing the answers; at {k['yes']} all four answers stayed the same" in part and f"only {v['room_for_3_or_more']} of {v['listed']} stops on a list of long stops came out as long" in part
+    k, v = e["stops_with_all_answers_unchanged"], s["checks"]["V4 long stops (second-hand list)"]; k2 = j("stop_screen_by_eye_2.json")["stops_with_all_answers_unchanged"]; assert f"Another one read {k2['of']} harder cases, and there it was {k2['yes']}." in part
+    assert f"read {k['of']} of the drawings again without seeing the answers; at {k['yes']} all four answers stayed the same" in part and f"only {v['room_for_3_or_more']} of {v['listed']} stops on a list of long stops came out as long" in part
 
 
 def test_the_data_dictionary_lists_every_column_of_the_screen():

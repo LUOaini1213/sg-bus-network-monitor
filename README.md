@@ -134,7 +134,7 @@ The dates and snapshot counts are stored with a hash of the displayed CSV in `ou
 | Bay too short by LTA's own size table | 488 | 488 |
 | Slow morning traffic and no bus lane | 756 | 213 |
 
-An AI agent read 60 of the drawings again without seeing the answers; at 57 all four answers stayed the same. It is the same AI agent that wrote the screen, and nobody has compared the drawings with the street. The room for buses is probably read too low at many stops: only 2 of 35 stops on a list of long stops came out as long. Results, checks and limits: [`docs/STOP_SCREEN.md`](docs/STOP_SCREEN.md).
+An AI agent read 60 of the drawings again without seeing the answers; at 57 all four answers stayed the same. It is the same AI agent that wrote the screen. Another one read 60 harder cases, and there it was 50. Nobody has compared the drawings with the street. The room for buses is the weakest reading: only 2 of 35 stops on a list of long stops came out as long. Results, checks and limits: [`docs/STOP_SCREEN.md`](docs/STOP_SCREEN.md).
 
 ### Short-term speed forecasts
 
@@ -316,7 +316,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 1129 tests, and `tests/mutate.py`, which makes 690 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 1131 tests, and `tests/mutate.py`, which makes 690 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
