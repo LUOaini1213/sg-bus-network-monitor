@@ -1,0 +1,12 @@
+{
+ "made_by": "python src/stop_visits.py",
+ "rules_fixed_on": "2026-12-25",
+ "visits": 0,
+ "stops": 0,
+ "flags_looked_at": {
+  "agrees": 0,
+  "differs": 0,
+  "not told": 0
+ },
+ "by_visit": []
+}

@@ -6,6 +6,8 @@
 
 A "yes" is given only when the kinder reading of the data says so too. Where two readings or two sources disagree and that decides the answer, it is "cannot tell".
 
+**On a map:** [`stops.html`](https://luoaini1213.github.io/sg-bus-network-monitor/stops.html) shows the stops with a card and a scale drawing for each one, and a form for a site check ([below](#the-page-and-site-visits)).
+
 One row per stop, with the reasons in plain sentences: [`stop_screen.csv`](../outputs/stop_screen.csv). The numbers on this page: [`stop_screen_summary.json`](../outputs/stop_screen_summary.json), for checks V5 and V6 [`stop_screen_by_eye.json`](../outputs/stop_screen_by_eye.json) and [`stop_screen_by_eye_2.json`](../outputs/stop_screen_by_eye_2.json).
 
 ## Results
@@ -74,12 +76,46 @@ V1 to V5 were fixed before the first count, V6 before its stops were drawn. All 
 - The speed limit and the lanes that turn right come from OpenStreetMap. LTA's rule for stops in the lane speaks of the design speed.
 - Some junctions with signals are not recognised. At 49 stops the two tables disagreed closer than LTA's distance for buses that go straight on. They were looked at one by one in the drawings: 4 junctions, 35 pedestrian crossings only, 10 that cannot be told. The list is [`stop_junctions_by_eye.csv`](../data/reference/stop_junctions_by_eye.csv). Such signals further away were not looked at.
 - On a road with a median the lines of the other side can be read as this side's, so the distance to a crossing can be off by 10 m or more (58269).
-- Some paint is missed: a yellow box drawn with a bus lane code (stop 28289), a second yellow outline further along the kerb (65199, 65191, 03129).
+- Some paint is missed: a yellow box drawn with a bus lane code (stops 28289 and 28299), a second yellow outline further along the kerb (65199, 65191, 03129).
+- The screen looks for a bus lane at the stop itself. At 5 stops flagged for no help to pull out (28299, 60269, 61039, 62021, 75379) the drawing shows bus lane paint beside the way out as well. This was seen while the page was made; the rule was not changed, and the cards of these stops say it.
+
+## The page and site visits
+
+`src/stop_page.py` makes `docs/stops.html` with its data from the committed tables. `docs/stops.js` shows them; `docs/stop_plan.js` draws the plans. `stops.html#52361` opens the card of a stop, `stops.html#visit=52361` its form. The page asks no other site for anything.
+
+The page adds three things that are not in the table: a reason for each "no", from the same facts; the distances in the drawing with LTA's figure beside them; a question for each check on site ([`stop_visit_checks.csv`](../data/reference/stop_visit_checks.csv)). In the drawing, LTA's length for a bay is drawn with as much more before the stop as after it. Where a longer stop could lie is not known.
+
+**The form** asks for the date, the start, the minutes watched, how many buses came, how many had to wait to pull out and how many could not enter the stop. Then it asks the checks of that stop: yes, no or could not see, with one number where it matters. It stays in the browser of that phone and is sent nowhere. "Copy as text" and "Download CSV" take it out. "New visit to this stop" starts an empty form and keeps the earlier one; "Download all kept visits" gives all of them in one file.
+
+**One row per visit**, UTF-8, in these columns:
+
+| Column | Meaning |
+|---|---|
+| `stop`, `visited_on`, `start_time` | stop code, date as 2026-12-31, time as 07:30 |
+| `minutes_watched`, `buses_came`, `waited_to_pull_out`, `could_not_enter` | counts; empty when not counted |
+| `check_1` to `check_5` | kind of check, a word from `stop_visit_checks.csv` |
+| `answer_1` to `answer_5` | `yes`, `no`, `could not see`, or empty |
+| `measured_1` to `measured_5` | metres, seconds, lanes or buses, as the question says |
+| `note` | free text, no names of people |
+| `screen` | start of the SHA-256 of the table that the form was made from |
+
+Add such rows to [`stop_visits.csv`](../data/reference/stop_visits.csv), which has none yet. `python src/stop_visits.py` checks them, compares screen and street and writes [`stop_visits.json`](../outputs/stop_visits.json). After `python src/stop_page.py` the card shows what was seen, the note included.
+
+Only flags are compared. The rules were fixed on 25 December 2026, before the first visit:
+
+| Flag | The street agrees | The street differs | Else "not told" |
+|---|---|---|---|
+| No help to pull out | no box and no bus lane seen beside the way out | one of them is there | |
+| Too close to signals | the paced distance is shorter than LTA's | it is not, or the signals do not control a junction | without a figure, "about as in the drawing" agrees |
+| Too short for its buses | the paced straight part has room for fewer buses than LTA's table asks for | it has room for as many | without a figure, "about as in the drawing" agrees |
+| Slow traffic, no bus lane | no bus lane, and the queue reaches the stop | a bus lane is there, or the queue does not reach the stop | |
 
 ## Rebuild
 
 ```bash
 python src/stop_screen.py          # from the three committed tables, a few seconds, no raw files
+python src/stop_visits.py         # screen against street, from the list of visits
+python src/stop_page.py           # docs/stops.html, its index and its cards
 python src/stop_screen_check.py score             # check V5 again from the committed labels
 python src/stop_screen_check.py open --second --folder <pictures and labels> --key-folder <key>    # check V6: joins the final labels to the key
 python src/stop_screen_check.py score --second    # and compares them; it prints the line for this page

@@ -34,9 +34,21 @@ None of these tests reads LTA's or OpenStreetMap's files. What the scripts answe
 
 The drawings themselves were compared with LTA's raw layers twice: all of them by `python src/stop_plan_check.py lines`, and 30 random ones (seed 20261228) by eye, side by side, by an AI reviewer (`python src/stop_plan_check.py draw --folder <folder>`). The first look by eye found four faults, all repaired before these files were written: one drawing on the wrong side of the road near a dead end, outlines of stops across the road shown as bus lanes, a side of a yellow box shown as a bus lane, and an outline across the road that was missing.
 
+## The page of the stop screen
+
+| Files | Tests | Mutants | What the tests use |
+|---|---|---|---|
+| `src/stop_page.py`, `docs/stops.js` | `test_stop_page.py`, 56 | 177 with the next row, in `tests/mutate_stop_page.py` | four made-up stops from the table to the card; the functions of the page run by Node |
+| `src/stop_visits.py` | `test_stop_visits.py`, 38 | see above | made-up visits; the committed list has none |
+| `docs/stops.html`, `docs/stops_index.json`, `docs/cards/`, `docs/stops.css`, `docs/stops_offline.js` | `test_stop_page_results.py`, 24 | none | the committed files made again from the committed tables, five fixed stops, sizes, links, contrast in light and dark |
+
+`python tests/browser_check.py` uses the page in an installed Edge or Chrome as a reader does: 50 checks at 1366 and 375 pixels, among them the map, the search, keys alone, the site check form from typing to the file that `src/stop_visits.py` reads, a visit without a connection, and names with markup in them. It needs Playwright, so it is run by hand and is not part of CI. Last run: 25 December 2026, all passed. It also takes the pictures in the README.
+
+Nobody has tried the page on a real phone, in Firefox or Safari, or with a screen reader yet.
+
 ## Test gaps the check has found
 
-The check has found test gaps eight times, and each was closed:
+The check has found test gaps nine times, and each was closed:
 
 - the first test set let 3 of 13 bugs through;
 - the anomaly rules let 3 of 18 through;
@@ -46,3 +58,4 @@ The check has found test gaps eight times, and each was closed:
 - the first tests of `src/stop_facts.py` let 9 of 97 through, among them a bus that turns round on the spot in a dead end and a signal mapped on the junction itself. Two later rounds let 2 and 3 more through. The test written for one of them also found a real error: a stop without a junction ahead was given the distance to the next pedestrian crossing.
 - the first tests of `src/stop_screen_check.py` let 2 of its 13 through: a label "cannot tell" that is read as a number, and give-way lines without a box. One of the bugs planted in `src/stop_screen.py` could change nothing; the redundant condition behind it was removed.
 - the tests for the second round of the stop screen (25 December 2026) let 9 of 215 through. Four changed only the reason given or a measure at stops where two rules meet, four a count or a sample that the made-up stops could not tell apart, and one could change nothing in the measures; that redundant condition was removed. Before that, a reviewer had planted 13 other bugs and found two gaps: the evening passengers in the check for more than 40 people per bus, and the ranking of short stops by share instead of by buses. Both now have a test and a planted bug.
+- the first tests of the page of the stop screen let 17 of 172 through. Two could change nothing and were taken out. The other 15 have a test now, among them a line for what LTA asks for at bays where its table asks for no more, a note with quotation marks in the CSV, and an older table that was not named as older.

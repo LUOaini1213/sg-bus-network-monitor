@@ -863,7 +863,12 @@ def summary(t, joined, R, b_signals, hubs, inputs):
                             "spaces_in_use_nearly_all_the_time": int((only.finds_full_share >= R["fills_up"]).sum()), "at_the_low_end": estimate_at(joined, R, "low"), "at_the_high_end": estimate_at(joined, R, "high")}, more_if_the_table_is_used_for_stops_in_the_lane=table_for_inlane_too(joined, t, R))
     return {"made_by": "python src/stop_screen.py", "rules_fixed_on": "2026-12-25", "inputs": inputs, "stops": len(t), "judged": len(inside), "left_out": count(t.left_out[t.left_out != ""]),
             "stops_with_a_flag": int((flags > 0).sum()), "stops_by_number_of_flags": {str(k): int((flags == k).sum()) for k in range(5)}, "problems": per, "measures": count(chosen),
-            "bus_lane_stops_have_at_least": None if usual != usual else round(usual, 1), "facts_shown_without_a_flag": facts, "checks": checks(t, joined, b_signals, hubs, R), "site_visits": 0}
+            "bus_lane_stops_have_at_least": None if usual != usual else round(usual, 1), "facts_shown_without_a_flag": facts, "checks": checks(t, joined, b_signals, hubs, R), "site_visits": stops_visited()}
+
+
+def stops_visited(path=REF / "stop_visits.csv"):
+    """Different stops in the list of site visits, which src/stop_visits.py reads."""
+    return int(read(path).stop.nunique())
 
 
 def sha(path):

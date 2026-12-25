@@ -40,3 +40,6 @@ jobs:
       - name: Planted bugs in the drawings of the stops
         if: matrix.os == 'ubuntu-latest'
         run: python tests/mutate_stop_plan.py
+      - name: Planted bugs in the page of the stop screen
+        if: matrix.os == 'ubuntu-latest'
+        run: python tests/mutate_stop_page.py

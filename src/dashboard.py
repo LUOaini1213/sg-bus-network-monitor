@@ -265,6 +265,13 @@ def quality_table():
             f"</tr></thead><tbody>{rows}</tbody></table>")
 
 
+def stop_link():
+    """The way to the page of the stop screen, with its count of stops."""
+    n = json.loads((OUT / "stop_screen_summary.json").read_text(encoding="utf-8"))["judged"]
+    return (f'<p class=card><a href="stops.html"><b>Which bus stops need a look?</b></a> {n:,} street stops checked one by one: '
+            "map, reasons and a scale drawing for each stop.</p>")
+
+
 def kpis():
     c = pd.read_csv(OUT / "corridor_links.csv")
     cm = pd.read_csv(OUT / "coverage_measures.csv").set_index("measure").share
@@ -299,6 +306,7 @@ footer{{margin-top:40px;color:#7b8794;font-size:12px}}
 <h1>Singapore Bus Network Monitor</h1>
 <p class=sub>Shared corridors, stop demand, walking coverage and data quality from LTA DataMall, URA and SingStat open data.
 Built {built}. Code and method: <a href="https://github.com/LUOaini1213/sg-bus-network-monitor">GitHub</a>.</p>
+{stop_link}
 <div class=kpis>{kpis}</div>
 <nav aria-label="Dashboard sections"><a href="#corridors">Corridors</a><a href="#demand">Demand</a>
 <a href="#anomalies">Changed stops</a><a href="#od">Trip destinations</a><a href="#coverage">Walking coverage</a>
@@ -356,7 +364,7 @@ Contains information from LTA DataMall, URA and SingStat used under their open d
 if __name__ == "__main__":
     DOCS.mkdir(exist_ok=True)
     page = PAGE.format(
-        built=dt.date.today().isoformat(), kpis=kpis(), corridor_map=div(corridor_map(), "corridor-map"), road_bar=div(road_bar(), "road-bar"),
+        built=dt.date.today().isoformat(), stop_link=stop_link(), kpis=kpis(), corridor_map=div(corridor_map(), "corridor-map"), road_bar=div(road_bar(), "road-bar"),
         profile=div(profile(), "demand-profile"), surv_map=div(surveillance_map(), "surveillance-map"), anomaly_table=anomaly_table(),
         od_pairs=div(od_pairs(), "od-pairs"), od_lengths=div(od_lengths(), "od-lengths"), od_note=od_note(),
         cov_map=div(coverage_map(), "coverage-map"), cov_bar=div(coverage_bar(), "coverage-bar"),

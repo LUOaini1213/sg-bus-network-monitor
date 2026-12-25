@@ -384,6 +384,8 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `stop_junctions_by_eye.csv` | 49 stops where `stop_layout.py` sees signals at a junction and `stop_facts.py` does not. Each was looked at in the drawings: junction, crossing only or cannot tell, the ways out of the junction, what is seen |
 | `stop_screen_first_count.csv` | Counts of the stop screen's first round, before its rules were changed: what, number of stops, source. For the table of changes in STOP_SCREEN.md |
 | `stop_notes.csv` | What LTA has said about single stops (temporary stop, announced bus lane): stop, the problems it bears on, note, source, date read |
+| `stop_visits.csv` | Site visits, one row each, in the columns of the form on the page (STOP_SCREEN.md, "The page and site visits"). No row yet |
+| `stop_visit_checks.csv` | How the form asks each kind of check of the screen: id, the problem it belongs to, a phrase that stands only in the sentences of this kind, the question for yes or no, the figure asked for |
 | `stops_with_b_signal_second_hand.csv` | 31 stops with a bus-only signal (B-signal), as listed on landtransportguru.net. Second-hand and incomplete: for check V3, and named in the rows of these stops. No flag uses it |
 | `bus_hub_stops_second_hand.csv` | 35 long stops ("bus hubs"), from the same site. Second-hand and incomplete: for checks only |
 
@@ -405,7 +407,8 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `stop_layout.csv`, `stop_demand.csv`, `stop_facts.csv` | stop | Shortened copies of `stops_geo.csv`, `stops_traffic.csv` and `stops_extra.csv` (columns above), the inputs of the stop screen. `stop_layout.csv` gives latitude and longitude instead of x and y, and calls the length that is at least 2.6 m deep `deep_length_m` |
 | `stop_screen.csv` | stop | see above |
 | `stop_screen_summary.json` | one run | counts per problem, measure and fact; the range of our own estimate; checks V1 to V4; dates and SHA256 of the inputs |
-| `stop_screen_by_eye.json` | one check | check V5: agreement per fact, how many stops have the thing looked for, answers that stay the same, every difference. `stop_screen_by_eye_2.json` holds the same for the second sample, check V6, once its labels are in |
+| `stop_screen_by_eye.json` | one check | check V5: agreement per fact, how many stops have the thing looked for, answers that stay the same, every difference. `stop_screen_by_eye_2.json` holds the same for the second sample, check V6 |
+| `stop_visits.json` | one run | site visits against the flags of the screen: visits, stops, flags that the street agrees or differs with, every visit. No visit yet |
 | `network_hourly_profile.csv` | month × day type × hour | tap_in_per_day, tap_out_per_day (whole network) |
 | `stop_profile_2026-08.csv` | stop | weekday_tap_in_per_day; am_peak_share (07–08 h); pm_peak_share (17–19 h); peak_hour; boarding_pattern (AM-peak boarding / PM-peak boarding / balanced) |
 | `surveillance_2026-08_vs_<base>.csv` | stop | base = 2026-07, 2026-02 or baseline_median (the median of Feb, Jun and Jul); weekday boardings per day in the base month and in Aug; log_ratio; pct_change; network_shift; vs_network; robust_z; flag (surge / drop / blank) |
@@ -424,6 +427,30 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `priority_screen_metadata.json` | screening build | Observed peak/night snapshot ranges and counts (Singapore local time), minimum sample count, number of eligible links, mode, and CSV SHA256. The dashboard shows dates only when the hash matches its CSV. Smoke runs use the separate priority_screen_smoke stem. |
 
 ## Files of the public page (`docs/`)
+
+### `docs/stops_index.json` and `docs/cards/`: the stops of `docs/stops.html`, by `src/stop_page.py`
+
+`stops_index.json` is loaded once: `problems` (name, title, what a flag means, order of the list), `sure` (levels of the data), `against` (what speaks against each measure), `checks` (question and figure of each kind of check), `left_out` (reasons), `areas` (name, longitude, latitude: planning areas, each where most of its residents live), `roads`, `columns` (of a visit), `start_with` (buses an hour of the filter), `screen` (start of the SHA-256 of `stop_screen.csv`), and `stops`, one list per stop:
+
+| Place | Content |
+|---|---|
+| 0, 1, 2 | stop code, name, number of the road in `roads` |
+| 3, 4 | longitude and latitude, 0.00001 degree |
+| 5 | buses an hour, busier peak |
+| 6 | one letter per problem, in the order of `problems`: `y` flag, `n` no flag, `u` cannot tell, `e` our estimate only. For a stop that is left out, the number of the reason in `left_out` |
+| 7 | its flags: number of the problem, rank, data (`c` clear, `w` one weak fact, `d` check the data first), the line in the list |
+
+`cards/523.json` holds the cards of the stops 52300 to 52399, `{"stops": {"52361": card, ...}}`; an empty field is left out:
+
+| Key | Meaning |
+|---|---|
+| `why` | reasons for the four answers. For a "no" the page makes the sentence from the same facts |
+| `head`, `kind`, `services`, `am`, `pm`, `lanes`, `limit` | direction, kind of stop, services, buses an hour in the morning and evening peak, lanes, speed limit |
+| `marks` | distances for the drawing: from and to in metres along the road from the stop, label, 1 for what LTA asks for |
+| `sure`, `doubts`, `seen` | data level of an estimate, what makes a flag less sure, facts without a flag |
+| `measures`, `not` | measures to consider (name, why, what speaks against it here), usual ones that are not suggested (name, why) |
+| `checks` | checks on site: kind in `stop_visit_checks.csv`, sentence |
+| `visits` | what was seen on site, from `stop_visits.json` |
 
 ### `docs/plans/`: scale drawings of the stops, by `src/stop_plan.py`
 

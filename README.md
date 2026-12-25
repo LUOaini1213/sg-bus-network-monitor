@@ -125,7 +125,9 @@ The dates and snapshot counts are stored with a hash of the displayed CSV in `ou
 
 ### Which bus stops need a look
 
-`src/stop_screen.py` checks 4,969 street stops one by one with public data: LTA's kerb lines and road markings, schedules, passengers and traffic speeds. It lists measures to consider and what to check on site. A flag asks for a look; no stop has been visited yet.
+`src/stop_screen.py` checks 4,969 street stops one by one with public data: LTA's kerb lines and road markings, schedules, passengers and traffic speeds. It lists measures to consider and what to check on site. A flag asks for a look; no stop has been visited yet. The page [Which bus stops need a look?](https://luoaini1213.github.io/sg-bus-network-monitor/stops.html) shows them on a map, with reasons and a scale drawing for every stop. It also has a form for a site check, which stays in the reader's own browser.
+
+<img src="docs/screenshots/stops_map.png" width="74%" alt="Laptop: map of the stops too close to signals, beside the card of stop 52361 with its scale drawing"> <img src="docs/screenshots/stops_phone.png" width="24%" alt="Phone: the card of stop 52361">
 
 | Problem | Stops flagged | With more than 40 buses an hour |
 |---|---|---|
@@ -296,6 +298,7 @@ Fare scenarios (Scenarios sheet):
 | Speed cache | `src/speed_cache.py` | One compressed matrix per day of band speeds for the 39,017 links the analyses use; rebuilt only for days whose files changed |
 | Priority by morning | `src/priority_days.py` | The priority rule morning by morning, the median across mornings, and rank stability between mornings |
 | Stop screen | `src/stop_layout.py`, `src/stop_demand.py`, `src/stop_facts.py`, `src/stop_screen.py` | Kerb, paint, buses, speeds and turns at every stop; four problems, measures to consider and what to check on site |
+| Page of the stop screen | `src/stop_plan.py`, `src/stop_page.py`, `src/stop_visits.py` | `docs/stops.html`: map, card and scale drawing for each stop, site check form; compares site visits with the screen (none yet) |
 | Forecasts | `src/forecast.py`, `src/forecast_gnn.py`, `src/cloud_inputs.py` | Persistence, historical average, LightGBM and a diffusion graph neural net on the expressway + bus-corridor road graph |
 | Safety | `src/fetch_safety.py`, `src/safety.py` | Accident trends and rates with exact intervals; live incidents against the bus network; writes `docs/BUS_SAFETY_BRIEF.md` |
 | Finance | `src/finance.py`, `src/finance_model.py`, `src/finance_workbook.py` | Fare distance and annual rides from OD, scheduled bus-km, the fare and cost model, and the Excel workbook |
@@ -316,7 +319,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 1131 tests, and `tests/mutate.py`, which makes 690 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 1249 tests, and `tests/mutate.py`, which makes 690 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -366,6 +369,7 @@ python src/busarrival_analysis.py --data ../dc/data/raw/busarrival --from 2026-1
 python src/schedule_check.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
 python src/cloud_inputs.py ../dc && python src/priority.py   # priority screen on every morning in ../dc
 python src/stop_screen.py                           # stop screen from the committed stop tables
+python src/stop_visits.py && python src/stop_page.py   # its public page, docs/stops.html
 python src/forecast.py --cv                         # leave one morning out (or --test-from 2026-10-22 --val-days 1)
 python run_all.py --check                           # the raw inputs the full rebuild still needs
 ```

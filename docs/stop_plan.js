@@ -192,7 +192,7 @@
     out.push('<path class="rule" d="M' + pad + "," + fix(y - 4) + "v4h" + fix(long) + 'v-4"/>' + say(pad + long + 6, y + 1, m + " m", 'class="foot"'));
     out.push('<path class="arrow north" d="M' + fix(cx - nx * 8) + "," + fix(y - 3 - ny * 8) + "L" + fix(cx + nx * 8) + "," + fix(y - 3 + ny * 8) + "M" + fix(cx + nx * 8 - (nx + ny) * 4) + "," + fix(y - 3 + ny * 8 - (ny - nx) * 4)
       + "L" + fix(cx + nx * 8) + "," + fix(y - 3 + ny * 8) + "L" + fix(cx + nx * 8 - (nx - ny) * 4) + "," + fix(y - 3 + ny * 8 - (ny + nx) * 4) + '"/>' + say(cx - 14, y + 1, "N", 'class="foot" text-anchor="end"'));
-    const travel = "Buses travel this way", room = Math.max(pad + long + 50, W / 2 - wide(travel, LETTER) / 2 - 12), fits = room + wide(travel, LETTER) + 60 < W, at = fits ? room : pad;
+    const travel = "Buses travel this way", room = Math.max(pad + long + 50, W / 2 - wide(travel, LETTER) / 2 - 12), fits = room + wide(travel, LETTER) + 76 < W, at = fits ? room : pad;
     if (!fits) y += 20;                                         // on a phone it goes to its own row
     out.push(say(at, y + 1, travel, 'class="foot"') + '<path class="arrow way" d="M' + fix(at + wide(travel, LETTER) + 2) + "," + fix(y - 3) + 'h22m-5,-4l5,4l-5,4"/>');
     if (options.key !== false) {
