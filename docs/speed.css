@@ -1,0 +1,25 @@
+:root { --c1: #0e3d7e; --c2: #1757ac; --c3: #2370cd; --c4: #338ced; --c5: #6aabf1; --up: #1b64be; --down: #dc3c3d; --none: #a9b3ba; }
+@media (prefers-color-scheme: dark) { :root { --c1: #cce3fd; --c2: #84b9f3; --c3: #519ced; --c4: #257de0; --c5: #1757ac; --up: #519ced; --down: #dc3c3d; --none: #56636e; } }
+.views { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.views button { font: inherit; padding: 10px 16px; min-height: 44px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--main); border-color: var(--main); color: var(--onmain); }
+.clock { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; }
+.clock[hidden] { display: none; }
+.clock input { flex: 1 1 200px; max-width: 420px; min-height: 32px; accent-color: var(--main); }
+.clock output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.5em; }
+.legend .bar { display: inline-block; width: 22px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+.panel ol { list-style: none; margin: 0; padding: 0; }
+.panel li button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 4px; font: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); cursor: pointer; }
+.panel li button:hover, .panel li button:focus-visible { background: var(--tint); }
+.panel li small { display: block; color: var(--soft); }
+.panel li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.panel h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.panel .sub { margin: 0 0 12px; color: var(--soft); }
+.panel .back { font: inherit; background: none; border: 0; padding: 8px 0; color: var(--link); cursor: pointer; text-decoration: underline; }
+.panel svg { display: block; width: 100%; height: auto; }
+.panel svg text { fill: var(--soft); font-size: 12px; }
+.panel dl { margin: 12px 0 0; }
+.panel dt { font-weight: 600; margin-top: 10px; }
+.panel dd { margin: 2px 0 0; }
+body[data-view="list"] .legend span:last-child { display: inline-block; }
+.legend span { display: inline-block; margin-right: 14px; }

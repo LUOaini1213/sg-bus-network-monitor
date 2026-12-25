@@ -6,6 +6,7 @@ An open-data pipeline and static dashboard for Singapore's public bus network (L
 - **Access:** 79.7–98.5% of residents live within 400 m of a stop, from the walking network (lower bound) to straight lines (upper bound).
 - **Bus priority:** over 14 weekday mornings the ranking of 3,378 links is broadly stable (median Kendall's tau 0.80), but two mornings' top 20s share only half their links (median overlap 0.50).
 - **Forecasts:** a graph neural net's 0.30 km/h gain over persistence on one test morning did not hold on later mornings; LightGBM did best when each morning was held out in turn (mornings to 23 October).
+- **Morning speeds** ([map](https://luoaini1213.github.io/sg-bus-network-monitor/speed.html), [method](studies/speed/README.md)): from 569 island-wide speed snapshots, a typical stretch needs 7 mornings before a change and 7 after it to show a gain of 3 km/h; when nothing had changed the test raised a false alarm on 4.8%. 4,658 of 143,787 segments hardly ever change their value and were left out.
 - **Bus Arrival:** over 15 weekday mornings, ETA error grows from 42 s (MAE, 0–2 min ahead) to 104 s (10–20 min), buses come later than predicted at long horizons, and 7.3% of headways are bunched.
 - **Limits:** arrivals are inferred from predictions (±1 min); speed bands describe general traffic, not buses; the demand, OD and anomaly results need DataMall files it no longer serves, and the network steps rebuild only against today's network ([What can be rebuilt](#what-can-be-rebuilt)).
 
@@ -319,7 +320,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 1361 tests, and `tests/mutate.py`, which makes 795 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 1376 tests, and `tests/mutate.py`, which makes 795 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
