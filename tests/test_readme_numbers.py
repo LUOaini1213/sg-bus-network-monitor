@@ -137,6 +137,33 @@ def test_no_headway_spans_more_than_the_gap_limit_of_missing_answers():
     has(f"The longest stretch without an answer inside any headway is {sec(s['max_answer_gap_in_headway_s'])}")
 
 
+# ---------------------------------------------------------------- shared corridors
+
+def table(name):
+    return pd.read_csv(OUT / name, dtype={"from_stop": str, "to_stop": str})
+
+
+def test_shared_corridors():
+    c, r = table("corridor_links.csv"), table("corridor_roads.csv")
+    has(f"{n(len(c))} directed stop-to-stop links make up")
+    has(f"{n(int((c.services >= 10).sum()))} links are shared by 10 or more services, and "
+        f"{n(int((c.AM_Peak_bph >= 60).sum()))} are scheduled for 60 or more buses an hour in the weekday AM peak")
+    top = c.loc[c.AM_Peak_bph.idxmax()]
+    has(f"The busiest link is {top.from_RoadName} from {top.from_Description} to {top.to_Description}: {top.services} "
+        f"services and about {top.AM_Peak_bph:.0f} scheduled buses an hour.")
+    a, b, d = (f"{x.road} ({x.km:.1f} km)" for x in r.head(3).itertuples())
+    has(f"the most kilometres of links carrying 10+ services are on {a}, {b} and {d}")
+
+
+def test_scheduled_buses_were_checked_against_live_arrivals():
+    k = j("schedule_check.json")
+    has(f"Checked minute by minute against live arrivals at {k['stops']} stops on {k['mornings']} mornings, the buses seen "
+        f"in the AM peak were {pct(k['seen_over_scheduled'])} of the scheduled count: "
+        f"{pct(k['services_through_the_whole_peak']['seen_over_scheduled'])} for services that run through the whole peak and "
+        f"{pct(k['services_for_part_of_the_peak']['seen_over_scheduled'])} for those that run for only part of it "
+        f"({pct(k['lowest_stop']['seen_over_scheduled'], 0)} to {pct(k['highest_stop']['seen_over_scheduled'], 0)} at single stops")
+
+
 # ---------------------------------------------------------------- bus priority
 
 def test_priority_screen_counts_and_agreement():
@@ -158,6 +185,12 @@ def test_priority_screen_counts_and_agreement():
     assert (counts["2026-10-16"], counts["2026-11-05"], counts["2026-11-04"], counts["2026-10-19"]) == (4, 4, 5, 6)
     others = [v for d, v in counts.items() if d not in ("2026-10-16", "2026-11-05", "2026-11-04", "2026-10-19")]
     has(f"the other {len(others)} mornings {min(others)} to {max(others)}")
+    both = pd.concat([pairs, pairs.rename(columns={"a": "b", "b": "a"})]).groupby("a").kendall_tau
+    lo, mid, hi = both.min(), both.median(), both.max()
+    thin = ["2026-10-16", "2026-11-04", "2026-11-05"]
+    assert f"{mid[thin[1]]:.2f}" == f"{mid[thin[2]]:.2f}"
+    has(f"16 October (tau {lo[thin[0]]:.2f}–{hi[thin[0]]:.2f} with each other morning), and 4 and 5 November (median "
+        f"{mid[thin[1]]:.2f} each, against {mid.drop(thin).min():.2f}–{mid.drop(thin).max():.2f} for the other mornings)")
 
 
 def test_priority_night_reference_and_top20():
@@ -171,10 +204,22 @@ def test_priority_night_reference_and_top20():
     top = scr.head(20).mornings_in_daily_top20
     k = len(meta["mornings"])
     has(f"{int((top >= 7).sum())} of the 20 are in the daily top 20 on at least 7 of the {k} mornings, and "
-        f"{int((top >= 10).sum())} on at least 10. One is on all {k}")
-    assert int((top == k).sum()) == 1
-    assert tuple(scr.head(20)[top == k].iloc[0][["from_stop", "to_stop"]]) == ("72019", "83119")  # Jln Eunos
-    by = pd.read_csv(OUT / "priority_by_morning.csv", dtype={"from_stop": str, "to_stop": str})
+        f"{int((top >= 10).sum())} on at least 10. Three are on all {k}")
+    link = ["from_stop", "to_stop"]
+    names = table("corridor_links.csv").set_index(link)
+    always = [names.loc[tuple(x)] for x in scr.head(20)[top == k][link].to_numpy()]
+    assert [x.from_RoadName for x in always] == ["Bendemeer Rd", "Jln Eunos", "Loyang Ave"]
+    has("Bendemeer Road ({}), Jalan Eunos ({}) and Loyang Avenue ({})".format(
+        *(f"{x.from_Description} to {x.to_Description}" for x in always)))
+    by = table("priority_by_morning.csv")
+    # The first six mornings alone, with the night reference and the bus counts of the full run.
+    first = by[by.morning <= "2026-10-23"]
+    assert first.morning.nunique() == 6
+    six = first.groupby(link).v_peak.median().rename("v_peak").reset_index().merge(scr[[*link, "AM_Peak_bph", "link_km", "v_ref"]])
+    six["loss"] = six.AM_Peak_bph * six.link_km * (1 / six.v_peak - 1 / six.v_ref)
+    six = six.sort_values("loss", ascending=False).head(20)
+    same = len(set(map(tuple, six[link].to_numpy())) & set(map(tuple, scr.head(20)[link].to_numpy())))
+    has(f"The first six mornings alone, 16 to 23 October, give {same} of the same 20")
     tot = by.merge(scr[["from_stop", "to_stop"]]).groupby("morning").bus_h_lost_per_h.sum()
     assert (tot.idxmin(), tot.idxmax()) == ("2026-10-23", "2026-11-04")
     has(f"runs from {tot.min():.1f} (23 October) to {tot.max():.1f} (4 November) across the {k} mornings")
@@ -187,6 +232,27 @@ def test_dashboard_priority_note_matches_the_committed_screen():
     assert f"{len(meta['mornings'])} weekday mornings ({', '.join(m['date'] for m in meta['mornings'])})" in page
     assert f"night — {meta['night']['n_snapshots']} snapshots" in page
     assert f"Positive estimated AM loss: {n(int((scr.bus_h_lost_per_h > 0).sum()))}." in page
+
+
+def page_figure(page, chart):
+    """The traces of a chart in docs/index.html, as Plotly receives them."""
+    start = re.search(rf'Plotly\.newPlot\(\s*"{chart}",\s*', page).end()
+    return json.JSONDecoder().raw_decode(page[start:])[0]
+
+
+def test_the_dashboard_shows_the_committed_link_road_and_priority_tables():
+    """Every label with a bus count, so that no figure of an earlier build stays on the page."""
+    import dashboard
+    page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    for chart, fig in (("corridor-map", dashboard.corridor_map()), ("road-bar", dashboard.road_bar())):
+        shown = page_figure(page, chart)
+        assert [t.get("name") for t in shown] == [t.name for t in fig.data]
+        for old, new in zip(shown, fig.data):
+            assert list(old["text"]) == list(new.text), f"{chart} is out of date; run python src/dashboard.py"
+    now = dashboard.priority_section()
+    assert page_figure(page, "priority-map")[0]["text"] == page_figure(now, "priority-map")[0]["text"]
+    ranks = r"<table class=priority-table>.*?</table>"
+    assert re.search(ranks, page, re.S).group() == re.search(ranks, now, re.S).group()
 
 
 # ---------------------------------------------------------------- forecasts

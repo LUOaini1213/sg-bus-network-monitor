@@ -47,7 +47,7 @@ One row per directed stop-to-stop link, aggregated over all the services that us
 | services | Number of distinct services on the link |
 | service_list | Service numbers, space-separated |
 | link_km | Median link length across those services |
-| AM_Peak_bph, AM_Offpeak_bph, PM_Peak_bph, PM_Offpeak_bph | Scheduled buses per hour, the sum over services of 60 / mid-point headway |
+| AM_Peak_bph, AM_Offpeak_bph, PM_Peak_bph, PM_Offpeak_bph | Scheduled weekday buses per hour, averaged over the period and summed over services: 06:30–08:30, 08:30–17:00, 17:00–19:00 and 19:00–24:00. A service counts only between its first and last weekday bus at from_stop: 60 / mid-point headway for that time, plus half a bus for its start and for its end when they fall inside the period (`src/timetable.py`). Corrected on 25 December 2026: before, every service counted for the whole period |
 | bus_km_am_peak | AM_Peak_bph × link_km |
 | from_* / to_* | Road name, stop name and coordinates of each end |
 
@@ -104,6 +104,7 @@ Each stop's URA MP2019 planning area and SVY21 position (x, y). The four stops i
 | `data_quality.csv` | one row per check | check, table, failing_rows, total_rows, pass_rate, note |
 | `corridor_links.csv` | directed link | same as `corridor_links` table |
 | `corridor_roads.csv` | road | links, km, max_services, mean/max_am_peak_bph (only links with 10+ services whose two stops are on the same road) |
+| `schedule_check.json` | one check | The scheduled bus counts against the buses seen at the 41 live stops in the minutes watched, morning peak only (`src/schedule_check.py`): days, stop_hours watched; buses_seen, buses_scheduled and seen_over_scheduled for all services, for those that run through the whole peak and for those that do not; the lowest and highest stop; the same with the earlier rule; the SHA256 of `busarrival_services.csv` |
 | `network_hourly_profile.csv` | month × day type × hour | tap_in_per_day, tap_out_per_day (whole network) |
 | `stop_profile_2026-08.csv` | stop | weekday_tap_in_per_day; am_peak_share (07–08 h); pm_peak_share (17–19 h); peak_hour; boarding_pattern (AM-peak boarding / PM-peak boarding / balanced) |
 | `surveillance_2026-08_vs_<base>.csv` | stop | base = 2026-07, 2026-02 or baseline_median (the median of Feb, Jun and Jul); weekday boardings per day in the base month and in Aug; log_ratio; pct_change; network_shift; vs_network; robust_z; flag (surge / drop / blank) |

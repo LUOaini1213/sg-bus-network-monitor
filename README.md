@@ -42,9 +42,11 @@ Every table has recorded quality checks. Not every result can be rebuilt from to
 ### Shared corridors
 
 - 7,845 directed stop-to-stop links make up the 799 service-directions that have routes.
-- 396 links are shared by 10 or more services, and 230 are scheduled for 60 or more buses an hour in the weekday AM peak.
-- The busiest link is Orchard Rd from Dhoby Ghaut Stn to Bencoolen Stn Exit B: 28 services and about 162 scheduled buses an hour.
+- 396 links are shared by 10 or more services, and 154 are scheduled for 60 or more buses an hour in the weekday AM peak.
+- The busiest link is Lor 6 Toa Payoh from Toa Payoh Int to Aft HDB Hub: 18 services and about 119 scheduled buses an hour.
 - By road, the most kilometres of links carrying 10+ services are on Marine Parade Rd (6.0 km), Yio Chu Kang Rd (4.8 km) and Telok Blangah Rd (4.4 km).
+- Scheduled buses follow from each service's published headway, counted only between its first and last weekday bus at the start of the link. Checked minute by minute against live arrivals at 41 stops on 12 mornings, the buses seen in the AM peak were 94.5% of the scheduled count: 94.5% for services that run through the whole peak and 94.1% for those that run for only part of it (86% to 104% at single stops; `outputs/schedule_check.json`).
+- Corrected on 25 December 2026: until then every service counted for the whole period, which made the counts too high where a service runs for only part of it.
 
 ### Monthly totals mislead unless divided by day counts
 
@@ -107,15 +109,15 @@ The screen runs morning by morning (`src/priority_days.py`):
 - Its multi-morning AM speed is the median of those daily speeds, and it needs data on at least half the mornings.
 - The night reference is every night snapshot (22:00–05:00) in the archive.
 
-With one morning the code reproduces the earlier single-morning CSV exactly: same 3,378 links, same order, values equal to within 1e-13.
+Checked on 14 October 2026: with one morning the code gave the earlier single-morning CSV exactly (same 3,378 links, same order, values within 1e-13).
 
-**Fourteen weekday mornings, 16 October to 5 November 2026 (rerun on 6 November).** These are the GitHub Actions snapshots on the `data-collect` branch, at commit `1aad772`. A morning counts when it has at least four snapshots between 07:30 and 09:30: 16 October and 5 November have 4, 4 November 5, 19 October 6, and the other 10 mornings 7 to 9. 6 November (3 snapshots) is left out, and 3 November has no morning snapshot. The laptop archive (28 September, 14 October and its 89 night snapshots) is not on that branch, so it is not in this run. The inputs were rebuilt without the raw route files (`src/cloud_inputs.py`), and the speed-band match is the same as in the earlier runs: 3,378 eligible links.
+**Fourteen weekday mornings, 16 October to 5 November 2026 (rerun on 25 December).** These are the GitHub Actions snapshots on the `data-collect` branch, at commit `1aad772`. A morning counts when it has at least four snapshots between 07:30 and 09:30: 16 October and 5 November have 4, 4 November 5, 19 October 6, and the other 10 mornings 7 to 9. 6 November (3 snapshots) is left out, and 3 November has no morning snapshot. The laptop archive (28 September, 14 October and its 89 night snapshots) is not on that branch, so it is not in this run. The inputs were rebuilt without the raw route files (`src/cloud_inputs.py`), and the speed-band match is the same as in the earlier runs: 3,378 eligible links.
 
-- **Night reference.** 58 snapshots, all between 00:32 and 05:00; only one is before 01:00 (`by_hour` in `outputs/priority_screen_metadata.json`). GitHub starts the night jobs hours late, so none falls between 22:00 and midnight. In the six-morning run of 23 October, the 16 night snapshots then available (01:56–05:00) were faster than the archived 89-snapshot laptop reference by a median 2.4 km/h, and losses against them were higher: with the archived reference the combined network total was 97.4 bus-hours lost per hour instead of 143.7, with a moderately different ranking (Kendall's tau 0.76; 15 of the top 20 unchanged).
-- **Eligible links.** 3,378; 2,914 have a positive estimated loss on the combined screen, which totals 142.7 bus-hours lost per hour.
-- **Agreement between mornings.** Over the 91 pairs of mornings, Kendall's tau is 0.69–0.83 (median **0.80**) and the top-20 overlap is 0.20–0.80 (median **0.50**). The thin mornings agree least: 16 October (tau 0.69–0.73 with each other morning), and 4 and 5 November (median 0.76 each, against 0.79–0.81 for the other mornings). The broad ordering holds; one morning's top 20 still shares only about half its links with another's. The first screen, on the two laptop mornings, had tau 0.72 and an overlap of 0.40.
-- **Combined top 20.** 13 of the 20 are in the daily top 20 on at least 7 of the 14 mornings, and 8 on at least 10. One is on all 14: Jalan Eunos (Opp Blk 322 to Opp Blk 16). Bendemeer Road (Blk 44 to Opp Boon Keng Stn) and Shenton Way (UIC Bldg to Prince Edward Rd Stn Exit 2) are on 13. 16 of the 20 were in the six-morning top 20 of 23 October.
-- **Network total.** Estimated bus-hours lost per hour, summed over eligible links, runs from 135.3 (23 October) to 175.6 (4 November) across the 14 mornings; `outputs/priority_by_morning.csv` has every morning. These are not comparable with the 107.2 and 94.9 of the two laptop mornings, because the night reference differs.
+- **Night reference.** 58 snapshots, all between 00:32 and 05:00; only one is before 01:00 (`by_hour` in `outputs/priority_screen_metadata.json`). GitHub starts the night jobs hours late, so none falls between 22:00 and midnight. In the six-morning run of 23 October, the 16 night snapshots then available (01:56–05:00) were faster than the archived 89-snapshot laptop reference by a median 2.4 km/h, and losses against them were higher: with the archived reference the network total was about a third lower, with a moderately different ranking (Kendall's tau 0.76).
+- **Eligible links.** 3,378; 2,905 have a positive estimated loss on the combined screen, which totals 130.9 bus-hours lost per hour.
+- **Agreement between mornings.** Over the 91 pairs of mornings, Kendall's tau is 0.69–0.83 (median **0.80**) and the top-20 overlap is 0.25–0.80 (median **0.50**). The thin mornings agree least: 16 October (tau 0.69–0.73 with each other morning), and 4 and 5 November (median 0.76 each, against 0.79–0.81 for the other mornings). The broad ordering holds; one morning's top 20 still shares only about half its links with another's. The first screen, on the two laptop mornings, had tau 0.72 and an overlap of 0.40.
+- **Combined top 20.** 16 of the 20 are in the daily top 20 on at least 7 of the 14 mornings, and 8 on at least 10. Three are on all 14: Bendemeer Road (Blk 44 to Opp Boon Keng Stn), Jalan Eunos (Opp Blk 322 to Opp Blk 16) and Loyang Avenue (Opp Blk 149A to Blk 370). The first six mornings alone, 16 to 23 October, give 17 of the same 20.
+- **Network total.** Estimated bus-hours lost per hour, summed over eligible links, runs from 124.5 (23 October) to 160.5 (4 November) across the 14 mornings; `outputs/priority_by_morning.csv` has every morning.
 - **Not covered yet.** A night reference that covers 22:00–midnight needs night jobs that start on time, and the laptop archive is still not on `data-collect`. `python src/priority.py` re-ranks on whatever mornings `data-collect` holds, and `outputs/priority_stability.json` records the agreement for every pair of mornings.
 
 The dates and snapshot counts are stored with a hash of the displayed CSV in `outputs/priority_screen_metadata.json`. The dashboard shows a top-40 map and a top-10 table.
@@ -126,7 +128,7 @@ The dates and snapshot counts are stored with a hash of the displayed CSV in `ou
 
 **As of 23 October 2026.** The runs below use the mornings collected by then (the last of them six mornings, 16–23 October). `data-collect` now holds 14 qualifying mornings; the forecasts have not been rerun on them yet, so the tables below are not the latest data.
 
-- **Network.** 3,847 speed-band segments: the 2,598 expressway segments, plus the segments under bus links with 60 or more scheduled AM-peak buses an hour. 4,116 directed edges join each segment to the segments that start where it ends.
+- **Network.** 3,847 speed-band segments: the 2,598 expressway segments, plus the segments under bus links with 60 or more scheduled AM-peak buses an hour. The segments were chosen on 23 October 2026 with the earlier bus counts. 4,116 directed edges join each segment to the segments that start where it ends.
 - **Models.**
   - Persistence (the last value).
   - A historical average by segment, day type and time of day.
@@ -267,12 +269,13 @@ Fare scenarios (Scenarios sheet):
 | Fetch | `src/fetch_public.py`, `src/datamall.py` | OSM stops, URA MP2019 boundaries and land use, SingStat C020123; DataMall routes, services, stops, passenger volume (stop and OD) and speed bands. The key is read from `LTA_KEY` and never stored. |
 | Walking network | `src/walk_network.py` | Streams the BBBike OSM extract and keeps walkable ways (the osmnx `walk` filter): 825,460 segments |
 | Build | `src/build_db.py` | Loads everything into DuckDB, derives stop-to-stop links and runs 13 data-quality checks |
-| Corridors | `src/corridors.py` | Services and scheduled buses per hour on each directed link |
+| Corridors | `src/corridors.py`, `src/timetable.py` | Services and scheduled buses per hour on each directed link, each service only while it runs |
+| Schedule check | `src/schedule_check.py` | Scheduled buses against the buses seen at the 41 live stops in the AM peak, minute by minute |
 | Demand | `src/demand.py` | Per-day normalisation, hourly profiles, robust surveillance against a single month or a multi-month median |
 | OD | `src/od.py` | Planning-area matrix, top pairs, trip lengths, flows from flagged stops, and the OD vs tap-in check |
 | Anomalies | `src/anomalies.py` | Evidence table per flagged stop: monthly series, service changes (renumbering aware), OD changes, category, and verified events from `data/reference/network_events_2026.csv` |
 | Coverage | `src/coverage.py`, `src/coverage_walk.py` | Dasymetric population; straight-line and walking-network reach |
-| Priority | `src/priority.py` | Matches 143,787 speed-band segments to bus links, then computes peak and night speeds and bus-hours lost |
+| Priority | `src/priority.py` | Reads 143,787 speed-band segments, matches those on bus links, then computes peak and night speeds and bus-hours lost |
 | Collector | `src/collect.py`, `.github/workflows/collect.yml` | Speed bands every 15 minutes and Traffic Incidents every 2 minutes, written atomically; `status` and `stop` subcommands. A full snapshot is 288 paged calls; at 5- and 10-minute cadences DataMall's call quota cut pulls off after 5-7 snapshots an hour. From 16 October 2026 GitHub Actions takes the weekday-morning and nightly snapshots (`gate`, `next` and `once` subcommands; one looping job per morning and one per night) and commits them to the `data-collect` branch |
 | Bus Arrival | `src/busarrival_stops.py`, `src/busarrival.py`, `.github/workflows/busarrival.yml` | Picks the 41 stops of three shared corridors from the corridor analysis, then polls DataMall v3/BusArrival at each one every 2 minutes on weekday mornings: one call every 2.9 s, never in bursts, with quota backoff. Sweeps go to the `data-collect` branch with a manifest |
 | Arrival accuracy | `src/busarrival_analysis.py` | Infers observed arrivals from successive next-bus lists, then reports ETA error by prediction horizon, headway regularity (coefficient of variation), bunching and data quality |
@@ -298,7 +301,7 @@ Table and column definitions are in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIO
   - 236 of 26,842 route rows skip a sequence number.
   - One stop lies outside Singapore: Larkin Terminal in Johor Bahru, on cross-border service 170.
 - **Tests:**
-  - 367 tests, and `tests/mutate.py`, which makes 189 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
+  - 396 tests, and `tests/mutate.py`, which makes 215 deliberate bugs that must each fail at least one test. CI runs both on Linux and the tests on Windows. `tests/test_readme_numbers.py` checks the headline numbers in this README against the committed outputs.
   - The finance tests evaluate the workbook's formulas without Excel (pycel) and compare 28 headline cells and the scenario grid with the Python model.
   - Which tests each mutant runs, and the test gaps the check has found: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -322,7 +325,8 @@ Every output is committed. What a clean clone can regenerate depends on the raw 
 | Tests and the mutation check | committed fixtures | Yes |
 | Bus Arrival accuracy, headways and bunching | `data-collect` branch | Yes, no key. `data-collect` at commit `1aad772` with `--from 2026-10-16 --to 2026-11-06` gives the committed outputs |
 | Bus priority screen | `data-collect` speed bands and `outputs/corridor_links.csv` | Yes, no key. It uses every morning on the checkout; at `1aad772` that is the 14 mornings above |
-| Forecasts from 23 October on | `data-collect` speed bands | Yes, no key; needs PyTorch. The 14 October result used the laptop archive, which is not published |
+| Scheduled buses against live buses | `data-collect` branch | Yes, no key, with the same commit and dates |
+| Forecasts from 23 October on | `data-collect` speed bands and `outputs/corridor_links.csv` as of commit `4d043dd` | Yes, no key; needs PyTorch. With the current link table the 60-buses rule picks fewer road segments. The 14 October result used the laptop archive, which is not published |
 | Finance workbook | the database with the OD files below | The tests rebuild the workbook from the committed tables and evaluate its formulas; `src/finance.py` needs the OD files |
 | Safety brief | the database, `data/reference/safety/` and the incident archive | The reference tables are committed and `src/fetch_safety.py` refreshes them without a key. The live-incident part used the laptop collector's archive of 13–14 October, which is not published |
 | Corridors and the network database | DataMall routes, services and stops (key) | Only against the current network: DataMall serves today's routes, and the outputs used the pull of 26 September 2026 |
@@ -343,6 +347,7 @@ python -m pytest -q tests && python tests/mutate.py
 git fetch origin data-collect
 git worktree add ../dc 1aad772                      # the data-collect commit the outputs used (origin/data-collect: the latest)
 python src/busarrival_analysis.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
+python src/schedule_check.py --data ../dc/data/raw/busarrival --from 2026-10-16 --to 2026-11-06
 python src/cloud_inputs.py ../dc && python src/priority.py   # priority screen on every morning in ../dc
 python src/forecast.py --cv                         # leave one morning out (or --test-from 2026-10-22 --val-days 1)
 python run_all.py --check                           # the raw inputs the full rebuild still needs
@@ -398,7 +403,7 @@ From 16 October 2026 the weekday-morning and night snapshots are taken by GitHub
 
 The Bus Arrival sample has its own workflow (`.github/workflows/busarrival.yml`, from 15 October 2026):
 
-- **Which stops.** `python src/busarrival_stops.py` writes `data/reference/busarrival_stops.csv`: every stop at an end of a 10+-service link on Marine Parade Rd (19 stops; the most kilometres of such links), Telok Blangah Rd (13; third) and Orchard Rd (9; the busiest single link). Yio Chu Kang Rd, second by length, is left out to keep the call budget down. `data/reference/busarrival_services.csv` lists the 656 stop-services with their scheduled headway bands from the 26 September 2026 BusServices pull.
+- **Which stops.** `python src/busarrival_stops.py` writes `data/reference/busarrival_stops.csv`: every stop at an end of a 10+-service link on Marine Parade Rd (19 stops; the most kilometres of such links), Telok Blangah Rd (13; third) and Orchard Rd (9; it had the busiest single link by the bus counts of that time). Yio Chu Kang Rd, second by length, is left out to keep the call budget down. `data/reference/busarrival_services.csv` lists the 656 stop-services with their scheduled headway bands and their first and last weekday bus from the 26 September 2026 pull.
 - **When.** One job per weekday morning. Cron starts it at 04:15 SGT (20:15 UTC), with backup triggers at 05:07, 05:56 and 06:46 in the same concurrency group. Until 19 October the first trigger was at 06:00, and on 16 and 19 October the first morning run started at 07:58. It waits for 06:30 and sweeps until 10:00 (timeout 355 minutes; a job that started before 04:10 stops polling 350 minutes after it started), committing to `data-collect` every 15 minutes so a cancelled run keeps what it pushed. `python src/busarrival.py gate` skips weekends and the public holidays in `src/demand.py`. A manual run polls for the number of minutes given (`gh workflow run busarrival.yml -f minutes=20`); `-f dry_run=true` prints the window without calling DataMall or committing.
 - **Call budget.** One call per stop, one at a time, spread evenly over the 120-second sweep: one call every 2.9 s, 1,230 calls an hour, about 4,300 a morning. DataMall does not publish its quota; speed-band pulls failed at 1,440–2,016 calls an hour made in bursts of four parallel requests, while a 2-minute incident poll kept working through the same hours. A quota fault (HTTP 429, or an error body that mentions the quota) ends the sweep, records the remaining stops as skipped, pauses 60, then 120, then 240 s, and doubles the period up to 480 s; five clean sweeps halve it again. On 15 October a speed-band pull (288 calls) ran during the manual Bus Arrival run, and neither saw a quota fault.
 - **Where.** `data/raw/busarrival/YYYY-MM-DD/ba_YYYYMMDD_HHMMSS.jsonl.gz`, one line per stop with the arrival time of the answer and DataMall's `Services` list as returned, and a `manifest.csv` row per sweep (period, calls ok / failed / skipped / quota, services listed, SHA-256).

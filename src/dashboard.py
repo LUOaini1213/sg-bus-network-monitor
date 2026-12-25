@@ -306,7 +306,8 @@ Built {built}. Code and method: <a href="https://github.com/LUOaini1213/sg-bus-n
 
 <h2 id=corridors>1. Where services share the road</h2>
 <p class=note>Each line is a stop-to-stop link, coloured by scheduled buses per hour in the weekday AM peak
-(sum over all services using the link, from the published headway bands).</p>
+(06:30-08:30, sum over all services using the link, from the published headway bands). A service counts only between
+its first and last bus at the start of the link.</p>
 <div class=card>{corridor_map}</div>
 <div class=card>{road_bar}</div>
 

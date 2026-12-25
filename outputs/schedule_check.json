@@ -1,0 +1,52 @@
+{
+  "period": "weekday morning peak, 06:30-08:30",
+  "days": [
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02"
+  ],
+  "mornings": 12,
+  "stops": 41,
+  "stop_hours": 412.3275,
+  "buses_seen": 28514,
+  "buses_scheduled": 30160.460833850353,
+  "seen_over_scheduled": 0.9454099576621037,
+  "services_through_the_whole_peak": {
+    "buses_seen": 21366,
+    "buses_scheduled": 22621.051907222907,
+    "seen_over_scheduled": 0.9445184108868886
+  },
+  "services_for_part_of_the_peak": {
+    "buses_seen": 7094,
+    "buses_scheduled": 7539.408926627454,
+    "seen_over_scheduled": 0.9409225668799616
+  },
+  "lowest_stop": {
+    "stop": "14121",
+    "seen_over_scheduled": 0.855185929535193
+  },
+  "highest_stop": {
+    "stop": "93039",
+    "seen_over_scheduled": 1.0363573024204376
+  },
+  "earlier_rule": {
+    "buses_seen": 28514,
+    "buses_scheduled": 33777.85264062408,
+    "seen_over_scheduled": 0.8441626027377085,
+    "services_for_part_of_the_peak": {
+      "buses_seen": 7094,
+      "buses_scheduled": 11156.800733401175,
+      "seen_over_scheduled": 0.6358453619021821
+    }
+  },
+  "services_sha256": "811d7dca6ce879cebd62d611f1b4a55b32ce75c9682ab116190c950b415b276a"
+}

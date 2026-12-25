@@ -1,38 +1,39 @@
 """Corridor sharing: how many services and scheduled buses use each directed stop-to-stop link.
 
 A link is a pair of consecutive stops on a service route (bus_links). Scheduled buses per hour come from the
-BusServices headway bands (e.g. AM_Peak_Freq "09-12" = one bus every 9 to 12 minutes, so 60 / 10.5 buses per hour).
-Loop services and services without a published headway in a period contribute 0 buses for that period but still
-count as a service on the link.
+BusServices headway bands (e.g. AM_Peak_Freq "09-12" = one bus every 9 to 12 minutes, so 60 / 10.5 buses per hour),
+but only while the service runs: between its first and last weekday bus at the link's first stop (the rule is in
+timetable.py). Every column is the average over its whole period on a weekday:
+
+    AM_Peak_bph     06:30-08:30
+    AM_Offpeak_bph  08:30-17:00
+    PM_Peak_bph     17:00-19:00
+    PM_Offpeak_bph  19:00-24:00   (DataMall says "after 19:00"; buses after midnight are not counted)
+
+Services that do not run in a period (weekend-only and night services, or services without a published headway)
+contribute 0 buses for that period but still count as a service on the link.
 """
-import re
 from pathlib import Path
 
 import duckdb
 import pandas as pd
 
+from timetable import BANDS, buses_between, calls_at_stops
+
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data" / "processed" / "sgbus.duckdb"
 OUT = ROOT / "outputs"
-PERIODS = ["AM_Peak_Freq", "AM_Offpeak_Freq", "PM_Peak_Freq", "PM_Offpeak_Freq"]
-
-
-def buses_per_hour(band):
-    """'09-12' -> 60 / 10.5; '10' -> 6.0; '-', '' or None -> 0."""
-    nums = [int(n) for n in re.findall(r"\d+", str(band or ""))]
-    nums = [n for n in nums if n > 0]
-    if not nums:
-        return 0.0
-    return 60.0 / (sum(nums[:2]) / len(nums[:2]))
 
 
 def build(con):
     links = con.execute("select * from bus_links").df()
-    svc = con.execute("select * from bus_services").df()
-    for p in PERIODS:
-        svc[p.replace("_Freq", "_bph")] = svc[p].map(buses_per_hour)
-    bph_cols = [p.replace("_Freq", "_bph") for p in PERIODS]
-    links = links.merge(svc[["ServiceNo", "Direction", "Category"] + bph_cols], on=["ServiceNo", "Direction"], how="left")
+    calls = calls_at_stops(con.execute("select * from bus_routes").df(), con.execute("select * from bus_services").df())
+    bph_cols = [b.replace("_Freq", "_bph") for b in BANDS]
+    for (opens, closes), col in zip(BANDS.values(), bph_cols):
+        calls[col] = buses_between(calls, opens, closes) / ((closes - opens) / 60)
+    # A link's StopSequence is that of its first stop.
+    call = ["ServiceNo", "Direction", "StopSequence"]
+    links = links.merge(calls[call + bph_cols], on=call, how="left", validate="one_to_one")
     # A service can pass the same stop pair twice on one direction (loops); count it once per link.
     links = links.drop_duplicates(["ServiceNo", "Direction", "from_stop", "to_stop"])
     agg = links.groupby(["from_stop", "to_stop"]).agg(
@@ -67,9 +68,9 @@ if __name__ == "__main__":
     con = duckdb.connect(str(DB))
     agg = build(con)
     con.execute("create or replace table corridor_links as select * from agg")
-    agg.to_csv(OUT / "corridor_links.csv", index=False)
+    agg.to_csv(OUT / "corridor_links.csv", index=False, lineterminator="\n")
     roads = road_corridors(agg)
-    roads.to_csv(OUT / "corridor_roads.csv", index=False)
+    roads.to_csv(OUT / "corridor_roads.csv", index=False, lineterminator="\n")
     print(f"{len(agg):,} directed links; {(agg.services >= 10).sum():,} carry 10+ services; "
           f"{(agg.AM_Peak_bph >= 60).sum():,} have 60+ scheduled buses/hour in the AM peak")
     print(agg.head(15)[["from_Description", "to_Description", "from_RoadName", "services", "AM_Peak_bph", "link_km"]]

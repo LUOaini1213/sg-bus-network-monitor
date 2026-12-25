@@ -1,7 +1,9 @@
 """Short-term speed-band forecasts on a road graph: persistence, historical average, LightGBM and a graph neural net.
 
 Network: every expressway speed-band segment (road category 1) plus every segment matched to a bus link with at
-least BUS_BPH scheduled AM-peak buses an hour. Edges join a segment to the segments that start where it ends.
+least BUS_BPH scheduled AM-peak buses an hour. Edges join a segment to the segments that start where it ends. The
+committed results chose their segments on 23 October 2026 with the bus counts of that day (outputs/corridor_links.csv
+at commit 4d043dd); the counts were corrected on 25 December, so a new run uses fewer segments.
 
 Time: snapshots are put on a STEP_MIN-minute grid (each slot keeps the snapshot closest to the slot time, within
 MAX_OFFSET_MIN). The older archive was sampled about every 18-20 minutes and the collector from 13 October every

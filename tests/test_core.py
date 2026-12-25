@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from corridors import buses_per_hour  # noqa: E402
 from demand import day_counts, surveillance  # noqa: E402
 from priority import bearing, load_snapshots, norm_road  # noqa: E402
+from timetable import buses_per_hour  # noqa: E402
 
 
 @pytest.mark.parametrize("band, expected", [("09-12", 60 / 10.5), ("10", 6.0), ("-", 0.0), ("", 0.0), (None, 0.0),
