@@ -124,24 +124,34 @@ def sheets(layers, items, folder, per=4, dpi=72):
     return files
 
 
-def with_labels(r, label):
-    """The input row of a stop with the facts read by eye in place of the computed ones. "cannot tell" keeps the computed fact."""
+def with_labels(r, label, none_counts=False):
+    """The input row of a stop with the facts read by eye in place of the computed ones. "cannot tell" keeps the computed fact. So does "none" for the
+    distance to the signals, because the reader may have overlooked the line; with ``none_counts`` it means that no signals lie within the picture."""
     told = {k: v for k, v in label.items() if k in LABELS and str(v) not in ("", "nan", "cannot tell")}; r = pd.Series({**r}, dtype=object)
     if "form" in told:
         r["stop_form"] = told["form"]
     if "give_way_box" in told:
-        r["give_way_box"], r["give_way_line"] = told["give_way_box"], "no"
+        r["give_way_box"], r["give_way_line"] = told["give_way_box"], "no"; r["exit_paint"] = without(r.exit_paint, "a give-way box", "give-way lines")
     if "yellow_box" in told:
-        r["exit_box"] = told["yellow_box"]
+        r["exit_box"] = told["yellow_box"]; r["exit_paint"] = without(r.exit_paint, "a yellow box")
     if "bus_lane" in told and (told["bus_lane"] == "yes") != ss.has_bus_lane(r):
         r["bus_lane"] = "normal" if told["bus_lane"] == "yes" else "none"
+    if "bus_lane" in told:
+        r["lane_paint"] = "no"
     if "lanes" in told:
         r["lanes"] = float(told["lanes"])
     if "room_m" in told:
         r["room_m"] = np.nan if told["room_m"] == "none" else float(told["room_m"])
     if "line_gap_m" in told and told["line_gap_m"] != "none" and r.junction_gap_m == r.signal_gap_m:       # the line ahead is the junction's
-        r["junction_gap_m"] = float(told["line_gap_m"])
+        r["junction_gap_m"] = r["signal_gap_m"] = float(told["line_gap_m"])
+    if none_counts and told.get("line_gap_m") == "none" and r.junction_gap_m == r.signal_gap_m and r.signal_gap_m + r.front_m <= SEEN:
+        r["junction_gap_m"] = r["signal_gap_m"] = np.nan; r["signals_by_eye"] = ""
     return r
+
+
+def without(paint, *names):
+    """What the second look at the drawing found, less what the reader was asked about."""
+    return "; ".join(v for v in str(paint).split("; ") if v not in names) if ss.known(paint) else paint
 
 
 def agree(r, label):
@@ -174,10 +184,10 @@ def with_the_thing(labels):
 
 def score(joined, labelled, advice, second=False):
     """``labelled``: number, stop, flagged when drawn (yes or no), the labels and a note."""
-    d = labelled; rows = joined.set_index("stop", drop=False); facts, answers, wrong = [], [], []
+    d = labelled; rows = joined.set_index("stop", drop=False); facts, answers, wrong, strict = [], [], [], []
     for x in d.to_dict("records"):
         r = rows.loc[x["stop"]]; f = agree(r, x); facts.append(f); before, after = ss.judge(r, R, advice), ss.judge(with_labels(r, x), R, advice)
-        answers.append({p: (before[p], after[p]) for p in ss.PROBLEMS})
+        answers.append({p: (before[p], after[p]) for p in ss.PROBLEMS}); hard = ss.judge(with_labels(r, x, True), R, advice); strict.append({p: (before[p], hard[p]) for p in ss.PROBLEMS})
         bad = [k for k, ok in f.items() if not ok]; moved = [f"{title}: {before[p]} -> {after[p]}" for p, title in ss.PROBLEMS.items() if before[p] != after[p]]
         if bad or moved:
             wrong.append({"number": int(x["number"]), "stop": x["stop"], "facts": bad, "answers": moved, "note": x.get("note", "")})
@@ -189,6 +199,8 @@ def score(joined, labelled, advice, second=False):
         pairs = [a[p] for a in answers]; yes = [b == a for b, a in pairs if b == ss.YES]; other = [a != ss.YES for b, a in pairs if b != ss.YES]
         out["answers_that_stay"][title] = {"flagged": ss.share_with_interval(sum(yes), len(yes)), "not_flagged": ss.share_with_interval(sum(other), len(other))}
     whole = [all(b == a for b, a in v.values()) for v in answers]; out["stops_with_all_answers_unchanged"] = ss.share_with_interval(sum(whole), len(whole))
+    again = [v for s in strict for v in s.values()]; same = [all(b == a for b, a in v.values()) for v in strict]                       # "no stop line seen" taken at its word
+    out["if_no_line_seen_means_none"] = {"stops_with_all_answers_unchanged": ss.share_with_interval(sum(same), len(same)), "yes_answers_that_stay": ss.share_with_interval(sum(b == a for b, a in again if b == ss.YES), sum(b == ss.YES for b, _ in again))}
     return {**out, "differences": wrong}
 
 

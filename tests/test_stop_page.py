@@ -26,8 +26,8 @@ def answers(**changes):
     return {**dict.fromkeys(ss.PROBLEMS, "no"), **changes}
 
 
-def marks(changes, lane=False, **a):
-    r = stop(**changes); return [tuple(m) for m in pg.marks(r, answers(**a), R, lane)]
+def marks(changes, **a):
+    r = stop(**changes); return [tuple(m) for m in pg.marks(r, answers(**a), R)]
 
 
 # ---------------------------------------------------------------- sentences taken apart
@@ -57,8 +57,8 @@ def test_a_no_has_a_reason(problem, changes, words):
 
 # ---------------------------------------------------------------- distances for the drawing
 def test_signals_mark_starts_at_the_front_and_shows_what_lta_asks_for():
-    near = {"near_signals": "yes"}; assert marks({"junction_gap_m": 14.5}, **near) == [(30.0, 44.5, "14 m to the stop line", 0), (30.0, 50.0, "LTA asks for 20 m", 1)]
-    assert marks({"junction_gap_m": 60.0, **RIGHT, **LANES}, **near)[1] == (30.0, 110.0, "LTA asks for 80 m", 1) and marks({"junction_gap_m": -4.0}, **near)[0] == (26.0, 30.0, "way out ends 4 m past the stop line", 0) and marks({**INLANE, "junction_gap_m": -1.5}, **near)[0][2] == "stop ends 1.5 m past the stop line"
+    near = {"near_signals": "yes"}; assert marks({"junction_gap_m": 14.5}, **near) == [(30.0, 44.5, "15 m to the stop line", 0), (30.0, 50.0, "LTA asks for 20 m", 1)]
+    assert marks({"junction_gap_m": 60.0, **RIGHT, **LANES}, **near)[1] == (30.0, 110.0, "LTA asks for 80 m", 1) and marks({"junction_gap_m": -4.0}, **near)[0] == (26.0, 30.0, "way out ends 4 m past the stop line", 0) and marks({**INLANE, "junction_gap_m": -1.5}, **near)[0][2] == "stop ends 2 m past the stop line" and marks({"junction_gap_m": 19.6}, **near)[0][2] == "just under 20 m to the stop line"
     assert marks({"junction_gap_m": 14.0, "junction_seen": "OSM"}, **near)[0][2] == "14 m to the signals in OpenStreetMap" and marks({"junction_gap_m": 14.0, "junction_seen": "OSM", "signals_by_eye": "junction"}, **near)[0][2] == "14 m to the stop line"
 
 
@@ -68,21 +68,28 @@ def test_signals_mark_where_the_answer_is_open():
     assert marks({"signals_by_eye": "cannot tell", "signal_gap_m": 12.0}, near_signals="cannot tell") == [(30.0, 42.0, "12 m to signals: junction or crossing?", 0)] and marks({"signals_by_eye": "cannot tell", "signal_gap_m": -2.0}, near_signals="cannot tell") == []
 
 
+def test_a_way_out_that_ends_at_the_stop_line():
+    for gap in (-1.4, 0.0, 1.4):
+        assert marks({"junction_gap_m": gap}, near_signals="yes")[0] == (29.5, 30.5, "way out ends about at the stop line", 0) and pg.list_line(stop(junction_gap_m=gap), pd.Series({"design_distance_m": 20.0}), "near_signals", R).startswith("Way out ends about at the stop line, LTA asks for 20 m")
+    assert marks({"junction_gap_m": 1.5}, near_signals="yes")[0][2] == "2 m to the stop line" and marks({**INLANE, "junction_gap_m": 0.0}, near_signals="yes")[0][2] == "stop ends about at the stop line"
+
+
+def test_marks_where_a_line_was_misread_or_read_twice():
+    assert marks({"junction_gap_m": -28.0}, near_signals="cannot tell") == [(2.0, 30.0, "way out ends 28 m past the stop line? Misread", 0)]
+    assert [m[2:] for m in marks({"junction_gap_m": 5.0, "signal_gap_m": 30.0}, near_signals="cannot tell")] == [("5 m to the stop line", 0), ("or 30 m, read in another way", 0), ("LTA asks for 20 m", 1)]
+    assert [m[2] for m in marks({**RIGHT, **LANES, "approach_lanes": 2.0, "right_lanes": 2.0, "junction_gap_m": 50.0}, near_signals="cannot tell")] == ["50 m to the stop line", "LTA asks for 20 m", "or for 80 m"]
+
+
 def test_room_marks_lie_on_the_straight_part_with_as_much_more_before_as_after():
-    short = {"too_short": "yes"}; assert marks({"buses_am_per_h": 45.0}, **short) == [(-8.0, 10.0, "18 m straight, room for 1 bus", 0), (-15.0, 17.0, "LTA asks for 32 m, for 2 buses", 1)] and marks({"buses_am_per_h": 65.0}, **short)[1][2] == "LTA asks for 46 m, for 3 buses"
-    a, b, label, _ = marks({"buses_am_per_h": 105.0}, **short)[1]; assert label == "LTA asks for 2 bays, 32 m + 46 m" and b - a == 78 and marks({"buses_am_per_h": 85.0}, **short)[1][2] == "LTA asks for 2 bays, 32 m + 32 m"
+    short = {"too_short": "yes"}; assert marks({"buses_am_per_h": 45.0}, **short) == [(-8.0, 10.0, "18 m straight, room for 1 bus", 0), (-15.0, 17.0, "LTA's length for 2 buses, 32 m, place not decided", 1)] and marks({"buses_am_per_h": 65.0}, **short)[1][2] == "LTA's length for 3 buses, 46 m, place not decided"
+    a, b, label, _ = marks({"buses_am_per_h": 105.0}, **short)[1]; assert label == "LTA's length for 5 buses, 88 m, place not decided" and b - a == 88 and marks({"buses_am_per_h": 85.0}, **short)[1][2] == "LTA's length for 4 buses, 74 m, place not decided"             # two bays with 10 m between them
     assert marks({**INLANE, "buses_am_per_h": 65.0, "room_m": 19.0}, too_short="our estimate only") == [(-17.0, 2.0, "19 m outline, room for 1 bus", 0)] and marks({"room_m": NAN}, too_short="cannot tell") == [] == marks({"room_m": NAN, "exit_taper_m": NAN}, too_short="cannot tell") and [m[3] for m in marks({"buses_am_per_h": 45.0}, too_short="cannot tell")] == [0, 1]
     assert [m[2] for m in marks({}, too_short="our estimate only")] == ["18 m straight, room for 1 bus"]                                        # LTA's table asks for no more here
-    assert [m[2] for m in marks({"buses_am_per_h": 45.0, "room_m": 0.0}, **short)] == ["LTA asks for 32 m, for 2 buses"]
+    assert [m[2] for m in marks({"buses_am_per_h": 45.0, "room_m": 0.0}, **short)] == ["LTA's length for 2 buses, 32 m, place not decided"]
 
 
-def test_the_way_out_is_marked_and_does_not_deny_a_bus_lane_that_the_drawing_shows():
-    assert marks({}, no_help_out="yes") == [(10.0, 30.0, "way out, 20 m: no box, no bus lane", 0)] and marks({}, lane=True, no_help_out="yes")[0][2] == "way out, 20 m: no box" and marks({"exit_taper_m": NAN}, no_help_out="yes") == [] and marks({}) == []
-
-
-@pytest.mark.parametrize("line, there", [([100, -90, 200, 0], True), ([100, -20, 200, 0], False), ([100, -200, 200, 0], False), ([-300, -90, 420, 0], False), ([-300, -90, 435, 0], True), ([300, -90, -100, 0, -90, 0], True), ([310, -90, 100, 0], False)])
-def test_bus_lane_paint_beside_the_way_out(line, there):
-    assert pg.lane_paint({"lines": {"b": [line]}}, 10.0, 30.0) is there and pg.lane_paint({"lines": {"f": [[0, 0, 1, 0], line]}}, 10.0, 30.0) is there and not pg.lane_paint({"lines": {"w": [line]}}, 10.0, 30.0) and not pg.lane_paint(None, 10.0, 30.0)
+def test_the_way_out_is_marked_only_for_the_flag():
+    assert marks({}, no_help_out="yes") == [(10.0, 30.0, "way out, 20 m: no box, no bus lane", 0)] and marks({"exit_taper_m": NAN}, no_help_out="yes") == [] == marks({}) == marks({}, no_help_out="cannot tell")
 
 
 # ---------------------------------------------------------------- index, cards, page
@@ -104,9 +111,9 @@ def four_stops(folder):
     """Three flags at 52361, an estimate, a quiet stop with markup in its name, two that are left out."""
     rows = pd.DataFrame([stop(stop="52361", stop_name="Blk 1", road_name="Lor 6 Toa Payoh", give_way_box="no", junction_gap_m=14.0, signal_gap_m=14.0, stop_line_ahead_m=44.0, right_services=NAN, buses_am_per_h=45.0), stop(stop="52371", road_name="Lor 6 Toa Payoh", full_am_1_berth=0.3, lat=1.34, b_signal_listed="yes"),
                          stop(stop="01012", stop_name=EVIL, road_name="A & B Rd", buses_pm_per_h=41.0, buses_am_per_h=39.0, room_m=31.0), stop(stop="10009", place="interchange or terminal", stop_name="Int", buses_am_per_h=99.0), stop(stop="10008", status="no kerb line at the stop")])
-    f = folder / "stop_screen.csv"; ss.tidy(ss.screen(rows, R, ADVICE)).to_csv(f, index=False); plan = {"lines": {"b": [[100, -90, 200, 0]]}}
+    f = folder / "stop_screen.csv"; ss.tidy(ss.screen(rows, R, ADVICE)).to_csv(f, index=False)
     visits = sv.result([{**dict.fromkeys(sv.COLUMNS, ""), "stop": "52361", "visited_on": "2026-12-28", "start_time": "", **dict.fromkeys(sv.COUNTS, 3.0), **{f"measured_{i}": None for i in range(1, 6)}, "check_1": "help", "answer_1": "no", "note": EVIL, "screen": "older"}], ss.read(f), R, "abc")
-    index, cards = pg.build(ss.read(f), rows, R, ADVICE, sv.load_checks(), visits, "abc", {"52361": plan}); return json.loads(pg.small(index)), json.loads(pg.small(cards)), visits
+    index, cards = pg.build(ss.read(f), rows, R, ADVICE, sv.load_checks(), visits, "abc"); return json.loads(pg.small(index)), json.loads(pg.small(cards)), visits
 
 
 def test_the_index_holds_every_stop_with_its_flags(made):
@@ -117,14 +124,14 @@ def test_the_index_holds_every_stop_with_its_flags(made):
 
 def test_the_cards_hold_all_four_answers_with_a_reason(made):
     index, cards, _ = made; assert set(cards) == {"010.json", "523.json"} and set(cards["523.json"]) == {"52361", "52371"}; c = cards["523.json"]["52361"]
-    assert len(c["why"]) == 4 and all(c["why"]) and c["why"][3].startswith("Traffic beside the stop is 8 km/h slower") and [m[2] for m in c["marks"]] == ["way out, 20 m: no box", "14 m to the stop line", "LTA asks for 20 m", "18 m straight, room for 1 bus", "LTA asks for 32 m, for 2 buses"] and [w.endswith(pg.LANE_SEEN) for w in c["why"]] == [True, False, False, False] and "seen" not in c
-    assert [k for k, _ in c["checks"]][:3] == ["distance", "help", "room"] and [m[0] for m in c["measures"]] == ["Give-way box", "Yellow box at the bay exit", "Longer stop", "Share the services between two stops"] and "Move the stop" in [m[0] for m in c["not"]] and c["visits"][0]["flags"]["no_help_out"]["street"] == "agrees" and c["visits"][0]["older_screen"] and "stop" not in c["visits"][0]
-    e = cards["523.json"]["52371"]; assert e["sure"] == "w" and "B-signal" in e["seen"] and pg.LANE_SEEN not in e["why"][0] and "measures" not in e and "visits" not in e and e["checks"][0][0] == "behind"
+    assert len(c["why"]) == 4 and all(c["why"]) and c["why"][3].startswith("Traffic beside the stop is 8 km/h slower") and [m[2] for m in c["marks"]] == ["way out, 20 m: no box, no bus lane", "14 m to the stop line", "LTA asks for 20 m", "18 m straight, room for 1 bus", "LTA's length for 2 buses, 32 m, place not decided"] and "seen" not in c and c["time"].startswith("About 25 minutes, on a weekday between 07:30")
+    assert [k for k, _ in c["checks"]][:3] == ["distance", "help", "room"] and [m[0] for m in c["measures"]] == ["Give-way box", "Yellow box at the bay exit", "Longer stop", "Share the services between two stops"] and "Move the stop" in [m[0] for m in c["not"]] and c["visits"][0]["flags"]["no_help_out"]["drawing"] == "right" and c["visits"][0]["older_screen"] and "stop" not in c["visits"][0]
+    e = cards["523.json"]["52371"]; assert e["sure"] == "w" and "B-signal" in e["seen"] and "One watch of 15 minutes" in e["time"] and "time" not in cards["010.json"]["01012"] and "measures" not in e and "visits" not in e and e["checks"][0][0] == "behind"
 
 
 def test_the_line_in_the_list():
     line = lambda p, r, **row: pg.list_line(r, pd.Series(row), p, R); assert line("no_help_out", stop()) == "About 20 buses an hour" and line("slow_no_bus_lane", stop(speed_am_kmh=20.4)) == "20 km/h in the morning, 48 km/h at night; about 20 buses an hour"
-    assert line("near_signals", stop(junction_gap_m=74.5, **RIGHT), design_distance_m=80.0) == "74 m to the signals, LTA asks for 80 m; about 12 buses an hour turn right" and line("near_signals", stop(junction_gap_m=74.5, right_services="7"), design_distance_m=80.0).endswith("; no bus turns right in the peaks") and line("near_signals", stop(**{**INLANE, "junction_gap_m": -2.0}), design_distance_m=20.0).startswith("Stop ends 2 m past the stop line, LTA asks for 20 m")
+    assert line("near_signals", stop(junction_gap_m=74.5, **RIGHT), design_distance_m=80.0) == "75 m to the signals, LTA asks for 80 m; about 12 buses an hour turn right" and line("near_signals", stop(junction_gap_m=19.7), design_distance_m=20.0).startswith("Just under 20 m to the signals, LTA asks for 20 m") and line("near_signals", stop(junction_gap_m=74.5, right_services="7"), design_distance_m=80.0).endswith("; no bus turns right in the peaks") and line("near_signals", stop(**{**INLANE, "junction_gap_m": -2.0}), design_distance_m=20.0).startswith("Stop ends 2 m past the stop line, LTA asks for 20 m")
 
 
 def test_names_of_areas_lie_where_people_live(tmp_path):
@@ -210,8 +217,8 @@ def test_search_by_code_name_or_road():
 def test_the_list_shows_25_at_a_time(made):
     show = lambda n, **o: Page(run_js("P.listHtml(D[0], D[1], D[2])", [quiet(i, flags=[{"problem": 0, "rank": i, "sure": "w", "line": f"line {i}"}]) for i in range(1, n + 1)], made[0], {"problem": 0, "many": 0, "clear": False, "found": "", "page": 0, **o}))
     p = show(1260, page=1); assert len(p.all("li")) == 25 and [a["href"] for a in p.all("a")][:2] == ["#10026", "#10027"] and "1,260 stops, most buses an hour first." in p.text and "26 to 50 of 1,260" in p.text and [b["data-page"] for b in p.all("button")] == ["0", "2"] and "line 26 Data: some doubt" in p.text
-    assert "disabled" in show(60).all("button")[0] and "disabled" in show(60, page=9).all("button")[1] and "51 to 60 of 60" in show(60, page=9).text and show(25).all("button") == [] and "1 stop with more than 40 buses an hour and clear data, most" in show(1, many=40, clear=True).text
-    none = show(0, problem=2, clear=True).text; assert "No stop has clear data." in none and "never rated clear" in none and "never rated clear" not in show(0, problem=2, clear=True, many=40).text and "1 stop matches \u201ctoa\u201d" in show(1, found="toa").text and "Try a five-digit" in show(0, found="x").text and "2 stops match" in show(2, found="toa").text
+    assert "disabled" in show(60).all("button")[0] and "disabled" in show(60, page=9).all("button")[1] and "51 to 60 of 60" in show(60, page=9).text and show(25).all("button") == [] and "1 stop with more than 40 buses an hour and no known doubt in the data, most" in show(1, many=40, clear=True).text
+    none = show(0, problem=2, clear=True).text; assert "No stop with no known doubt in the data." in none and "there is always a doubt" in none and "there is always a doubt" not in show(0, problem=2, clear=True, many=40).text and "1 stop matches \u201ctoa\u201d" in show(1, found="toa").text and "Try a five-digit" in show(0, found="x").text and "2 stops match" in show(2, found="toa").text
     assert "10001 Blk 1 Test Rd Flag: no help to pull out" in show(1, found="toa").text
 
 
@@ -228,15 +235,15 @@ def card(made, code, what="P.cardHtml(s, c, D[0])"):
 def test_the_card_gives_answers_reasons_measures_and_checks(made):
     p, c = card(made, "52361"), made[1]["523.json"]["52361"]; assert "52361 Blk 1 Lor 6 Toa Payoh Buses go north \u00b7 3 services \u00b7 about 45 buses an hour in the morning peak, about 18 in the evening peak \u00b7 2 lanes this way \u00b7 limit 50 km/h" in p.text
     assert "Three of four problems flagged : no help to pull out, too close to signals and too short for its buses." in p.text and [a["class"] for a in p.all("li") if a.get("class")] == ["flag", "flag", "flag", "no"] and "Slow traffic, no bus lane No flag" in p.text and "Too short for its buses Flag" in p.text
-    for said in (*c["why"], c["doubts"], *(m[1] for m in c["measures"]), *(m[1] for m in c["not"]), *(v[1] for v in c["checks"]), made[0]["against"]["Longer stop"], "Data: some doubt", "Picked by rules. Nobody has judged them on site.", "Seen on site on 2026-12-28", "3 minutes watched, 3 buses came, 3 had to wait to pull out, 3 could not enter the stop.", "the street agrees. No box and no bus lane", "counted again since this visit"):
+    for said in (*c["why"], c["doubts"], *(m[1] for m in c["measures"]), *(m[1] for m in c["not"]), *(v[1] for v in c["checks"]), made[0]["against"]["Longer stop"], "Data: some doubt", "Picked by rules and listed by problem, not by merit. Nobody has judged them on site.", "07:30 and 08:30. One watch of 15 minutes answers all counts. The time is our guess.", "Seen on site on 2026-12-28", "3 minutes watched, 3 buses came, 3 had to wait to pull out, 3 could not enter the stop.", "the drawing was right. No box and no bus lane was seen beside the way out. Seen: 3 of 3 buses had to wait to pull out.", "counted again since this visit"):
         assert " ".join(said.split()) in p.text, said
-    assert p.all("a", href="#visit=52361") and p.all("div", id="plan") and p.all("a", data_back="1") and not p.all("img") and [a["href"] for a in p.all("a") if a["href"].startswith("http")] == ["https://www.openstreetmap.org/?mlat=1.3&mlon=103.8#map=19/1.3/103.8"]
+    assert len(p.all("a", href="#visit=52361")) == 2 and p.all("div", id="plan") and p.all("a", data_back="1") and not p.all("img") and [a["href"] for a in p.all("a") if a["href"].startswith("http")] == ["https://www.openstreetmap.org/?mlat=1.3&mlon=103.8#map=19/1.3/103.8"]
 
 
 @js
 def test_a_visit_shows_only_what_was_counted(made):
-    p = card(made, "52371", "P.cardHtml(s, {...c, visits: [{visited_on: '2026-12-28', minutes_watched: 15, buses_came: 0, waited_to_pull_out: null, could_not_enter: null, note: '', older_screen: false, flags: {too_short: {street: 'differs', why: 'W.'}, near_signals: {street: 'not told', why: ''}}}]}, D[0])"); assert "15 minutes watched, 0 buses came." in p.text and "had to wait" not in p.text and "Note:" not in p.text and "counted again" not in p.text
-    assert "Too close to signals: not told." in p.text and "Too short for its buses: the street differs. W." in p.text
+    p = card(made, "52371", "P.cardHtml(s, {...c, visits: [{visited_on: '2026-12-28', minutes_watched: 15, buses_came: 0, waited_to_pull_out: null, could_not_enter: null, note: '', older_screen: false, flags: {too_short: {drawing: 'wrong', why: 'W.', seen: ''}, near_signals: {drawing: 'not told', why: '', seen: 'S.'}}}]}, D[0])"); assert "15 minutes watched, 0 buses came." in p.text and "had to wait" not in p.text and "Note:" not in p.text and "counted again" not in p.text
+    assert "Too close to signals: not told whether the drawing was right. Seen: S." in p.text and "Too short for its buses: the drawing was wrong. W." in p.text and p.text.count("Seen:") == 1
 
 
 @js
@@ -248,7 +255,7 @@ def test_a_measure_shows_what_speaks_against_it_in_general_and_here(made):
 @js
 def test_the_card_of_an_estimate_a_quiet_stop_and_one_that_is_left_out(made):
     e, q, out = card(made, "52371"), card(made, "01012"), card(made, "10009"); assert "Too short for its buses Our estimate only" in e.text and "Also seen: A second-hand list names a signal for buses" in e.text and "Less sure because:" in e.text and "No flag for any of the four problems." in e.text and "Data: some doubt" in e.text and "Measures to consider" not in e.text
-    assert "The screen has no question for this stop." in q.text and "Not judged : bus interchange or terminal." in out.text and not out.all("div", id="plan") and " ".join(EVIL.split()) in q.text and not q.all("img") and "Data:" not in q.text
+    assert "The screen has no question for this stop." in q.text and len(q.all("a", href="#visit=01012")) == 1 and "Not judged : bus interchange or terminal." in out.text and not out.all("div", id="plan") and " ".join(EVIL.split()) in q.text and not q.all("img") and "Data:" not in q.text
 
 
 @js
@@ -276,6 +283,24 @@ def test_a_visit_set_aside_is_not_written_over():
 
 
 @js
+def test_two_visits_on_one_day_without_a_time_are_both_kept():
+    """The review entered a morning and an evening visit at 52361 and found only the second in the file."""
+    out = run_js("(() => {" + STORE + """ const v = {...P.blank("52361", [], "2026-12-28", "abc")}, w = n => ({...v, note: n}); const did = ["morning", "evening", "third", "third"].map(n => P.setAside(store, w(n))); return [did, P.all(store).map(q => q.note), [...m.keys()].sort()]; })()""", [])
+    assert out == [[True] * 4, ["morning", "evening", "third", "third"], ["stop-visit-52361 2026-12-28 ", "stop-visit-52361 2026-12-28  2", "stop-visit-52361 2026-12-28  3", "stop-visit-52361 2026-12-28  4"]]
+
+
+@js
+def test_the_start_is_filled_in_only_today_and_only_once():
+    assert run_js("[P.startsNow({visited_on: '2026-12-28', start_time: ''}, '2026-12-28', '07:41'), P.startsNow({visited_on: '2026-12-28', start_time: '07:30'}, '2026-12-28', '07:41'), P.startsNow({visited_on: '2026-12-27', start_time: ''}, '2026-12-28', '07:41')]") == ["07:41", "", ""]
+
+
+@js
+def test_a_kept_visit_can_be_shown_without_its_card(made):
+    p = Page(run_js("(() => { const s = P.unpack(D[0])[0], v = {...P.blank('01012', [['distance', 'x'], ['gone', 'y'], ['help', 'z']], '2026-12-28', 'abc'), answer_1: 'yes'}; return P.formHtml(s, P.inShort(v, D[0]), D[0], v, false); })()", made[0])); q = sv.load_checks()
+    assert len(p.all("fieldset")) == 2 and f"1. {q['distance']['question']}" in p.text and f"2. {q['help']['question']}" in p.text and p.all("input", name="answer_1", value="yes")[0].get("checked", 0) is None
+
+
+@js
 def test_the_csv_is_what_stop_visits_reads(tmp_path):
     v = {**dict.fromkeys(sv.COLUMNS[::-1], ""), "stop": "01012", "visited_on": "2026-12-28", "buses_came": "7", "check_1": "distance", "answer_1": "could not see", "measured_1": "3.5", "note": "a,\"b\"\nc \u7ad9"}
     text = run_js("P.csv([D[0], {...D[0], stop: '52361', note: 'two' + String.fromCharCode(10) + 'lines'}, {...D[0], note: 'say \"no\"'}], D[1])", v, sv.COLUMNS); (tmp_path / "v.csv").write_text("\ufeff" + text, encoding="utf-8", newline=""); got = sv.read_visits(tmp_path / "v.csv")
@@ -287,7 +312,7 @@ def test_the_text_of_a_visit_and_what_does_not_fit(made):
     v = {**dict.fromkeys(sv.COLUMNS, ""), "stop": "52361", "visited_on": "2026-12-28", "start_time": "07:30", "minutes_watched": "15", "buses_came": "4", "waited_to_pull_out": "0", "answer_1": "no", "measured_1": "16", "note": "wet"}
     said = run_js("P.words(D[0], {name: 'Blk 1', road: 'Lor 6'}, [['distance', 'Pace it.'], ['help', 'Look.']], D[1])", v, made[0]).split("\n")
     assert said == ["Site check at bus stop 52361, Blk 1, Lor 6", "2026-12-28, from 07:30, 15 minutes watched", "Buses that came: 4; Had to wait to pull out: 0", "1. Pace it.", "   Is it about as long as in the drawing? no. Metres you paced: 16", "2. Look.", "   Is one of the three there? not answered", "Note: wet", ""]
-    odd = lambda **c: run_js("P.odd(D[0])", {**v, **c}); assert odd() == "" and odd(waited_to_pull_out="4") == "" and "More buses waited" in odd(waited_to_pull_out="5") and "could not enter than came" in odd(could_not_enter="5") and "below 0" in odd(measured_5="-1") and "below 0" not in odd(measured_5="0")
+    odd = lambda **c: run_js("P.odd(D[0])", {**v, **c}); assert odd() == "" and odd(waited_to_pull_out="4") == "" and "More buses waited" in odd(waited_to_pull_out="5") and "could not enter than came" in odd(could_not_enter="5") and "below 0" in odd(measured_5="-1") and "below 0" not in odd(measured_5="0") and "whole numbers" in odd(buses_came="4.5") and "whole numbers" in odd(minutes_watched="2.5") and "whole" not in odd(measured_1="4.5")
 
 
 @js
@@ -296,7 +321,7 @@ def test_the_form_asks_every_check_and_shows_what_was_kept(made):
     assert len(p.all("fieldset")) == n and len(p.all("input", type="radio")) == 3 * n and [(a["name"], a["value"]) for a in p.all("input", type="radio") if "checked" in a] == [("answer_2", "no")] and p.all("input", name="buses_came")[0]["value"] == "4" and '<b>"' in p.words and not p.all("b", x="")
     questions = sv.load_checks(); assert all(questions[k]["question"] in p.text and v in p.text for k, v in checks) and {a["name"] for a in p.all("input") if a["name"].startswith("measured")} == {f"measured_{i}" for i, (k, _) in enumerate(checks, 1) if questions[k]["measure"]}
     names = {a["name"] for a in p.all("input") + p.all("textarea") if "name" in a}; assert {"visited_on", "start_time", *sv.COUNTS, "note"} <= names <= set(sv.COLUMNS); labelled = {a["for"] for a in p.all("label") if "for" in a}; assert all(a.get("id") in labelled for a in p.all("input") + p.all("textarea") if a.get("type") != "radio" and a.get("id") != "byhand")
-    assert "Kept only in this browser." in p.text and "Nothing is sent anywhere." in p.text and "no names of people" in p.text and "Download all kept visits" in p.text and p.all("button", data_new="1") and p.all("button", data_copy="visit") and p.all("button", data_download="one") and p.all("button", data_clear="1") and "Download all" not in card(made, "52371", "P.formHtml(s, c, D[0], P.blank('52371', c.checks, '', ''), false)").text
+    assert "Kept only in this browser." in p.text and "Nothing is sent anywhere." in p.text and "no names of people" in p.text and "Download all kept visits" in p.text and p.all("button", data_new="1") and p.all("button", data_copy="visit") and p.all("button", data_download="one") and p.all("button", data_clear="1") and p.text.index("Buses that could not enter") < p.text.index("The checks") and "The time is our guess." in p.text and p.all("p", id="earlier") and "Download all" not in card(made, "52371", "P.formHtml(s, c, D[0], P.blank('52371', c.checks, '', ''), false)").text
 
 
 @js

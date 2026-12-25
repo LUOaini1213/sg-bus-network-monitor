@@ -658,6 +658,6 @@ def test_the_data_dictionary_lists_every_column_of_the_stop_tables():
 
 def test_the_testing_notes_give_the_number_of_planted_bugs():
     import mutate
-    rows = re.findall(r"^\| (`src/\w+\.py`(?:, `src/\w+\.py`)*) \| `test_\w+\.py`, \d+ \| (\d+) \|", (ROOT / "docs" / "TESTING.md").read_text(encoding="utf-8"), re.M); assert len(rows) == 4
+    rows = re.findall(r"^\| (`src/\w+\.py`(?:, `src/\w+\.py`)*) \| `test_\w+\.py`, \d+ \| (\d+) \|", (ROOT / "docs" / "TESTING.md").read_text(encoding="utf-8"), re.M); assert len(rows) == 5
     for files, count in rows:
         assert sum(m[0] in re.findall(r"src/(\w+\.py)", files) for m in mutate.MUTANTS) == int(count), files

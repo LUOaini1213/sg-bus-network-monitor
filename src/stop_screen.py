@@ -321,6 +321,9 @@ def left_out(r, R):
 
 
 # ------------------------------------------------------------------------------------------- the four problems
+NOT_COUNTED = "that our reading did not count"
+
+
 def paint_not_counted(r):
     """What the scale drawing shows beside the way out (stop_paint.py) at a bay for which the tables have no box and no bus lane: its names, or nothing."""
     counted = r.give_way_box == YES or r.give_way_line == YES or has_bus_lane(r)
@@ -354,7 +357,7 @@ def no_help_out(r, R):
         return UNKNOWN, without_box, f"{plain}. A yellow box starts {metres(r.box_past_exit_m)} m past the way out and may help as well."
     if paint:
         where = "just past the way out" if known(r.exit_paint_from_m) and r.exit_paint_from_m > 0 else "beside the way out"
-        return UNKNOWN, without_box, f"{bay} The drawing shows {' and '.join(paint)} {where} that our reading did not count. Look at this first."
+        return UNKNOWN, without_box, f"{bay} The drawing shows {' and '.join(paint)} {where} {NOT_COUNTED}. Look at this first."
     return YES, YES, f"{plain}, and no yellow box beside the way out. {stops_here(r)}"
 
 
@@ -516,7 +519,7 @@ def slow_no_bus_lane(r, R):
     if r.osm_bus_lane == YES:
         return UNKNOWN, f"{slow} LTA's markings show no bus lane at the stop, but OpenStreetMap maps one on this road."
     if lane_not_counted(r):
-        return UNKNOWN, f"{slow} The drawing shows bus lane paint beside the stop that our reading did not count. Look at this first."
+        return UNKNOWN, f"{slow} The drawing shows bus lane paint beside the stop {NOT_COUNTED}. Look at this first."
     return YES, f"The road has {some(r.lanes, 'lane')} in this direction and no bus lane at the stop. {slow} {stops_here(r)} {bus_lane_gap(r, R)}".strip()
 
 
@@ -738,11 +741,16 @@ def checks_on_site(r, answers, chosen, R, need=math.nan, found=None):
     drawing to compare."""
     out = []; add = lambda rank, text, watch=False: out.append((rank, text, watch)); peak = watch_in(r, answers, found); short = "am" if peak == "morning" else "pm"; many = r[f"buses_{short}_per_h"]
     a, b, c, d = (answers[p] == YES for p in PROBLEMS); names = [m for m, _, _ in chosen]; now = f"In {R['watch_minutes']:.0f} minutes"
-    if not {YES, ESTIMATE} & set(answers.values()):
+    box, lane = NOT_COUNTED in no_help_out(r, R)[2], NOT_COUNTED in slow_no_bus_lane(r, R)[1]                       # the card says "Look at this first"
+    if not ({YES, ESTIMATE} & set(answers.values()) or box or lane):
         return out
     end = {"stop position": "the stop pole", "front of the yellow outline": "the front of the yellow outline"}.get(r.front_from, "the end of the way out")
     if known(r.osm_gap_m) and r.osm_gap_m > R["pole_gap"] or r.osm_same_carriageway == NO:
         add(1, "Make sure this is the place: LTA's pole and OpenStreetMap's stop are " + (f"{r.osm_gap_m:.0f} m apart." if known(r.osm_gap_m) else "on different roads."))
+    if box:
+        add(1, f"Look for {' and '.join(paint_not_counted(r))} that the drawing shows beside the way out.")
+    if lane:
+        add(1, "Look for bus lane paint and signs that the drawing shows beside the stop.")
     if b:
         gap = r.junction_gap_m; add(1, f"Pace the distance from {end} to the stop line: " + (f"{before(gap, need)} in the drawing, LTA asks for {need:.0f} m." if gap >= 0 else f"in the drawing the line lies {metres(gap)} m before that end, LTA asks for {need:.0f} m."))
         if turns_right(r):
@@ -947,14 +955,22 @@ def table_for_inlane_too(joined, t, R):
 
 
 # Why an answer is "cannot tell", by a phrase of its reason.
-UNSURE = {"no_help_out": {"a yellow box may belong to a side road": "it may belong to a side road", "a yellow box starts just past the way out": "yellow box starts", "the drawing shows a box or a bus lane that the tables do not count": "that our reading did not count", "OpenStreetMap maps a bus lane": "maps a bus lane",
+UNSURE = {"no_help_out": {"a yellow box may belong to a side road": "it may belong to a side road", "a yellow box starts just past the way out": "yellow box starts", "the drawing shows a box or a bus lane that the tables do not count": NOT_COUNTED, "OpenStreetMap maps a bus lane": "maps a bus lane",
                           "it is not clear whether the stop is a bay": "not show clearly whether"},
           "near_signals": {"two counts of the lane changes, or two kinds of stop, give two answers": "the data give two answers", "every lane at the junction turns right": "may not need to change lanes",
                            "the way out was read as ending inside the junction": "That cannot be right", "two readings of the stop line give two answers": "which would be enough", "signals that may belong to a junction": "Traffic signals stand",
                            "the way of some buses is not known": "could not be worked out which way"},
           "too_short": {"buses may also stand on the tapers": "also stand on the tapers", "the room is not known": "The room for buses is not known", "how often the stop is full is not known": "cannot be said how often"},
           "slow_no_bus_lane": {"no traffic speeds": "There are no traffic speeds", "two sources give two numbers of lanes": "a bus lane needs at least", "OpenStreetMap maps a bus lane": "OpenStreetMap maps one",
-                               "the drawing shows a bus lane that the tables do not count": "that our reading did not count", "the number of lanes is not known": "The number of lanes is not known"}}
+                               "the drawing shows a bus lane that the tables do not count": NOT_COUNTED, "the number of lanes is not known": "The number of lanes is not known"}}
+
+
+def second_look(joined, R):
+    """Turned round: at how many judged stops where the tables count a box beside the way out, or a bus lane beside the stop, does the drawing show it by the
+    rules of stop_paint.py as well?"""
+    j = joined[[left_out(r, R) == "" for r in joined.itertuples()]]; bay, paint = j.stop_form == "bay", j.exit_paint.fillna("").astype(str); lane = j.bus_lane.isin(["normal", "full-day"])
+    has = lambda counted, seen: {"in_the_tables": int(counted.sum()), "seen_again": int((counted & seen).sum())}
+    return {"give-way box": has(bay & (j.give_way_box == YES), paint.str.contains("give-way box")), "yellow box beside the way out": has(bay & (j.exit_box == YES), paint.str.contains("yellow box")), "bus lane at the stop": has(lane, j.lane_paint == YES)}
 
 
 def summary(t, joined, R, b_signals, hubs, inputs):
@@ -977,7 +993,7 @@ def summary(t, joined, R, b_signals, hubs, inputs):
                             "most_buses_would_find_it_full": int((only.finds_full_share >= R["fills_up"]).sum()), "at_the_low_end": estimate_at(joined, R, "low"), "at_the_high_end": estimate_at(joined, R, "high")}, more_if_the_table_is_used_for_stops_in_the_lane=table_for_inlane_too(joined, t, R))
     return {"made_by": "python src/stop_screen.py", "rules_fixed_on": "2026-12-25", "inputs": inputs, "stops": len(t), "judged": len(inside), "left_out": count(t.left_out[t.left_out != ""]),
             "stops_with_a_flag": int((flags > 0).sum()), "stops_by_number_of_flags": {str(k): int((flags == k).sum()) for k in range(5)}, "problems": per, "measures": count(chosen),
-            "bus_lane_stops_have_at_least": None if usual != usual else round(usual, 1), "facts_shown_without_a_flag": facts, "checks": checks(t, joined, b_signals, hubs, R), "site_visits": stops_visited()}
+            "bus_lane_stops_have_at_least": None if usual != usual else round(usual, 1), "facts_shown_without_a_flag": facts, "second_look_at_the_drawings": second_look(joined, R), "checks": checks(t, joined, b_signals, hubs, R), "site_visits": stops_visited()}
 
 
 def stops_visited(path=REF / "stop_visits.csv"):

@@ -675,7 +675,6 @@ MUTANTS = [
     ("stop_screen_check.py", "- r.room_m) <= 5", "- r.room_m) <= 50", SG),
     ("stop_screen_check.py", "bool(there and seen and abs(", "bool(there and abs(", SG),
     ("stop_screen_check.py", "<= max(NEAR_M, NEAR_SHARE * abs(r.signal_gap_m))", "<= NEAR_M", SG),
-    ("stop_screen_check.py", "r.signal_gap_m + r.front_m <= SEEN", "r.signal_gap_m <= SEEN", SG),
     ("stop_screen_check.py", "yes = [b == a for b, a in pairs if b == ss.YES]", "yes = [True for b, a in pairs if b == ss.YES]", SG),
     # Second round of the stop screen, 25 December 2026.
     ("stop_facts.py", "if roads.tags[row][\"two_way\"]:\n            sides", "if False:\n            sides", SX),
@@ -782,7 +781,7 @@ MUTANTS = [
     ("stop_screen.py", "if n < R[\"bus_lane_buses\"]:", "if n <= R[\"bus_lane_buses\"]:", SG),
     ("stop_screen.py", "name = \"Close the gap in the bus lane\" if note else \"Bus lane past the stop\"", "name = \"Bus lane past the stop\"", SG),
     ("stop_screen.py", "{advice[m][0]}.{' ' * bool(but)}{but}", "{advice[m][0]}.", SG),
-    ("stop_screen.py", "if not {YES, ESTIMATE} & set(answers.values()):", "if False:", SG),
+    ("stop_screen.py", "if not ({YES, ESTIMATE} & set(answers.values()) or box or lane):", "if False:", SG),
     ("stop_screen.py", "sorted(todo, key=lambda v: v[0])[:most]", "todo[:most]", SG),
     ("stop_screen.py", "sorted(todo, key=lambda v: v[0])[:most]", "sorted(todo, key=lambda v: v[0])", SG),
     ("stop_screen.py", "if (a or b) and lanes_differ(r):", "if False:", SG),
@@ -909,6 +908,19 @@ MUTANTS = [
     ("stop_screen.py", "sum(not v[2] for v in todo)", "len(todo)", SG),
     ("stop_screen.py", "[f\"{v} beside the way out\" for v in", "[v for v in", SG),
     ("stop_screen.py", "* lane_not_counted(r)))", "* 0))", SG),
+    ("stop_screen_check.py", "r[\"exit_paint\"] = without(r.exit_paint, \"a give-way box\", \"give-way lines\")", "pass", SG),
+    ("stop_screen_check.py", "r[\"exit_paint\"] = without(r.exit_paint, \"a yellow box\")", "pass", SG),
+    ("stop_screen.py", "& set(answers.values()) or box or lane):", "& set(answers.values())):", SG),
+    ("stop_screen.py", "    if box:\n        add", "    if False:\n        add", SG),
+    ("stop_screen.py", "NOT_COUNTED in slow_no_bus_lane(r, R)[1]", "lane_not_counted(r)", SG),
+    ("stop_screen.py", "has(lane, j.lane_paint == YES)", "has(j.lane_paint == YES, lane)", SG),
+    ("stop_screen.py", "has(bay & (j.exit_box == YES)", "has((j.exit_box == YES)", SG),
+    ("stop_screen_check.py", "        r[\"lane_paint\"] = \"no\"\n", "        pass\n", SG),
+    ("stop_screen_check.py", "r[\"junction_gap_m\"] = r[\"signal_gap_m\"] = float(", "r[\"junction_gap_m\"] = float(", SG),
+    ("stop_screen_check.py", "r.junction_gap_m == r.signal_gap_m and r.signal_gap_m + r.front_m <= SEEN:", "r.signal_gap_m + r.front_m <= SEEN:", SG),
+    ("stop_screen_check.py", "r.junction_gap_m == r.signal_gap_m and r.signal_gap_m + r.front_m <= SEEN:", "r.junction_gap_m == r.signal_gap_m:", SG),
+    ("stop_screen_check.py", "ss.judge(with_labels(r, x, True), R, advice)", "ss.judge(with_labels(r, x), R, advice)", SG),
+    ("stop_screen_check.py", "sum(b == a for b, a in again if b == ss.YES)", "sum(b == a for b, a in again)", SG),
 ]
 
 

@@ -3,7 +3,7 @@
   color-scheme: light dark;
   --page: #f3f5f7; --paper: #ffffff; --ink: #1d2730; --soft: #4a5864; --line: #cfd6dc; --edge: #7b8791; --link: #1a5796; --main: #1f5f99; --onmain: #ffffff; --tint: #e9f0f7;
   --flag: #97390a; --flagtint: #fbeee6; --caution: #fff7df; --cautionedge: #8f6400; --warn: #a3231b;
-  --sea: #dfe8ee; --land: #fbfbf9; --coast: #aab8c2; --road1: #c3c9ce; --road2: #dcdfe1; --now: #b0440c; --rest: #dd9c76; --place: #4a5864;
+  --sea: #dfe8ee; --land: #fbfbf9; --coast: #aab8c2; --road1: #c3c9ce; --road2: #dcdfe1; --now: #b0440c; --rest: #ba7347; --place: #4a5864;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -65,9 +65,9 @@ button { font: inherit; color: var(--ink); background: var(--paper); border: 1px
 .answers, .measures { list-style: none; padding: 0; } .answers li, .measures li { border-top: 1px solid var(--line); padding: 10px 0 2px; margin: 0; } .answers p, .measures p { margin-bottom: 6px; }
 .badge { display: inline-block; font-size: 14px; font-weight: 600; line-height: 1.3; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--edge); margin-left: 6px; white-space: nowrap; } .badge.flag { color: var(--flag); background: var(--flagtint); border: 2px solid var(--flag); padding: 1px 7px; } .badge.no { font-weight: 400; color: var(--soft); border-color: var(--line); } .badge.open { border-style: dashed; }
 .checks li { margin-bottom: 8px; } .visit { border: 1px solid var(--edge); border-radius: 6px; padding: 4px 14px; margin: 14px 0; } .visit h3 { margin-top: 8px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .actions.first { margin: 0 0 14px; } .button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; }
 .button:hover { border-color: var(--main); } .button.main { background: var(--main); border-color: var(--main); color: var(--onmain); font-weight: 600; } .button.plainer { border-style: dashed; }
-.said:empty, .warn:empty { display: none; } .said { font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+.said:empty, .warn:empty, #earlier:empty { display: none; } .said { font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
 details { border-top: 1px solid var(--line); } summary { cursor: pointer; padding: 10px 0; min-height: 44px; font-weight: 600; } details[open] { padding-bottom: 6px; }
 
 /* ---- the site check form */
@@ -78,6 +78,8 @@ input[type="number"] { appearance: textfield; -moz-appearance: textfield; } inpu
 .check { border-top: 1px solid var(--line); padding: 12px 0 8px; } .check legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; } .check .ask { clear: both; font-weight: 600; margin-bottom: 6px; } .check .count { border: 0; padding: 10px 0 0; }
 .choices { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; } .choices label { position: relative; } .choices input { position: absolute; opacity: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
 .choices span { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--edge); border-radius: 4px; padding: 4px 8px; text-align: center; } .choices input:checked + span { background: var(--main); border-color: var(--main); color: var(--onmain); font-weight: 600; } .choices input:checked + span::before { content: "\2713\00a0"; } .choices input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+/* what the form has to say stays in sight at the lower edge of the screen */
+.form .said { position: sticky; bottom: 0; margin: 14px 0 0; padding: 8px 0; background: var(--paper); border-top: 1px solid var(--line); }
 .free { padding-top: 10px; border-top: 1px solid var(--line); margin-top: 10px; } .look { margin-top: 14px; }
 
 .about { margin: 26px 0 0; max-width: 62em; } footer { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 14px; padding-bottom: 40px; }

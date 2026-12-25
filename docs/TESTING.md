@@ -14,12 +14,13 @@ The mutants of the scripts that describe and screen bus stops run only the test 
 
 | Script | Tests | Mutants | What the tests use |
 |---|---|---|---|
-| `src/stop_layout.py`, `src/stop_layout_check.py` | `test_stop_layout.py`, 115 | 84 | hand-made kerbs and one small made-up street with known answers |
+| `src/stop_layout.py`, `src/stop_layout_check.py` | `test_stop_layout.py`, 122 | 91 | hand-made kerbs and one small made-up street with known answers |
 | `src/stop_demand.py` | `test_stop_demand.py`, 75 | 49 | small schedules, passenger counts and speed tables worked out by hand, and the published table of the US capacity manual |
 | `src/stop_facts.py`, `src/stop_facts_check.py` | `test_stop_facts.py`, 175 | 125 | a made-up junction of two dual carriageways with a slip road, a lane with a pedestrian crossing and a yard road; hand-made boxes; one complete run from input files to tables |
-| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 271 | 217 | made-up stops on a two-lane road, each with one or two facts changed |
+| `src/stop_paint.py` | `test_stop_paint.py`, 32 | 40 | hand-made drawings of a bay with a box or a bus lane in every place that matters |
+| `src/stop_screen.py`, `src/stop_screen_check.py` | `test_stop_screen.py`, 317 | 275 | made-up stops on a two-lane road, each with one or two facts changed |
 
-`test_stop_screen_results.py` rebuilds the committed screen from the committed tables and compares the page and the README with it. The mutants do not run it, because a comparison of whole files would hide gaps in the tests of the rules.
+`test_stop_screen_results.py` rebuilds the committed screen from the committed tables and compares the page and the README with it. `test_stop_paint_results.py` rebuilds the second look at the drawings, and reads each drawing again in another way: no flag may say "no box" or "no bus lane" where the drawing beside it shows one. The mutants do not run these two, because a comparison of whole files would hide gaps in the tests of the rules.
 
 None of these tests reads LTA's or OpenStreetMap's files. What the scripts answer for real stops was checked apart from the tests: by eye on drawn stops with the answer hidden (`python src/stop_layout_check.py draw`, `python src/stop_facts_check.py draw`, `python src/stop_screen_check.py draw`), and against sources that the scripts do not use.
 
@@ -27,7 +28,7 @@ None of these tests reads LTA's or OpenStreetMap's files. What the scripts answe
 
 | Files | Tests | Mutants | What the tests use |
 |---|---|---|---|
-| `src/stop_plan.py`, `src/stop_plan_check.py`, `docs/stop_plan.js` | `test_stop_plan.py`, 77 | 121, in `tests/mutate_stop_plan.py` | the made-up street of `test_stop_layout.py`, single lines with known answers, one record drawn by Node |
+| `src/stop_plan.py`, `src/stop_plan_check.py`, `docs/stop_plan.js` | `test_stop_plan.py`, 78 | 128, in `tests/mutate_stop_plan.py` | the made-up street of `test_stop_layout.py`, single lines with known answers, one record drawn by Node |
 | `docs/plans/`, `docs/basemap.json`, `outputs/stop_plan_check.json` | `test_stop_plan_results.py`, 6 | none | the committed files against the stop tables, the size limits and the data dictionary |
 
 `python tests/mutate_stop_plan.py` plants the bugs in the same way as `tests/mutate.py`; before it starts, it runs `test_stop_plan.py` only, not the whole suite. The first round let 11 of 118 through, among them a stop near a dead end that was put on the wrong side of the road, a side road's crossing drawn as stop lines, and holes in the drawn strip at sharp bends. Each has a test now.
@@ -38,11 +39,11 @@ The drawings themselves were compared with LTA's raw layers twice: all of them b
 
 | Files | Tests | Mutants | What the tests use |
 |---|---|---|---|
-| `src/stop_page.py`, `docs/stops.js` | `test_stop_page.py`, 56 | 180 with the next row, in `tests/mutate_stop_page.py` | four made-up stops from the table to the card; the functions of the page run by Node |
-| `src/stop_visits.py` | `test_stop_visits.py`, 38 | see above | made-up visits; the committed list has none |
-| `docs/stops.html`, `docs/stops_index.json`, `docs/cards/`, `docs/stops.css`, `docs/stops_offline.js` | `test_stop_page_results.py`, 24 | none | the committed files made again from the committed tables, five fixed stops, sizes, links, contrast in light and dark |
+| `src/stop_page.py`, `docs/stops.js` | `test_stop_page.py`, 54 | 194 with the next row, in `tests/mutate_stop_page.py` | four made-up stops from the table to the card; the functions of the page run by Node |
+| `src/stop_visits.py` | `test_stop_visits.py`, 55 | see above | made-up visits; the committed list has none |
+| `docs/stops.html`, `docs/stops_index.json`, `docs/cards/`, `docs/stops.css`, `docs/stops_offline.js` | `test_stop_page_results.py`, 27 | none | the committed files made again from the committed tables, five fixed stops, sizes, links, contrast in light and dark |
 
-`python tests/browser_check.py` uses the page in an installed Edge or Chrome as a reader does: 50 checks at 1366 and 375 pixels, among them the map, the search, keys alone, the site check form from typing to the file that `src/stop_visits.py` reads, a visit without a connection, and names with markup in them. It needs Playwright, so it is run by hand and is not part of CI. Last run: 25 December 2026, all passed. It also takes the pictures in the README.
+`python tests/browser_check.py` uses the page in an installed Edge or Chrome as a reader does: 63 checks at 1366 and 375 pixels, among them the map, the search, keys alone, the site check form from typing to the file that `src/stop_visits.py` reads, several visits on one day, a first visit through a link at three speeds, a visit without a connection, and names with markup in them. It needs Playwright, so it is run by hand and is not part of CI. Last run: 25 December 2026, all passed. It also takes the pictures in the README.
 
 Nobody has tried the page on a real phone, in Firefox or Safari, or with a screen reader yet.
 

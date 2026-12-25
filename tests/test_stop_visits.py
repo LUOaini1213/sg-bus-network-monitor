@@ -39,7 +39,7 @@ def test_reads_what_the_form_writes(tmp_path):
 
 @pytest.mark.parametrize("row, message", [
     ({"stop": "99999"}, "no such stop"), ({"visited_on": "28/12/2026"}, "2026-12-31"), ({"visited_on": ""}, "2026-12-31"), ({"buses_came": "many"}, "buses_came is not a number"), ({"measured_3": "-2"}, "measured_3 is not a number"), ({"minutes_watched": "nan"}, "minutes_watched is not a number"),
-    ({"buses_came": "5", "waited_to_pull_out": "6"}, "waited_to_pull_out is larger"), ({"buses_came": "5", "could_not_enter": "6"}, "could_not_enter is larger"), ({"answer_2": "maybe"}, "answer_2 must be one of yes, no, could not see"), ({"check_5": "weather"}, "unknown check weather")])
+    ({"buses_came": "2.5"}, "buses_came must be a whole number, not 2.5"), ({"buses_came": "5", "waited_to_pull_out": "6"}, "waited_to_pull_out is larger"), ({"buses_came": "5", "could_not_enter": "6"}, "could_not_enter is larger"), ({"answer_2": "maybe"}, "answer_2 must be one of yes, no, could not see"), ({"check_5": "weather"}, "unknown check weather")])
 def test_says_what_is_wrong_and_where(tmp_path, row, message):
     with pytest.raises(ValueError, match="line 3") as e:
         sv.read_visits(write(tmp_path, {}, row), {"10001"})
@@ -64,31 +64,41 @@ def test_numbered_checks_are_taken_apart():
 
 
 # ---------------------------------------------------------------- the comparison
-@pytest.mark.parametrize("problem, seen, street, words", [
-    ("no_help_out", [("help", "no", None)], "agrees", "No box and no bus lane"), ("no_help_out", [("help", "yes", None)], "differs", "There is a give-way box"), ("no_help_out", [("help", "could not see", None)], "not told", ""), ("no_help_out", [], "not told", ""),
-    ("near_signals", [("distance", "no", 79.0)], "agrees", "79 m paced, LTA asks for 80 m"), ("near_signals", [("distance", "", 80.0)], "differs", "80 m paced"), ("near_signals", [("distance", "yes", None)], "agrees", "about as in the drawing"), ("near_signals", [("distance", "no", None)], "not told", "no figure"),
-    ("near_signals", [("distance", "yes", 20.0), ("junction", "no", None)], "differs", "do not control a junction"), ("near_signals", [("junction", "yes", None)], "not told", ""),
-    ("too_short", [("room", "no", 29.9)], "agrees", "room for 1 bus; LTA's size table asks for room for 2"), ("too_short", [("room", "no", 30.0)], "differs", "30 m paced, room for 2 buses"), ("too_short", [("room", "yes", None)], "agrees", "about as long"), ("too_short", [("room", "no", None)], "not told", "no figure"),
-    ("slow_no_bus_lane", [("bus_lane", "yes", 3.0)], "differs", "There is a bus lane"), ("slow_no_bus_lane", [("bus_lane", "no", None), ("queue", "yes", None)], "agrees", "the queue reaches"), ("slow_no_bus_lane", [("bus_lane", "no", None), ("queue", "no", None)], "differs", "did not reach"),
-    ("slow_no_bus_lane", [("bus_lane", "no", None)], "not told", "nothing is known about the queue"), ("slow_no_bus_lane", [("queue", "yes", None)], "not told", "")])
-def test_what_the_street_says_about_a_flag(problem, seen, street, words):
-    got = sv.compare(flagged(), visit(*seen), R)[problem]; assert got[0] == street and words in got[1] and (words != "" or got[1] == "")
+@pytest.mark.parametrize("problem, seen, drawing, words", [
+    ("no_help_out", [("help", "no", None)], "right", "No box and no bus lane"), ("no_help_out", [("help", "yes", None)], "wrong", "There is a give-way box"), ("no_help_out", [("help", "could not see", None)], "not told", ""), ("no_help_out", [], "not told", ""),
+    ("near_signals", [("distance", "no", 71.9)], "right", "72 m paced, LTA asks for 80 m."), ("near_signals", [("distance", "", 88.1)], "wrong", "88 m paced"), ("near_signals", [("distance", "no", 72.0)], "not told", "72 m paced, LTA asks for 80 m: too near to it to tell"), ("near_signals", [("distance", "no", 88.0)], "not told", "too near"),
+    ("near_signals", [("distance", "yes", None)], "not told", "about as in the drawing, but that is too near to the 80 m"), ("near_signals", [("distance", "no", None)], "not told", "no figure"),
+    ("near_signals", [("distance", "yes", 20.0), ("junction", "no", None)], "wrong", "do not control a junction"), ("near_signals", [("junction", "yes", None)], "not told", ""),
+    ("too_short", [("room", "no", 26.9)], "right", "27 m paced, room for 1 bus; LTA's size table asks for room for 2"), ("too_short", [("room", "no", 33.1)], "wrong", "33 m paced, room for 2 buses"), ("too_short", [("room", "no", 30.0)], "not told", "too near to the length for 2 buses"), ("too_short", [("room", "no", 27.0)], "not told", "too near"),
+    ("too_short", [("room", "yes", None)], "right", "about as long"), ("too_short", [("room", "no", None)], "not told", "no figure"),
+    ("slow_no_bus_lane", [("bus_lane", "yes", 3.0)], "wrong", "There is a bus lane"), ("slow_no_bus_lane", [("bus_lane", "no", None)], "right", "No bus lane was seen"), ("slow_no_bus_lane", [("queue", "yes", None)], "not told", "")])
+def test_was_the_drawing_right(problem, seen, drawing, words):
+    got = sv.compare(flagged(), visit(*seen), R)[problem]; assert got[0] == drawing and words in got[1] and (words != "" or got[1] == "")
+
+
+@pytest.mark.parametrize("problem, seen, counts, words", [
+    ("no_help_out", [], {"buses_came": 24.0, "waited_to_pull_out": 0.0}, "0 of 24 buses had to wait to pull out."), ("no_help_out", [("pull_out", "yes", 40.0)], {"buses_came": 24.0, "waited_to_pull_out": 3.0}, "3 of 24 buses had to wait to pull out."), ("no_help_out", [("pull_out", "yes", 40.0)], {"buses_came": 24.0}, "A bus had to wait for a gap."),
+    ("no_help_out", [("pull_out", "no", None)], {"waited_to_pull_out": 0.0}, "No bus had to wait for a gap."), ("no_help_out", [], {"buses_came": 0.0, "waited_to_pull_out": 0.0}, ""), ("near_signals", [("right_turns", "yes", None)], {}, "The buses that turn right reached their lane before the stop line."), ("near_signals", [("right_turns", "no", None)], {}, "Buses that turn right did not reach"),
+    ("near_signals", [], {}, ""), ("too_short", [], {"buses_came": 24.0, "could_not_enter": 2.0}, "2 of 24 buses could not enter the stop."), ("too_short", [("buses_at_once", "yes", 2.0)], {}, "A bus waited behind the bay."), ("too_short", [("buses_at_once", "no", 2.0)], {}, "No bus waited behind the bay."),
+    ("slow_no_bus_lane", [("queue", "yes", None)], {}, "The queue reached the stop."), ("slow_no_bus_lane", [("queue", "no", None)], {}, "The queue did not reach the stop."), ("slow_no_bus_lane", [("queue", "could not see", None)], {}, "")])
+def test_what_was_seen_of_the_problem_stands_apart(problem, seen, counts, words):
+    got = sv.compare(flagged(), visit(*seen, **counts), R)[problem]; assert (got[2].startswith(words) if words else got[2] == "") and got[0] == "not told"
 
 
 def test_only_flags_are_compared_and_a_line_beside_the_way_out_needs_the_answer():
     assert sv.compare(flagged(no_help_out="no", near_signals="cannot tell", too_short="our estimate only", slow_no_bus_lane="no"), visit(("help", "yes", None)), R) == {}
-    assert sv.compare(flagged(gap_to_signals_m=-3.0), visit(("distance", "yes", 3.0)), R)["near_signals"] == ("agrees", "The distance is about as in the drawing, LTA asks for 80 m.")
+    assert sv.compare(flagged(gap_to_signals_m=-3.0), visit(("distance", "yes", 3.0)), R)["near_signals"][:2] == ("right", "The distance is about as in the drawing, LTA asks for 80 m.")
 
 
 def test_the_result_counts_visits_stops_and_flags():
     screen = pd.DataFrame([flagged(), flagged(stop="10002", no_help_out="no", near_signals="no", too_short="no")]); a, b = visit(("help", "yes", None), ("room", "yes", None), screen="old"), visit(("bus_lane", "yes", None), stop="10002", note="busy", screen="now")
-    r = sv.result([b, a, visit(visited_on="2026-12-27")], screen, R, "now"); assert (r["visits"], r["stops"], r["flags_looked_at"]) == (3, 2, {"agrees": 1, "differs": 2, "not told": 6}) and [(v["stop"], v["visited_on"], v["older_screen"]) for v in r["by_visit"]] == [("10001", "2026-12-27", False), ("10001", "2026-12-28", True), ("10002", "2026-12-28", False)]
-    assert r["by_visit"][2]["note"] == "busy" and r["by_visit"][1]["flags"]["no_help_out"] == {"street": "differs", "why": "There is a give-way box, a yellow box or a bus lane beside the way out."}
+    r = sv.result([b, a, visit(visited_on="2026-12-27")], screen, R, "now"); assert (r["visits"], r["stops"], r["drawing_at_the_flags"]) == (3, 2, {"right": 1, "wrong": 2, "not told": 6}) and [(v["stop"], v["visited_on"], v["older_screen"]) for v in r["by_visit"]] == [("10001", "2026-12-27", False), ("10001", "2026-12-28", True), ("10002", "2026-12-28", False)]
+    assert r["by_visit"][2]["note"] == "busy" and r["by_visit"][1]["flags"]["no_help_out"] == {"drawing": "wrong", "why": "There is a give-way box, a yellow box or a bus lane beside the way out.", "seen": ""}
 
 
 def test_a_run_from_file_to_file(tmp_path):
-    (tmp_path / "stop_screen.csv").write_bytes((ss.OUT / "stop_screen.csv").read_bytes()); f = write(tmp_path, {"stop": "52361", "check_1": "distance", "answer_1": "yes", "measured_1": "85"}); sv.main(["--visits", str(f), "--out", str(tmp_path)])
-    r = json.loads((tmp_path / "stop_visits.json").read_text(encoding="utf-8")); assert r["stops"] == 1 and r["by_visit"][0]["flags"]["near_signals"] == {"street": "differs", "why": "85 m paced, LTA asks for 80 m."} and r["by_visit"][0]["older_screen"] is False
+    (tmp_path / "stop_screen.csv").write_bytes((ss.OUT / "stop_screen.csv").read_bytes()); f = write(tmp_path, {"stop": "42259", "check_1": "distance", "answer_1": "yes", "measured_1": "95", "buses_came": "11", "waited_to_pull_out": "4"}); sv.main(["--visits", str(f), "--out", str(tmp_path)])
+    r = json.loads((tmp_path / "stop_visits.json").read_text(encoding="utf-8")); assert r["stops"] == 1 and r["by_visit"][0]["flags"]["near_signals"] == {"drawing": "wrong", "why": "95 m paced, LTA asks for 80 m.", "seen": ""} and r["by_visit"][0]["flags"]["no_help_out"] == {"drawing": "not told", "why": "", "seen": "4 of 11 buses had to wait to pull out."} and r["by_visit"][0]["older_screen"] is False
     now = ss.sha(tmp_path / "stop_screen.csv")[:12]; f = write(tmp_path, {"stop": "52361", "screen": now}, {"stop": "52361", "screen": "0" * 12, "visited_on": "2026-12-29"}, {"stop": "52129"}); assert [v["older_screen"] for v in sv.main(["--visits", str(f), "--out", str(tmp_path)])["by_visit"]] == [False, False, True] and ss.stops_visited(f) == 2
 
 

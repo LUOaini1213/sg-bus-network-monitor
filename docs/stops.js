@@ -68,7 +68,7 @@
   function rowHtml(s, index, o) {
     const f = o.found ? null : flagOf(s, o.problem);
     const line = f ? f.line : s.why ? "Not judged: " + lower(s.why).replace(/^lTA/, "LTA") : s.flags.length ? "Flag: " + s.flags.map(v => lower(index.problems[v.problem][1])).join("; ") : "No flag";
-    return h("li", null, h("a", {href: "#" + s.stop, "data-stop": s.stop}, h("span", {class: "rank"}, f ? f.rank : s.stop), h("span", {class: "name"}, h("b", null, s.name || "Stop " + s.stop), h("span", null, f ? s.stop + ", " + s.road : s.road)),
+    return h("li", null, h("a", {href: "#" + s.stop, "data-stop": s.stop}, h("span", {class: "rank"}, f ? f.rank : s.stop), h("span", {class: "name"}, h("b", null, s.name || "Stop " + s.stop), " ", h("span", null, f ? s.stop + ", " + s.road : s.road)),
       h("span", {class: "line"}, line, f ? h("span", {class: "sure"}, " Data: " + index.sure[f.sure][0]) : null)));
   }
 
@@ -76,10 +76,10 @@
   function listHtml(list, index, o) {
     const pages = Math.max(Math.ceil(list.length / PAGE), 1), k = Math.min(Math.max(o.page, 0), pages - 1), part = list.slice(k * PAGE, (k + 1) * PAGE), title = index.problems[o.problem][1];
     const what = o.found ? (list.length === 1 ? "1 stop matches \u201c" : count(list.length) + " stops match \u201c") + o.found + "\u201d" : title;
-    const filters = [o.many ? "more than " + o.many + " buses an hour" : "", o.clear ? "clear data" : ""].filter(Boolean).join(" and ");
+    const filters = [o.many ? "more than " + o.many + " buses an hour" : "", o.clear ? "no known doubt in the data" : ""].filter(Boolean).join(" and ");
     const say = o.found ? (list.length ? "Among all stops, flagged or not." : "Try a five-digit stop code, a name such as Clementi Stn, or a road.")
       : list.length ? count(list.length) + (list.length === 1 ? " stop" : " stops") + (filters ? " with " + filters : "") + ", " + index.problems[o.problem][3] + "."
-        : "No stop has " + filters + (o.clear && !o.many ? ". For this problem the data are never rated clear, because our reading of the room for buses failed a check." : ".");
+        : "No stop with " + filters + "." + (o.clear && !o.many ? " For this problem there is always a doubt, because our reading of the room for buses failed a check." : "");
     const pager = pages < 2 ? null : h("nav", {class: "pager", "aria-label": "Pages of the list"}, h("button", {type: "button", "data-page": k - 1, disabled: k === 0}, "Previous " + PAGE),
       h("span", null, (k * PAGE + 1) + " to " + (k * PAGE + part.length) + " of " + count(list.length)), h("button", {type: "button", "data-page": k + 1, disabled: k === pages - 1}, "Next " + PAGE));
     return h("div", {class: "list"}, h("h2", {id: "title", tabindex: -1}, what), h("p", {class: "note", role: "status"}, say), part.length ? h("ol", null, part.map(s => rowHtml(s, index, o))) : null, pager).text;
@@ -105,7 +105,7 @@
     return (card.visits || []).map(v => {
       const facts = [[v.minutes_watched, "minutes watched"], [v.buses_came, "buses came"], [v.waited_to_pull_out, "had to wait to pull out"], [v.could_not_enter, "could not enter the stop"]].filter(x => x[0] !== null).map(x => x[0] + " " + x[1]).join(", ");
       return h("section", {class: "visit"}, h("h3", null, "Seen on site on " + v.visited_on), facts ? h("p", null, facts + ".") : null,
-        h("ul", null, index.problems.filter(p => v.flags[p[0]]).map(p => h("li", null, h("b", null, p[1] + ": "), {agrees: "the street agrees. ", differs: "the street differs. "}[v.flags[p[0]].street] || "not told. ", v.flags[p[0]].why))),
+        h("ul", null, index.problems.filter(p => v.flags[p[0]]).map(p => h("li", null, h("b", null, p[1] + ": "), {right: "the drawing was right. ", wrong: "the drawing was wrong. "}[v.flags[p[0]].drawing] || "not told whether the drawing was right. ", v.flags[p[0]].why, v.flags[p[0]].seen ? " Seen: " + v.flags[p[0]].seen : ""))),
         v.older_screen ? h("p", {class: "note"}, "The screen has been counted again since this visit.") : null, v.note ? h("p", null, "Note: " + v.note) : null);
     });
   }
@@ -120,16 +120,17 @@
     });
     const measures = (card.measures || []).map(m => h("li", null, h("h4", null, m[0]), h("p", null, h("b", null, "Why: "), m[1]), h("p", null, h("b", null, "Against: "), index.against[m[0]], m[2] ? " " + m[2] : "")));
     const not = (card.not || []).map(m => h("li", null, h("b", null, m[0] + ": "), m[1])), checks = (card.checks || []).map(c => h("li", null, c[1]));
-    return h("article", {class: "card"}, back, headHtml(s, card), sumHtml(s, index),
+    const form = h("a", {class: "button main", href: "#visit=" + s.stop}, "Open the site check form");
+    return h("article", {class: "card"}, back, headHtml(s, card), sumHtml(s, index), checks.length ? h("p", {class: "actions first"}, form) : null,
       h("section", {class: "plan", "aria-label": "Drawing"}, h("div", {id: "plan", class: "drawing"}, h("p", {class: "note"}, "Loading the drawing")),
         h("p", {class: "pair", id: "stretch"}, h("button", {type: "button", "data-stretch": "near", "aria-pressed": "true"}, "At the stop"), h("button", {type: "button", "data-stretch": "all", "aria-pressed": "false"}, "Whole drawing")),
         h("p", {class: "credit", id: "credit"})),
       visitsHtml(card, index),
       h("section", null, h("h3", null, "The four questions"), h("ul", {class: "answers"}, answers), card.doubts ? h("p", null, h("b", null, "Less sure because: "), card.doubts) : null, card.seen ? h("p", null, h("b", null, "Also seen: "), card.seen) : null),
-      measures.length || not.length ? h("section", null, h("h3", null, "Measures to consider"), h("p", {class: "note"}, measures.length ? "Picked by rules. Nobody has judged them on site." : "None is suggested here."), measures.length ? h("ul", {class: "measures"}, measures) : null,
+      measures.length || not.length ? h("section", null, h("h3", null, "Measures to consider"), h("p", {class: "note"}, measures.length ? "Picked by rules and listed by problem, not by merit. Nobody has judged them on site." : "None is suggested here."), measures.length ? h("ul", {class: "measures"}, measures) : null,
         not.length ? h("details", {open: !measures.length}, h("summary", null, "Not suggested here, and why"), h("ul", null, not)) : null) : null,
-      h("section", null, h("h3", null, "What to check on site"), checks.length ? h("ol", {class: "checks"}, checks) : h("p", null, "The screen has no question for this stop."),
-        h("p", {class: "actions"}, h("a", {class: "button main", href: "#visit=" + s.stop}, "Open the site check form"), h("button", {type: "button", class: "button", "data-copy": "link"}, "Copy the link to this card"),
+      h("section", null, h("h3", null, "What to check on site"), card.time ? h("p", {class: "note"}, card.time, " The time is our guess.") : null, checks.length ? h("ol", {class: "checks"}, checks) : h("p", null, "The screen has no question for this stop."),
+        h("p", {class: "actions"}, form, h("button", {type: "button", class: "button", "data-copy": "link"}, "Copy the link to this card"),
           h("a", {class: "button", href: "https://www.openstreetmap.org/?mlat=" + s.lat + "&mlon=" + s.lon + "#map=19/" + s.lat + "/" + s.lon, rel: "noopener noreferrer"}, "Open in OpenStreetMap")), h("p", {class: "said", role: "status"}))).text;
   }
 
@@ -144,8 +145,15 @@
   function keep(store, v) { try { store.setItem(keyOf(v.stop), JSON.stringify(v)); return true; } catch (e) { return false; } }
   function kept(store, stop) { try { const v = JSON.parse(store.getItem(keyOf(stop))); return v && v.stop === stop ? v : null; } catch (e) { return null; } }
   function forget(store, stop) { try { store.removeItem(keyOf(stop)); } catch (e) { /* nothing was kept */ } }
-  /** Puts a visit under a key of its own, with its day and hour, so that a new one to the same stop does not write over it. */
-  function setAside(store, v) { try { store.setItem([keyOf(v.stop), v.visited_on, v.start_time].join(" "), JSON.stringify(v)); return true; } catch (e) { return false; } }
+  /** Puts a visit under a key of its own, with its day and hour and, where that key is taken, a number, so that no visit ever writes over another. */
+  function setAside(store, v) {
+    try {
+      const first = [keyOf(v.stop), v.visited_on, v.start_time].join(" "), text = JSON.stringify(v); let key = first; for (let n = 2; store.getItem(key) !== null; n++) key = first + " " + n;
+      store.setItem(key, text); return true;
+    } catch (e) { return false; }
+  }
+  /** The checks of a kept visit when its card cannot be loaded: the question of each kind stands for the sentence. */
+  const inShort = (v, index) => ({checks: [1, 2, 3, 4, 5].map(i => v["check_" + i]).filter(k => index.checks[k]).map(k => [k, index.checks[k][0]])});
   /** All visits kept in this browser, those set aside included, by stop and day. */
   function all(store) {
     const out = [], order = v => v.stop + v.visited_on + v.start_time;
@@ -174,9 +182,13 @@
     const n = k => v[k] === "" ? NaN : Number(v[k]), out = [];
     if (n("waited_to_pull_out") > n("buses_came")) out.push("More buses waited to pull out than came.");
     if (n("could_not_enter") > n("buses_came")) out.push("More buses could not enter than came.");
+    if (COUNTS.some(k => n(k) % 1)) out.push("Minutes and buses are whole numbers.");
     if (COUNTS.concat([1, 2, 3, 4, 5].map(i => "measured_" + i)).some(k => n(k) < 0)) out.push("A number is below 0.");
     return out.join(" ");
   }
+
+  /** The time of day for "Started at" when the first entry of today's visit is made; empty for another day or when a time is there. */
+  const startsNow = (v, day, clock) => v.start_time || v.visited_on !== day ? "" : clock;
 
   /** others: are there other visits in this browser? */
   function formHtml(s, card, index, v, others) {
@@ -185,13 +197,13 @@
     const each = checks.map((c, i) => { const q = index.checks[c[0]], k = i + 1; return h("fieldset", {class: "check"}, h("legend", null, k + ". " + c[1]), h("p", {class: "ask", id: "ask" + k}, q[0]),
       h("div", {class: "choices", role: "radiogroup", "aria-labelledby": "ask" + k}, SEEN.map(a => h("label", null, h("input", {type: "radio", name: "answer_" + k, value: a, checked: v["answer_" + k] === a}), h("span", null, a.charAt(0).toUpperCase() + a.slice(1))))), q[1] ? number("measured_" + k, q[1]) : null); });
     return h("article", {class: "card form"}, h("p", {class: "back"}, h("a", {href: "#" + s.stop}, "Back to the card")), h("header", null, h("h2", {id: "title", tabindex: -1}, "Site check: ", h("span", {class: "code"}, s.stop), " ", s.name), h("p", {class: "road"}, s.road)),
-      h("p", {class: "private"}, h("b", null, "Kept only in this browser."), " Nothing is sent anywhere. Copy or download it when you are done. Stay on the footpath, and write no names of people."),
+      h("p", {class: "private"}, h("b", null, "Kept only in this browser."), " Nothing is sent anywhere. Copy or download it when you are done. Stay on the footpath, and write no names of people."), h("p", {class: "note", id: "earlier"}),
+      card && card.time ? h("p", {class: "note"}, card.time, " The time is our guess.") : null,
       h("form", {id: "visit", autocomplete: "off"},
         h("div", {class: "when"}, h("div", null, h("label", {for: "visited_on"}, "Date"), h("input", {id: "visited_on", name: "visited_on", type: "date", value: v.visited_on})), h("div", null, h("label", {for: "start_time"}, "Started at"), h("input", {id: "start_time", name: "start_time", type: "time", value: v.start_time}))),
-        h("h3", null, "While you watch"), number("minutes_watched", "Minutes watched", true), number("buses_came", "Buses that came", true), number("waited_to_pull_out", "Buses that had to wait to pull out", true), number("could_not_enter", "Buses that could not enter the stop", true),
+        h("h3", null, "While you watch"), number("minutes_watched", "Minutes watched", true), number("buses_came", "Buses that came", true), number("waited_to_pull_out", "Buses that had to wait to pull out", true), number("could_not_enter", "Buses that could not enter the stop", true), h("p", {class: "warn", id: "odd", role: "status"}, odd(v)),
         checks.length ? h("h3", null, "The checks") : null, each, h("div", {class: "free"}, h("label", {for: "note"}, "Note"), h("textarea", {id: "note", name: "note", rows: 3}, v.note))),
       h("details", {class: "look"}, h("summary", null, "Show the drawing"), h("div", {id: "plan", class: "drawing"}), h("p", {class: "credit", id: "credit"})),
-      h("p", {class: "warn", id: "odd", role: "status"}, odd(v)),
       h("p", {class: "actions"}, h("button", {type: "button", class: "button main", "data-copy": "visit"}, "Copy as text"), h("button", {type: "button", class: "button", "data-download": "one"}, "Download CSV"),
         others ? h("button", {type: "button", class: "button", "data-download": "all"}, "Download all kept visits") : null,
         h("button", {type: "button", class: "button", "data-new": 1}, "New visit to this stop"), h("button", {type: "button", class: "button plainer", "data-clear": 1}, "Empty this form")),
@@ -230,7 +242,7 @@
     return [Math.max(a, -60), Math.min(b, 180)];
   }
 
-  const api = {h: h, Html: Html, unpack: unpack, choose: choose, find: find, where: where, fileOf: fileOf, about: about, listHtml: listHtml, cardHtml: cardHtml, formHtml: formHtml, blank: blank, keep: keep, kept: kept, forget: forget, setAside: setAside, all: all, begun: begun,
+  const api = {h: h, Html: Html, unpack: unpack, choose: choose, find: find, where: where, fileOf: fileOf, about: about, listHtml: listHtml, cardHtml: cardHtml, formHtml: formHtml, blank: blank, keep: keep, kept: kept, forget: forget, setAside: setAside, all: all, begun: begun, startsNow: startsNow, inShort: inShort,
     csv: csv, words: words, odd: odd, project: project, unproject: unproject, whole: whole, zoom: zoom, around: around, nearest: nearest, stretch: stretch, PAGE: PAGE, start: start};
 
   // ================================================================================================ in the browser
@@ -244,7 +256,7 @@
 
     /** A JSON file, asked for once; after a failure the next call tries again. */
     function load(url) {
-      if (!files[url]) { files[url] = win.fetch(url).then(r => { if (!r.ok) throw new Error(url + ": " + r.status); return r.json(); }); files[url].catch(() => { delete files[url]; }); }
+      if (!files[url]) { files[url] = win.fetch(url).then(r => { if (!r.ok) throw new Error(url + ": " + r.status); return r.json(); }); files[url].then(() => remember(new URL(url, doc.baseURI).href), () => { delete files[url]; }); }
       return files[url];
     }
     const record = (stop, folder, version) => load(fileOf(stop, folder, version)).then(f => f.stops[stop] || null);
@@ -282,13 +294,19 @@
       state.view = kind; state.stop = stop; body.dataset.view = kind; from = stop; near = true; mine = null;
       if (!s) panel.innerHTML = h("article", {class: "card"}, backLink(), h("h2", {id: "title", tabindex: -1}, "No stop has the code " + stop)).text;
       else {
-        doc.title = (kind === "visit" ? "Site check " : "Bus stop ") + stop + " " + s.name; let card; try { card = await cardOf(stop); } catch (e) { card = undefined; }
+        doc.title = (kind === "visit" ? "Site check " : "Bus stop ") + stop + " " + s.name;
+        panel.innerHTML = h("article", {class: "card"}, backLink(), h("h2", {id: "title", tabindex: -1}, stop + " " + s.name), h("p", {class: "road"}, s.road), h("p", {class: "wait", role: "status"}, "Loading")).text; map.show(s); toTop();
+        let card; try { card = await cardOf(stop); } catch (e) { card = undefined; }
         if (state.view !== kind || state.stop !== stop) return;             // the reader went on while the card was on its way
-        if (card === undefined) panel.innerHTML = h("article", {class: "card"}, backLink(), h("h2", {id: "title", tabindex: -1}, stop + " " + s.name), trouble("This card")).text;
+        const old = card === undefined && store && kept(store, stop);
+        if (card === undefined && kind === "visit" && old && begun(old)) { showForm(s, inShort(old, index)); $("earlier").textContent = "The card could not be loaded, so the checks are shown in short. Your earlier entries are filled in."; }
+        else if (card === undefined) panel.innerHTML = h("article", {class: "card"}, backLink(), h("h2", {id: "title", tabindex: -1}, stop + " " + s.name), trouble("This card"), old && begun(old) ? h("p", {class: "actions"}, h("a", {class: "button main", href: "#visit=" + stop}, "Open the site check that you began here")) : null).text;
         else if (kind === "card") { panel.innerHTML = cardHtml(s, card, index); if (card) drawPlan(s, card); }
         else showForm(s, card);
-        map.show(s);
       }
+      toTop();
+    }
+    function toTop() {
       $("title").focus({preventScroll: true}); const top = panel.getBoundingClientRect().top;
       if (narrow.matches) win.scrollTo(0, 0); else if (top < 0) win.scrollBy(0, top - 12);
     }
@@ -301,7 +319,7 @@
       panel.innerHTML = formHtml(s, card, index, mine, all(store).some(v => !same || v.stop !== old.stop || v.visited_on !== old.visited_on || v.start_time !== old.start_time));
       if (!store) say("This browser does not keep the form. Copy or download it before you leave the page.");
       else if (aside) say("The checks for this stop have changed since you filled in this form. Your entries are kept: \u201cDownload all kept visits\u201d has them.");
-      else if (old && begun(old)) say("Your earlier entries for this stop are filled in.");
+      else if (old && begun(old)) $("earlier").textContent = "Your earlier entries for this stop are filled in.";
       panel.querySelector(".look").addEventListener("toggle", e => { if (e.target.open && !$("plan").firstChild && card) drawPlan(s, card); });
     }
 
@@ -331,7 +349,8 @@
       body.append(a); a.click(); a.remove(); win.setTimeout(() => win.URL.revokeObjectURL(a.href), 10000); say("The file is in your downloads.");
     }
     function take(name, value) {
-      mine[name] = value; $("odd").textContent = odd(mine);
+      const now = new Date(), two = n => String(n).padStart(2, "0"), clock = name === "start_time" ? "" : startsNow(mine, now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate()), two(now.getHours()) + ":" + two(now.getMinutes()));
+      mine[name] = value; if (clock) { mine.start_time = clock; $("start_time").value = clock; } $("odd").textContent = odd(mine);
       if (store) say(keep(store, mine) ? "Saved in this browser." : "This browser does not keep the form. Copy or download it before you leave the page.");
     }
     async function another() {
@@ -353,7 +372,7 @@
       else if (d.stretch) { near = d.stretch === "near"; [...$("stretch").children].forEach(b => b.setAttribute("aria-pressed", String(b === t))); drawPlan(by[state.stop], await cardOf(state.stop)); }
       else if (d.step) { const box = $(d.for); box.value = Math.max((+box.value || 0) + +d.step, 0); take(d.for, box.value); }
       else if (d.copy === "link") copy(win.location.href);
-      else if (d.copy === "visit") { const card = await cardOf(mine.stop); copy(words(mine, by[mine.stop], card && card.checks || [], index)); }
+      else if (d.copy === "visit") { let card; try { card = await cardOf(mine.stop); } catch (e) { card = inShort(mine, index); } copy(words(mine, by[mine.stop], card && card.checks || [], index)); }
       else if (d.download === "one") download("stop-visit-" + mine.stop + "-" + mine.visited_on + ".csv", csv([mine], index.columns));
       else if (d.download === "all") download("stop-visits.csv", csv(all(store), index.columns));
       else if (d.new) another(); else if (d.clear) empty();
@@ -447,12 +466,23 @@
     })();
 
     // ---------------------------------------------------------------- start
-    /** docs/stops_offline.js keeps what was opened, for the way to a stop without a connection. On the first visit it is told what is there already. */
+    /** docs/stops_offline.js keeps what was opened, for the way to a stop without a connection. On the first visit the page had its files before that script
+        ran, so it is told of each one, the card and the drawing of a stop opened from a link included. Later it sees them itself. */
+    const worker = win.navigator.serviceWorker, isNew = worker && !worker.controller;
+    function remember(...files) { if (isNew) worker.ready.then(r => r.active.postMessage({loaded: files})).catch(() => {}); }
     function offline() {
-      const worker = win.navigator.serviceWorker, loaded = () => [win.location.href.split("#")[0], ...win.performance.getEntriesByType("resource").map(v => v.name)];
-      if (worker) worker.register("stops_offline.js").then(() => worker.ready).then(r => r.active.postMessage({loaded: loaded()})).catch(() => {});
+      if (worker) worker.register("stops_offline.js").catch(() => {});
+      remember(win.location.href.split("#")[0], ...win.performance.getEntriesByType("resource").map(v => v.name));
     }
-    const route = () => { const w = where(win.location.hash); if (w.view === "list") backToList(); else showStop(w.view, w.stop); };
+    /** After loading a page again it stands where it stood, with the drawing of the form open if it was open. */
+    const PLACE = "stops-place", shelf = (() => { try { return win.sessionStorage; } catch (e) { return null; } })();
+    win.addEventListener("pagehide", () => { const look = panel.querySelector(".look"); try { shelf.setItem(PLACE, JSON.stringify({hash: win.location.hash, y: win.scrollY, open: !!(look && look.open)})); } catch (e) { /* not kept here */ } });
+    function sameplace() {
+      let was = null; try { was = JSON.parse(shelf.getItem(PLACE)); } catch (e) { /* nothing was kept */ } const again = win.performance.getEntriesByType("navigation")[0];
+      if (!was || was.hash !== win.location.hash || !again || again.type !== "reload") return;
+      const look = panel.querySelector(".look"); if (look && was.open) look.open = true; win.scrollTo(0, was.y);
+    }
+    const route = () => { const w = where(win.location.hash); if (w.view !== "list") return showStop(w.view, w.stop); backToList(); return null; };
     let wide = win.innerWidth;
     win.addEventListener("resize", () => {
       map.paint(); if (win.innerWidth === wide) return; wide = win.innerWidth; const s = by[state.stop];          // on a phone the height changes with every scroll
@@ -462,8 +492,7 @@
     Promise.all([load(body.dataset.index), load(body.dataset.map)]).then(([i, m]) => {
       index = i; stops = unpack(i); by = Object.fromEntries(stops.map(s => [s.stop, s])); map.start(m);
       const w = where(win.location.hash), s = by[w.stop]; if (s && s.flags.length) state.problem = [...s.flags].sort((a, b) => a.rank - b.rank)[0].problem;      // a card sent as a link: the map and the list show its problem
-      choice(); win.addEventListener("hashchange", route); if (w.view !== "list") route();
-      offline();
+      choice(); win.addEventListener("hashchange", route); offline(); if (w.view !== "list") route().then(sameplace);
     }).catch(() => { panel.innerHTML = trouble("The list of stops").text; });
   }
   return api;

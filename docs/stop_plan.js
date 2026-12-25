@@ -45,8 +45,8 @@
     k: ["kerb", 1.9, ""],
     t: ["stop line", 3.6, ""]
   };
-  const LIGHT = {ink: "#1d2730", soft: "#4a5864", ground: "#eef0ed", k: "#1d2730", w: "#6c7a86", c: "#6c7a86", m: "#87939d", e: "#6c7a86", g: "#4a5864", z: "#87939d",
-    t: "#1d2730", x: "#0b6b78", s: "#8f6400", v: "#8f6400", b: "#8f6400", f: "#b3261e", p: "#8f6400", q: "#8f6400", n: "#8f6400", o: "#87939d",
+  const LIGHT = {ink: "#1d2730", soft: "#4a5864", ground: "#eef0ed", k: "#1d2730", w: "#6c7a86", c: "#6c7a86", m: "#7a8791", e: "#6c7a86", g: "#4a5864", z: "#7a8791",
+    t: "#1d2730", x: "#0b6b78", s: "#8f6400", v: "#8f6400", b: "#8f6400", f: "#b3261e", p: "#8f6400", q: "#8f6400", n: "#8f6400", o: "#7a8791",
     bay: "#c9dcee", bus: "#1f5f99", buslabel: "#ffffff", halo: "#ffffff"};
   const DARK = {ink: "#eef1f4", soft: "#b8c3cc", ground: "#20272e", k: "#eef1f4", w: "#97a5b1", c: "#97a5b1", m: "#7f8d99", e: "#97a5b1", g: "#b8c3cc", z: "#7f8d99",
     t: "#eef1f4", x: "#5cc6d6", s: "#e8b93c", v: "#e8b93c", b: "#e8b93c", f: "#ff8a80", p: "#e8b93c", q: "#e8b93c", n: "#e8b93c", o: "#7f8d99",

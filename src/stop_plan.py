@@ -47,6 +47,7 @@ SHORT = 0.2                      # pieces left by the cut that are shorter than 
 STOP_LINE = 25.0                 # code J is a stop line or the line along an expressway's shoulder: longer than this, the latter
 BAND_OFF, BAND = 1.0, 60.0       # a yellow line at most this far from a kerb is a band on the kerb, as in stop_layout; at other kerbs only up to 60 m of it
 RED_BESIDE = 1.0                 # the yellow line of a full-day bus lane runs at most this far beside the red one, metres
+MIDDLE = 0.25                    # the diagonals of a crossed box meet this near to the middle of both, as a share of their length
 OUTLINE_OFF, TOUCH = (1.5, 5.2), 0.8   # the long side of a yellow outline lies this far from the kerb; ends this near belong together (stop_layout.boxes)
 PARALLEL, CROSSING_WIDE = 15.0, (2.0, 6.0)      # two solid lines this nearly parallel (degrees) and this far apart (metres) are the edges of a crossing
 TO_CROSSING = (1.0, 8.0)         # a solid line this far before a crossing is its stop line; both spacings as in stop_facts.with_solid_crossings
@@ -305,11 +306,12 @@ def joined(geoms):
 
 def crossed_boxes(geoms):
     """Which yellow lines make a box with a cross in it: a yellow box drawn with the code of a bus lane (stops 28289 and 28299). Two short lines whose ends touch
-    the same lines cross each other; they and all lines between their four ends are the box. Bus lanes and outlines of stops do not cross."""
+    the same lines cross each other near the middle of both; they and all lines between their four ends are the box. Bus lanes and outlines of stops do
+    not cross, and where an outline has strokes across its long side, these cross it at their ends."""
     out = np.zeros(len(geoms), bool); group = joined(geoms); short = shapely.length(geoms) <= BAND
     for i in np.flatnonzero(short):
         for j in np.flatnonzero(short[:i] & (group[:i] == group[i])):
-            if shapely.crosses(geoms[i], geoms[j]):
+            if shapely.crosses(geoms[i], geoms[j]) and all(abs(shapely.line_locate_point(geoms[k], shapely.centroid(shapely.intersection(geoms[i], geoms[j])), normalized=True) - 0.5) <= MIDDLE for k in (i, j)):
                 out |= shapely.within(geoms, shapely.buffer(shapely.convex_hull(shapely.multilinestrings([geoms[i], geoms[j]])), TOUCH))
     return out
 

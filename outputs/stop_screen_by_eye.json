@@ -175,6 +175,26 @@
    0.983
   ]
  },
+ "if_no_line_seen_means_none": {
+  "stops_with_all_answers_unchanged": {
+   "of": 60,
+   "yes": 57,
+   "share": 0.95,
+   "ci95": [
+    0.863,
+    0.983
+   ]
+  },
+  "yes_answers_that_stay": {
+   "of": 35,
+   "yes": 35,
+   "share": 1.0,
+   "ci95": [
+    0.901,
+    1.0
+   ]
+  }
+ },
  "differences": [
   {
    "number": 6,
@@ -270,5 +290,5 @@
    "note": "viaduct over the road"
   }
  ],
- "screen_sha256": "32fb831144042d7abc7534f5e3f527641f4c2820e49446ef674b7682f3793b4c"
+ "screen_sha256": "f22b4dfc49b744c8e592e13b6fce29e078ff37ba63f05eab8d87c16536a8eb1e"
 }

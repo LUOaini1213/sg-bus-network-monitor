@@ -534,6 +534,13 @@ def test_each_check_on_site_has_its_reason_and_its_figure():
     assert said(full_pm_1_berth=0.4) == "1. In 15 minutes, count the buses that wait behind the stop because it is full: our estimate is about 2 buses." and "our estimate says most of them, so probably more fit." in said(full_pm_1_berth=0.5)
 
 
+def test_paint_that_only_the_drawing_shows_is_the_first_thing_to_look_at():
+    """Also where nothing is flagged: the card says "look at this first", so the form has to ask."""
+    j = judged(give_way_box="no", exit_paint="a yellow box"); assert j["check_on_site"] == "1. Look for a yellow box that the drawing shows beside the way out." and j["visit"] == "About 5 minutes, at any time of day." and j["measures"] == ""
+    assert judged(speed_am_kmh=20.0, lane_paint="yes")["check_on_site"] == "1. Look for bus lane paint and signs that the drawing shows beside the stop." and judged(speed_am_kmh=NAN, lane_paint="yes")["check_on_site"] == "" == judged(exit_paint="a yellow box")["check_on_site"]
+    assert "Look for a yellow box and bus lane paint that" in todo(give_way_box="no", exit_paint="a yellow box; bus lane paint", buses_pm_per_h=46.0)[0] and "Pace the straight part" in todo(give_way_box="no", exit_paint="a yellow box; bus lane paint", buses_pm_per_h=46.0)[1]
+
+
 def test_all_counts_of_a_stop_belong_to_one_peak_and_one_watch():
     """Traffic speeds are of the morning, the estimate has a peak of its own, and so have the buses that turn right."""
     when = lambda **c: judged(**c)["visit"]; slow = {"speed_am_kmh": 20.0, "speed_am_q3_kmh": 22.0}
@@ -613,6 +620,11 @@ def test_the_range_of_our_estimate_comes_from_the_ends_of_the_assumptions():
     """One bus holds a space for 4 + 10 + 20 x 1.78 = 49.6 s; 14 buses an hour fill it for 19%. With all the low ends 28.8 s and 11%, with all the high ends 79.8 s and 31%."""
     base = dict(buses_am_per_h=14.0, buses_pm_per_h=1.0, boardings_am_per_bus=20.0, alightings_am_per_bus=1.0); rows = few(base, {**base, "place": "interchange or terminal"}, {**base, "buses_am_per_h": 9.0}, {"buses_pm_per_h": 45.0, "boardings_pm_per_bus": 20.0})
     assert {end: ss.estimate_at(rows, R, end) for end in ("value", "low", "high")} == {"value": {"our_estimate_only": 1, "with_the_sign": 2}, "low": {"our_estimate_only": 0, "with_the_sign": 1}, "high": {"our_estimate_only": 2, "with_the_sign": 3}}
+
+
+def test_the_second_look_is_held_against_what_the_tables_count():
+    rows = few({"exit_paint": "a give-way box"}, {}, {"give_way_box": "no", "exit_box": "yes", "exit_paint": "a yellow box; bus lane paint"}, {"bus_lane": "normal", "give_way_box": "no", "lane_paint": "yes"}, {**INLANE, "bus_lane": "full-day"}, {"place": "interchange or terminal", "bus_lane": "normal"}, {**INLANE, "exit_box": "yes"}, {"lane_paint": "yes", "bus_lane": "nearby: normal"})
+    assert ss.second_look(rows, R) == {"give-way box": {"in_the_tables": 3, "seen_again": 1}, "yellow box beside the way out": {"in_the_tables": 1, "seen_again": 1}, "bus lane at the stop": {"in_the_tables": 2, "seen_again": 1}}
 
 
 def test_the_usual_number_of_buses_at_stops_with_a_bus_lane():
@@ -737,7 +749,16 @@ def test_labels_go_through_the_same_rules():
     near = stop(**RIGHT, signal_gap_m=60.0, junction_gap_m=60.0); assert after(near, line_gap_m="85")["near_signals"] == "no" and after(near)["near_signals"] == "yes" and after(near, line_gap_m="85", lanes="3")["near_signals"] == "yes"
     assert after(stop(**RIGHT, signal_gap_m=20.0, junction_gap_m=60.0), line_gap_m="85")["near_signals"] == "yes"                              # the line ahead is a crossing, not the junction
     assert after(stop(buses_pm_per_h=45.0), room_m="31")["too_short"] == "no" and after(stop(buses_pm_per_h=45.0))["too_short"] == "yes"
+    seen = stop(give_way_box="no", exit_paint="a give-way box; a yellow box; bus lane paint", lane_paint="yes"); assert after(seen, give_way_box="no")["no_help_out"] == "cannot tell" and sc.with_labels(seen, label(give_way_box="no")).exit_paint == "bus lane paint" and sc.with_labels(seen, label(give_way_box="no")).lane_paint == "no"
+    assert sc.with_labels(seen, label(**dict.fromkeys(sc.LABELS, "cannot tell"))).lane_paint == "yes" and after(stop(give_way_box="no", exit_paint="a yellow box"), give_way_box="no")["no_help_out"] == "yes" and after(stop(give_way_box="no", exit_paint="a yellow box"), give_way_box="no", yellow_box="yes")["no_help_out"] == "no"
     assert sc.with_labels(stop(bus_lane="full-day"), label(bus_lane="yes")).bus_lane == "full-day" and sc.with_labels(stop(bus_lane="nearby: normal"), label()).bus_lane == "nearby: normal"
+
+
+def test_a_line_that_the_reader_did_not_see_is_scored_in_two_ways():
+    near = {"junction_gap_m": 5.0, "signal_gap_m": 5.0}; rows = few(near, {"junction_gap_m": 141.0, "signal_gap_m": 141.0}, {}); told = lambda r, **c: ss.judge(sc.with_labels(r, label(), **c), R, ADVICE)["near_signals"]; assert told(stop(**near)) == "yes" and told(stop(**near), none_counts=True) == "no"
+    assert sc.with_labels(stop(junction_gap_m=141.0, signal_gap_m=141.0), label(), True).junction_gap_m == 141.0 and math.isnan(sc.with_labels(stop(junction_gap_m=140.0, signal_gap_m=140.0), label(), True).signal_gap_m) and sc.with_labels(stop(junction_gap_m=60.0, signal_gap_m=5.0), label(), True).junction_gap_m == 60.0       # past the picture; a crossing alone
+    s = sc.score(rows, pd.DataFrame([{**label(), "number": i, "stop": f"1000{i}", "flagged": "no"} for i in (1, 2, 3)]), ADVICE)
+    assert (s["stops_with_all_answers_unchanged"]["yes"], s["if_no_line_seen_means_none"]["stops_with_all_answers_unchanged"]["yes"]) == (3, 2) and s["if_no_line_seen_means_none"]["yes_answers_that_stay"] == ss.share_with_interval(0, 1)
 
 
 def test_score_counts_facts_and_answers():

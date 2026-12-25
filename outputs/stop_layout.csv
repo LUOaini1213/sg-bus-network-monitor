@@ -253,7 +253,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 55259,Opp Countryside Est,Lentor Ave,1.39143,103.838608,SE,no,street,ok,10.6,yes,bay,agrees,3.9,31.0,3.0,3.0,9.7,normal,,,yes,no,no,541.5,junction,,-21.9,21.9,crossing only,yes,yes
 55261,Bullion Pk Condo,Lentor Ave,1.39203,103.836929,NW,no,street,ok,23.7,yes,in-lane,no paint,0.0,,3.0,3.0,11.0,normal,,,yes,no,no,48.3,crossing only,322.5,-143.3,143.3,crossing only,yes,no
 55269,Opp Bullion Pk Condo,Lentor Ave,1.392525,103.837041,SE,no,street,ok,84.3,no,bay,agrees,2.2,0.0,3.0,3.0,11.4,normal,,,yes,no,no,160.7,crossing only,184.4,160.7,79.1,crossing only,yes,no
-55281,Aft SLE,Lentor Ave,1.398137,103.828813,NW,no,street,ok,19.9,yes,in-lane,,1.0,,4.0,4.0,14.0,normal,-31.0,,yes,no,no,,,,-611.1,,,yes,no
+55281,Aft SLE,Lentor Ave,1.398137,103.828813,NW,no,street,ok,19.9,yes,in-lane,,1.0,,4.0,4.0,14.0,normal,-47.0,,yes,no,no,,,,-611.1,,,yes,no
 55289,LP 94,Lentor Ave,1.398444,103.82904,SE,no,street,ok,6.5,yes,in-lane,agrees,0.6,,3.0,3.0,11.2,normal,,92.0,yes,no,no,,,,,,,yes,no
 55311,Opp Yio Chu Kang Stadium,Ang Mo Kio Ave 9,1.384304,103.846839,E,no,street,ok,1.0,yes,in-lane,agrees,0.3,,2.0,2.0,6.7,none,,,no,no,no,,,,-262.3,262.3,crossing only,yes,no
 55319,Yio Chu Kang Stadium,Ang Mo Kio Ave 9,1.384087,103.846783,W,no,street,ok,1.1,yes,bay,no paint,3.9,37.0,2.0,2.0,6.9,none,,,no,no,no,258.9,crossing only,113.7,258.9,,,yes,no
@@ -396,7 +396,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 40419,Blk 215,Tengah Gdn Ave,1.3572,103.7294,NW,no,street,no kerb line at the stop,0.0,yes,unclear,,,,,,,,,,no,unknown,unknown,22.4,crossing only,,22.4,141.3,junction,unknown,yes
 40421,Blk 220A,Tengah Garden Walk,1.35938,103.729694,SW,no,street,no kerb line at the stop,37.2,yes,unclear,,,,,,,,,,no,unknown,unknown,168.1,junction,,-6.4,6.4,crossing only,unknown,yes
 40429,Blk 242,Tengah Garden Walk,1.3594,103.7293,NE,no,street,no kerb line at the stop,5.2,yes,unclear,,,,,,,,,,no,unknown,unknown,35.3,crossing only,410.4,35.3,139.9,junction,unknown,no
-40431,Blk 237A,Tengah Garden Walk,1.36142,103.73163,SW,no,street,ok,0.0,yes,bay,agrees,3.2,24.0,2.0,,7.3,normal,-33.0,23.0,no,no,no,147.1,junction,147.1,-85.2,85.2,junction,unknown,no
+40431,Blk 237A,Tengah Garden Walk,1.36142,103.73163,SW,no,street,ok,0.0,yes,bay,agrees,3.2,24.0,2.0,,7.3,normal,-61.0,23.0,no,no,no,147.1,junction,147.1,-85.2,85.2,junction,unknown,no
 40439,Opp Blk 236A,Tengah Garden Walk,1.3611,103.731,NE,no,street,ok,0.0,yes,bay,agrees,3.6,29.0,2.0,,6.9,normal,-15.0,27.0,no,no,no,144.8,junction,144.8,-76.1,76.1,junction,no number,no
 40441,Blk 238,Tengah Dr,1.36187,103.73349,NW,no,street,ok,0.0,yes,in-lane,no paint,1.3,,1.0,,7.5,none,,,no,no,no,179.2,junction,179.2,-44.7,44.7,crossing only,unknown,no
 40449,Blk 324B,Tengah Dr,1.3622,103.7335,SE,no,street,ok,0.0,yes,bay,agrees,3.4,26.0,3.0,,10.3,normal,,30.0,no,no,no,30.9,crossing only,30.9,43.9,171.2,junction,unknown,yes
@@ -1412,7 +1412,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 44011,Opp The Linear,Upp Bt Timah Rd,1.374486,103.762571,N,no,street,ok,4.1,yes,in-lane,agrees,0.9,,3.0,3.0,10.7,normal,,4.0,yes,no,no,579.3,crossing only,,-379.8,379.8,junction,yes,no
 44019,The Linear,Upp Bt Timah Rd,1.376511,103.76253,S,no,street,ok,1.8,yes,bay,no paint,2.7,17.0,2.0,1.0,7.3,none,,,no,no,no,596.4,crossing only,596.4,-362.0,362.0,junction,yes,no
 44021,Bt Panjang Stn Exit B,Upp Bt Timah Rd,1.378207,103.761722,N,no,street,ok,10.0,yes,bay,no paint,5.9,62.0,3.0,3.0,9.3,none,,,no,no,no,147.9,junction,147.9,150.8,,,yes,no
-46769,Blk 666,Woodlands Ave 7,1.439599,103.79802,W,no,street,ok,66.1,yes,in-lane,agrees,0.2,,5.0,3.0,25.6,nearby: normal,,-39.0,yes,no,no,246.5,junction,246.5,249.4,462.0,junction,yes,no
+46769,Blk 666,Woodlands Ave 7,1.439599,103.79802,W,no,street,ok,66.1,yes,in-lane,agrees,0.2,,6.0,3.0,25.6,normal,,,yes,no,no,246.5,junction,246.5,249.4,462.0,junction,yes,no
 46771,Opp Admiralty Stn,Woodlands Ave 7,1.440888,103.800186,NE,no,street,ok,32.6,yes,bay,no paint,4.4,54.0,3.0,3.0,10.9,normal,,,yes,no,no,182.0,junction,182.0,183.8,522.8,junction,yes,no
 46779,Admiralty Stn,Woodlands Ave 7,1.440713,103.800708,SW,no,street,ok,10.1,yes,bay,no paint,6.8,60.0,3.0,3.0,13.5,normal,-2.0,,yes,no,no,569.5,junction,569.5,-138.9,138.9,junction,yes,yes
 46781,Bef Admiralty Pr Sch,Woodlands Ave 6,1.442676,103.801244,NW,no,street,ok,7.7,yes,bay,agrees,2.6,16.0,2.0,2.0,7.1,none,,,no,no,no,457.4,junction,226.7,-136.1,136.1,junction,yes,no
@@ -1562,7 +1562,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 54289,Blk 452,Ang Mo Kio Ave 3,1.369149,103.855987,W,no,street,ok,7.9,yes,bay,no paint,4.0,33.0,3.0,3.0,10.9,normal,-75.0,,yes,no,no,487.7,crossing only,,-77.7,79.7,junction,yes,no
 54291,Blk 564,Ang Mo Kio Ave 3,1.36915,103.858271,E,no,street,no kerb line at the stop,65.8,no,unclear,,,,3.0,3.0,,,,,no,unknown,unknown,243.7,junction,243.7,-151.0,144.1,junction,yes,no
 54299,Opp Blk 565,Ang Mo Kio Ave 3,1.368901,103.858327,SW,no,street,ok,8.6,yes,in-lane,agrees,0.0,,3.0,3.0,12.0,normal,1.0,,yes,no,no,144.3,junction,144.3,146.9,250.6,junction,yes,yes
-54301,Blk 5022,Ang Mo Kio Ave 3,1.370195,103.862847,E,no,street,ok,1.0,yes,bay,agrees,2.9,24.0,4.0,4.0,13.5,normal,-72.0,,yes,no,no,109.8,junction,109.8,114.0,170.4,junction,yes,yes
+54301,Blk 5022,Ang Mo Kio Ave 3,1.370195,103.862847,E,no,street,ok,1.0,yes,bay,agrees,2.9,24.0,4.0,4.0,13.5,normal,,,yes,no,no,109.8,junction,109.8,114.0,170.4,junction,yes,yes
 54309,Opp Blk 5022,Ang Mo Kio Ave 3,1.369888,103.863066,W,no,street,ok,9.7,yes,bay,agrees,3.2,52.0,4.0,4.0,13.3,normal,-99.0,85.0,yes,no,no,192.1,junction,192.1,-100.3,123.8,crossing only,yes,no
 54311,Blk 332,Ang Mo Kio Ave 8,1.361436,103.852575,N,no,street,ok,3.6,yes,bay,no paint,4.2,41.0,3.0,4.0,10.7,none,,,no,no,no,26.2,crossing only,26.2,31.1,107.7,junction,yes,yes
 54319,Opp Christ The King Ch,Ang Mo Kio Ave 8,1.36206,103.853055,S,no,street,ok,0.5,yes,bay,no paint,3.1,24.0,3.0,3.0,10.9,none,,,no,no,no,43.7,crossing only,43.7,47.9,126.7,crossing only,yes,no
@@ -2533,8 +2533,8 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 28229,German Ctr,Jurong Town Hall Rd,1.325367,103.745932,S,no,street,ok,1.7,yes,bay,agrees,2.9,35.0,2.0,2.0,7.2,none,,,no,no,no,165.5,junction,210.4,165.5,409.3,junction,yes,no
 28231,Jurong Town Hall,Jurong Town Hall Rd,1.329862,103.742482,NW,no,street,ok,169.1,yes,bay,no paint,4.0,47.0,4.0,4.0,14.2,normal,,,yes,no,no,210.6,junction,281.6,200.9,249.5,junction,yes,no
 28239,Jurong Town Hall Int,Jurong Town Hall Rd,1.330056,103.742759,SE,no,street,ok,57.0,yes,bay,no paint,4.1,49.0,4.0,4.0,14.0,normal,,100.0,yes,no,no,237.7,junction,237.7,-214.3,224.3,junction,yes,no
-28241,Opp Jurong East Lib,Jurong Town Hall Rd,1.331758,103.739575,NW,no,street,ok,6.0,yes,bay,agrees,2.9,22.0,4.0,4.0,13.5,normal,-40.0,,yes,no,no,246.6,junction,246.6,-61.9,62.6,junction,yes,no
-28249,Jurong East Lib,Jurong Town Hall Rd,1.332605,103.739045,SE,no,street,ok,2.6,yes,bay,no paint,3.8,32.0,4.0,4.0,14.1,normal,,75.0,yes,no,no,162.7,junction,162.7,-147.6,147.6,junction,yes,no
+28241,Opp Jurong East Lib,Jurong Town Hall Rd,1.331758,103.739575,NW,no,street,ok,6.0,yes,bay,agrees,2.9,22.0,4.0,4.0,13.5,normal,-60.0,,yes,no,no,246.6,junction,246.6,-61.9,62.6,junction,yes,no
+28249,Jurong East Lib,Jurong Town Hall Rd,1.332605,103.739045,SE,no,street,ok,2.6,yes,bay,no paint,3.8,32.0,4.0,4.0,14.1,normal,,,yes,no,no,162.7,junction,162.7,-147.6,147.6,junction,yes,no
 28251,S'pore Science Ctr,Jurong Town Hall Rd,1.333828,103.736988,NW,no,street,ok,4.8,yes,bay,no paint,2.3,0.0,3.0,3.0,11.1,normal,-91.0,,yes,no,no,,,,-91.1,91.1,junction,yes,no
 28259,Opp S'pore Science Ctr,Jurong Town Hall Rd,1.334155,103.736988,SE,no,street,ok,4.6,yes,bay,agrees,2.6,17.0,3.0,3.0,11.0,normal,,,yes,no,no,111.2,junction,111.2,115.1,,,yes,no
 28261,Aft S'pore Science Ctr,Jurong Town Hall Rd,1.336143,103.734899,NW,no,street,ok,18.8,yes,in-lane,agrees,0.4,,3.0,3.0,10.7,normal,,,yes,no,no,570.9,junction,570.9,-435.7,435.7,junction,yes,no
@@ -3288,14 +3288,14 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 63029,Opp The Helping Hand,Upp S'goon Rd,1.357275,103.88218,SW,no,street,ok,4.6,yes,in-lane,agrees,0.1,,3.0,3.0,9.1,normal,-62.0,,yes,no,no,189.7,junction,189.7,-116.1,116.1,junction,yes,no
 63031,Kovan Stn Exit B,Upp S'goon Rd,1.360504,103.885352,NE,no,street,ok,12.3,yes,bay,no paint,4.2,61.0,3.0,5.0,14.5,normal,-2.0,45.0,yes,no,no,93.6,junction,93.6,95.8,363.9,junction,yes,no
 63039,Kovan Stn Exit C,Upp S'goon Rd,1.360036,103.885203,SW,no,street,ok,18.0,yes,bay,no paint,2.7,56.0,3.0,3.0,11.5,normal,-80.0,,yes,no,no,312.8,junction,312.8,-141.9,141.9,junction,yes,yes
-63041,Opp Glad Tidings Ch,Upp S'goon Rd,1.362591,103.887548,NE,no,street,ok,7.0,yes,in-lane,agrees,0.2,,2.0,3.0,10.0,nearby: normal,,-21.0,yes,no,no,40.1,junction,40.1,48.0,205.3,junction,yes,yes
+63041,Opp Glad Tidings Ch,Upp S'goon Rd,1.362591,103.887548,NE,no,street,ok,7.0,yes,in-lane,agrees,0.2,,3.0,3.0,10.0,normal,,40.0,yes,no,no,40.1,junction,40.1,48.0,205.3,junction,yes,yes
 63049,Glad Tidings Ch,Upp S'goon Rd,1.362192,103.887523,SW,no,street,ok,3.8,yes,in-lane,agrees,0.1,,3.0,3.0,10.7,normal,-72.0,,yes,no,no,170.2,junction,170.2,-79.9,96.3,junction,yes,yes
 63051,Opp Blk 370,Upp S'goon Rd,1.364151,103.889143,NE,no,street,ok,7.3,yes,bay,no paint,4.7,49.0,3.0,3.0,10.5,normal,,4.0,yes,no,no,33.6,crossing only,33.6,37.4,185.1,junction,yes,no
 63059,Blk 22,Upp S'goon Rd,1.364376,103.889841,SW,no,street,ok,12.3,yes,bay,no paint,5.1,56.0,4.0,3.0,13.4,normal,,,yes,no,no,17.0,crossing only,17.0,17.6,170.3,junction,yes,yes
 63061,Opp Blk 25,Upp S'goon Rd,1.366238,103.891292,NE,no,street,ok,0.9,yes,bay,no paint,4.1,34.0,3.0,3.0,11.8,normal,-57.0,,no,no,no,115.1,junction,115.1,-57.6,57.6,junction,yes,no
 63069,Blk 25,Upp S'goon Rd,1.36638,103.891948,SW,no,street,ok,4.8,yes,bay,no paint,4.6,43.0,3.0,3.0,10.9,normal,-51.0,79.0,yes,no,no,119.3,junction,119.3,-50.7,53.5,junction,yes,no
 63071,Opp Blk 248,Hougang Ave 3,1.35978,103.893325,S,no,street,ok,2.0,yes,bay,no paint,4.0,29.0,3.0,3.0,12.1,normal,,,no,no,no,468.4,crossing only,,-170.5,170.5,junction,yes,yes
-63079,Blk 248,Hougang Ave 3,1.359789,103.89296,N,no,street,ok,3.2,yes,bay,no paint,4.8,44.0,3.0,3.0,10.9,normal,-66.0,16.0,no,no,no,165.1,junction,165.1,169.2,489.8,junction,yes,yes
+63079,Blk 248,Hougang Ave 3,1.359789,103.89296,N,no,street,ok,3.2,yes,bay,no paint,4.8,44.0,3.0,3.0,10.9,normal,-75.0,16.0,no,no,no,165.1,junction,165.1,169.2,489.8,junction,yes,yes
 63081,Opp Blk 241,Hougang Ave 3,1.356831,103.89261,S,no,street,ok,2.0,yes,bay,no paint,4.8,41.0,3.0,3.0,10.9,normal,,,no,no,no,134.4,crossing only,540.1,134.4,504.4,junction,yes,yes
 63089,Blk 241,Hougang Ave 3,1.356532,103.892135,N,no,street,ok,1.9,yes,bay,no paint,4.7,40.0,3.0,3.0,10.9,normal,,,no,no,no,540.0,junction,540.0,-114.8,114.8,junction,yes,no
 63091,Opp Blk 106,Hougang Ave 3,1.353855,103.89147,SW,no,street,ok,2.5,yes,bay,no paint,4.6,40.0,3.0,3.0,11.0,normal,,92.0,no,no,no,188.0,junction,188.0,192.9,217.7,crossing only,yes,yes
@@ -3387,7 +3387,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 69091,Opp Blk 227,Sang Nila Utama,1.339526,103.876167,SW,no,street,ok,10.5,yes,bay,no paint,2.7,11.0,2.0,2.0,17.0,none,,,no,no,no,185.5,junction,185.5,189.1,,,unknown,no
 69099,Blk 227,Sang Nila Utama,1.339846,103.876529,NE,no,street,ok,7.1,yes,unclear,,4.7,,2.0,2.0,22.2,none,,,no,no,no,,,,-251.0,251.0,junction,unknown,no
 70011,Opp Blk 125,Aljunied Rd,1.323176,103.88116,N,no,street,ok,1.7,yes,bay,agrees,3.8,30.0,3.0,3.0,9.8,normal,,86.0,yes,no,no,86.8,junction,86.8,107.2,507.3,junction,yes,no
-70019,Blk 125,Aljunied Rd,1.32323,103.881458,S,no,street,ok,6.9,yes,bay,no paint,2.9,18.0,3.0,3.0,10.5,normal,-38.0,,yes,no,no,505.0,junction,230.6,-108.2,101.5,junction,yes,no
+70019,Blk 125,Aljunied Rd,1.32323,103.881458,S,no,street,ok,6.9,yes,bay,no paint,2.9,18.0,3.0,3.0,10.5,normal,-92.0,,yes,no,no,505.0,junction,230.6,-108.2,101.5,junction,yes,no
 70021,Opp Canossa Catholic Pr,Aljunied Rd,1.326408,103.880339,N,no,street,ok,10.7,yes,bay,agrees,4.3,43.0,3.0,3.0,9.6,normal,-90.0,,yes,no,no,108.0,junction,108.0,-116.6,116.6,junction,yes,yes
 70029,Canossa Catholic Pr,Aljunied Rd,1.326626,103.880544,S,no,street,ok,2.2,yes,in-lane,agrees,0.1,,3.0,3.0,9.3,normal,-92.0,,yes,no,no,112.9,junction,112.9,-117.5,116.0,junction,yes,yes
 70031,Opp Aljunied Pk,Aljunied Rd,1.329267,103.879411,N,no,street,ok,3.2,yes,bay,agrees,4.4,43.0,3.0,3.0,9.7,normal,,25.0,yes,no,no,207.5,junction,207.5,-135.7,135.7,junction,yes,yes
@@ -3545,8 +3545,8 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 85081,Bef Jln Pari Burong,Upp Changi Rd,1.332923,103.9472,NE,no,street,ok,1.4,yes,bay,agrees,3.7,33.0,2.0,2.0,7.5,none,,,no,yes,no,68.9,junction,68.9,-51.4,51.4,junction,yes,no
 85089,Aft Sungei Bedok,Upp Changi Rd,1.33338,103.948804,SW,no,street,ok,7.5,yes,bay,agrees,2.9,21.0,2.0,2.0,7.9,none,,,no,yes,no,74.8,junction,74.8,77.9,98.6,crossing only,yes,yes
 85091,Tanah Merah Stn Exit B,New Upp Changi Rd,1.327549,103.946361,E,no,street,ok,11.7,yes,bay,mixed,3.0,39.0,3.0,3.0,10.9,normal,-96.0,,yes,no,no,377.0,junction,402.6,-288.9,288.9,junction,yes,yes
-85099,Tanah Merah Stn Exit A,New Upp Changi Rd,1.326844,103.94646,W,no,street,ok,6.1,yes,bay,agrees,3.3,35.0,3.0,3.0,11.1,normal,-95.0,0.0,yes,no,no,250.5,junction,250.5,272.6,398.0,junction,yes,no
-85101,Aft Bedok Rd,Upp Changi Rd East,1.329286,103.950691,NE,no,street,ok,38.0,yes,unclear,,1.6,,4.0,3.0,12.2,normal,-56.0,,yes,no,no,171.4,crossing only,171.4,-129.1,122.9,junction,yes,no
+85099,Tanah Merah Stn Exit A,New Upp Changi Rd,1.326844,103.94646,W,no,street,ok,6.1,yes,bay,agrees,3.3,35.0,3.0,3.0,11.1,normal,-95.0,,yes,no,no,250.5,junction,250.5,272.6,398.0,junction,yes,no
+85101,Aft Bedok Rd,Upp Changi Rd East,1.329286,103.950691,NE,no,street,ok,38.0,yes,unclear,,1.6,,4.0,3.0,12.2,normal,-69.0,,yes,no,no,171.4,crossing only,171.4,-129.1,122.9,junction,yes,no
 85109,Bef Bedok Rd,Upp Changi Rd East,1.329455,103.951348,SW,no,street,ok,9.4,yes,unclear,,2.0,,3.0,3.0,12.4,normal,,-9.0,yes,no,no,192.0,junction,192.0,-155.1,113.0,crossing only,yes,no
 90011,Bef Tg Rhu View,Tg Rhu Rd,1.297113,103.869248,NE,no,street,no kerb line at the stop,110.2,yes,unclear,,,,1.0,1.0,,,,,no,unknown,unknown,425.7,junction,295.1,190.5,,,yes,no
 90019,Pk Shore Condo,Tg Rhu Rd,1.296971,103.869613,W,no,street,ok,79.4,yes,in-lane,agrees,0.0,,1.0,1.0,5.1,none,,,no,no,no,,,,-160.3,394.8,junction,yes,no
@@ -4190,7 +4190,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 80311,Blk 3B,Upp Boon Keng Rd,1.314433,103.8726,SW,no,street,ok,14.0,yes,bay,no paint,2.6,12.0,2.0,3.0,8.4,none,,,no,no,no,171.0,junction,171.0,-67.4,67.4,junction,yes,no
 80319,Geylang West CC,Upp Boon Keng Rd,1.314843,103.872622,NE,no,street,ok,10.7,yes,bay,no paint,4.8,44.0,5.0,2.0,19.5,none,,,no,no,no,49.3,junction,49.3,37.5,202.1,junction,yes,no
 81011,Aft Aljunied Stn,Sims Ave,1.315323,103.883352,E,no,street,ok,26.6,yes,in-lane,agrees,0.1,,3.0,4.0,13.5,nearby: normal,,-16.0,yes,no,no,158.8,junction,158.8,-37.7,37.7,junction,no number,no
-81029,Aft Lor 28 Geylang,Geylang Rd,1.313616,103.88493,W,no,street,ok,10.1,yes,in-lane,agrees,0.0,,5.0,5.0,17.6,normal,,-5.0,yes,no,no,296.3,junction,23.3,29.0,,,yes,no
+81029,Aft Lor 28 Geylang,Geylang Rd,1.313616,103.88493,W,no,street,ok,10.1,yes,in-lane,agrees,0.0,,5.0,5.0,17.6,normal,,,yes,no,no,296.3,junction,23.3,29.0,,,yes,no
 81031,Blk 134,Sims Ave,1.315803,103.886048,E,no,street,ok,4.6,yes,in-lane,agrees,0.3,,4.0,4.0,,normal,,,yes,no,no,57.7,junction,57.7,55.8,140.1,junction,yes,no
 81049,Aft Lor 34 Geylang,Geylang Rd,1.314076,103.887353,W,no,street,ok,16.7,yes,in-lane,agrees,0.2,,5.0,5.0,17.4,normal,,,yes,no,no,570.6,junction,297.6,-51.8,414.0,junction,no number,no
 81051,Sims Ville,Sims Ave,1.316623,103.890334,E,no,street,ok,4.5,yes,in-lane,agrees,0.2,,4.0,4.0,13.8,normal,,31.0,yes,no,no,196.7,junction,31.7,33.8,421.9,junction,yes,no
@@ -4272,10 +4272,10 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 75481,Blk 609D,Tampines Ave 6,1.363804,103.93794,N,no,street,ok,0.7,yes,bay,no paint,3.7,30.0,3.0,3.0,10.8,none,,,no,no,no,151.6,junction,151.6,-97.0,97.0,junction,no number,no
 75489,Opp Blk 609D,Tampines Ave 6,1.363941,103.938169,S,no,street,ok,6.2,yes,bay,no paint,3.3,28.0,3.0,3.0,10.7,none,,,no,no,no,107.4,junction,107.4,110.3,150.1,junction,unknown,yes
 75491,Blk 614,Tampines Ave 6,1.365746,103.936676,NW,no,street,ok,0.5,yes,bay,agrees,3.7,30.0,3.0,2.0,10.8,none,,,no,yes,yes,298.3,junction,298.3,-81.1,81.1,junction,no number,no
-81069,Opp Lor 39 Geylang,Geylang Rd,1.314729,103.89069,W,no,street,ok,4.8,yes,in-lane,agrees,0.0,,5.0,5.0,17.4,normal,-54.0,45.0,yes,no,no,,,322.3,-157.8,35.7,junction,no number,no
+81069,Opp Lor 39 Geylang,Geylang Rd,1.314729,103.89069,W,no,street,ok,4.8,yes,in-lane,agrees,0.0,,5.0,5.0,17.4,normal,,,yes,no,no,,,322.3,-157.8,35.7,junction,no number,no
 81081,Opp Aljunied Stn,Aljunied Rd,1.316216,103.881681,N,no,street,ok,5.7,yes,bay,no paint,4.4,43.0,3.0,3.0,9.2,normal,,48.0,yes,no,no,236.3,junction,236.3,-127.9,127.9,junction,yes,no
 81089,Aljunied Stn,Aljunied Rd,1.316282,103.882023,S,no,street,ok,1.5,yes,unclear,conflicts,8.3,57.0,3.0,3.0,9.1,normal,-37.0,,yes,no,no,133.2,junction,133.2,136.5,234.2,junction,yes,no
-81091,Sims Urban Oasis,Aljunied Rd,1.319354,103.881731,N,no,street,ok,72.8,yes,in-lane,agrees,0.9,,2.0,3.0,11.9,normal,-74.0,-13.0,yes,no,no,515.6,junction,150.7,-78.6,78.6,junction,yes,no
+81091,Sims Urban Oasis,Aljunied Rd,1.319354,103.881731,N,no,street,ok,72.8,yes,in-lane,agrees,0.9,,3.0,3.0,11.9,normal,-74.0,,yes,no,no,515.6,junction,150.7,-78.6,78.6,junction,yes,no
 81099,Blk 102,Aljunied Rd,1.319823,103.881946,S,no,street,ok,1.3,yes,bay,no paint,4.8,41.0,3.0,3.0,10.1,normal,,85.0,yes,no,no,125.2,junction,125.2,128.0,481.4,junction,yes,yes
 81101,Paya Lebar Green,Paya Lebar Rd,1.321115,103.891522,S,no,street,ok,3.7,yes,bay,agrees,2.7,18.0,5.0,4.0,18.7,normal,-82.0,,yes,no,no,107.4,junction,107.4,109.9,207.5,junction,yes,no
 81109,Opp Paya Lebar Green,Paya Lebar Rd,1.320914,103.891172,N,no,street,ok,3.4,yes,bay,agrees,4.1,33.0,4.0,4.0,13.9,normal,-94.0,,yes,no,no,187.9,junction,187.9,-96.3,96.3,junction,yes,no
@@ -4397,7 +4397,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 82049,Joo Chiat Cplx,Changi Rd,1.316342,103.898916,W,no,street,ok,3.8,yes,in-lane,agrees,0.5,,4.0,4.0,14.9,normal,-68.0,,yes,no,no,136.3,junction,136.3,-21.7,21.7,junction,yes,no
 82051,Aft Tg Katong Stn Exit 2,Tg Katong Rd Sth,1.3008,103.897401,N,no,street,ok,74.2,yes,bay,agrees,2.5,0.0,2.0,2.0,7.7,none,,,no,no,no,120.2,junction,120.2,124.1,,,yes,no
 82059,Bef Tg Katong Stn Exit 3,Tg Katong Rd Sth,1.301379,103.897403,S,no,street,ok,14.0,yes,bay,no paint,2.9,19.0,2.0,2.0,7.4,none,,,no,no,no,,,449.8,-62.6,59.1,junction,yes,no
-82061,Eunos Stn/Int,Sims Ave,1.318762,103.902269,E,no,street,ok,1.2,yes,in-lane,agrees,0.0,,4.0,5.0,16.8,nearby: normal,,-29.0,yes,no,no,29.9,crossing only,29.9,36.3,206.8,junction,yes,no
+82061,Eunos Stn/Int,Sims Ave,1.318762,103.902269,E,no,street,ok,1.2,yes,in-lane,agrees,0.0,,5.0,5.0,16.8,normal,,30.0,yes,no,no,29.9,crossing only,29.9,36.3,206.8,junction,yes,no
 82069,Aft Lor 106 Changi,Changi Rd,1.317095,103.902952,W,no,street,ok,10.5,yes,in-lane,agrees,0.2,,4.0,4.0,15.6,normal,,,yes,no,no,72.9,junction,72.9,75.2,222.6,junction,yes,no
 82071,Opp Tg Katong Girls' Sch,Tg Katong Rd,1.307258,103.895454,N,yes,street,ok,6.5,yes,in-lane,agrees,0.2,,2.0,2.0,7.6,none,,,no,no,no,256.9,junction,71.0,70.3,459.4,junction,yes,no
 82079,Tg Katong Girls' Sch,Tg Katong Rd,1.308011,103.895196,SE,yes,street,ok,5.0,yes,in-lane,agrees,0.1,,2.0,2.0,7.3,none,,,no,no,no,547.2,junction,10.7,17.4,169.7,junction,yes,no
@@ -4519,9 +4519,9 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 83079,Bef Siglap Plain,Changi Rd,1.319768,103.915054,W,no,street,ok,3.2,yes,unclear,,2.2,,4.0,4.0,15.6,normal,,84.0,yes,no,no,84.3,junction,84.3,86.2,420.1,crossing only,yes,no
 83081,Opp Perpetual Succour Ch,Sims Ave East,1.321387,103.917366,E,no,street,ok,2.2,yes,bay,no paint,4.6,38.0,4.0,4.0,14.4,normal,,,yes,no,no,115.0,crossing only,115.0,114.9,379.8,junction,yes,no
 83099,Aft Perpetual Succour Ch,Changi Rd,1.320764,103.918104,W,no,street,ok,6.2,yes,unclear,conflicts,2.4,0.0,3.0,3.0,9.9,normal,,,yes,no,no,441.5,junction,441.5,-56.1,62.9,crossing only,yes,no
-83101,Eunos Stn,Jln Eunos,1.320667,103.904898,N,no,street,ok,5.8,yes,in-lane,agrees,0.3,,3.0,4.0,14.2,nearby: normal,9.0,89.0,no,no,no,90.0,junction,90.0,94.2,142.5,junction,yes,no
+83101,Eunos Stn,Jln Eunos,1.320667,103.904898,N,no,street,ok,5.8,yes,in-lane,agrees,0.3,,4.0,4.0,14.2,normal,,89.0,no,no,no,90.0,junction,90.0,94.2,142.5,junction,yes,no
 83109,Opp Eunos Stn,Jln Eunos,1.321187,103.905312,S,no,street,ok,19.9,yes,in-lane,agrees,0.0,,4.0,4.0,14.4,normal,-32.0,,no,no,no,196.9,junction,196.9,-32.1,32.1,junction,yes,no
-83111,Blk 17,Jln Eunos,1.323469,103.905273,N,no,street,ok,0.6,yes,in-lane,agrees,0.0,,5.0,5.0,16.6,normal,-75.0,-4.0,no,no,no,260.7,junction,260.7,-215.1,215.1,junction,yes,no
+83111,Blk 17,Jln Eunos,1.323469,103.905273,N,no,street,ok,0.6,yes,in-lane,agrees,0.0,,5.0,5.0,16.6,normal,-75.0,91.0,no,no,no,260.7,junction,260.7,-215.1,215.1,junction,yes,no
 83119,Opp Blk 16,Jln Eunos,1.32307,103.905607,S,no,street,ok,6.2,yes,in-lane,agrees,0.0,,4.0,4.0,13.6,normal,-67.0,,no,no,no,149.3,junction,149.3,176.3,76.5,junction,yes,no
 96049,Upp Changi Stn/SUTD,Upp Changi Rd East,1.340875,103.961433,S,no,interchange or terminal,ok,2.9,yes,bay,agrees,4.7,52.0,5.0,5.0,16.3,none,,,no,no,no,102.5,junction,102.5,105.2,344.9,crossing only,yes,no
 96051,Opp Changi Ct,Upp Changi Rd East,1.343727,103.96192,N,no,interchange or terminal,ok,9.2,yes,unclear,,0.2,,3.0,3.0,17.1,none,,,no,no,no,25.3,crossing only,25.3,25.5,424.4,junction,yes,no
@@ -4800,7 +4800,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 67601,Buangkok Stn Exit B,Sengkang Ctrl,1.383344,103.893268,S,no,street,ok,0.0,yes,bay,no paint,4.0,46.0,2.0,2.0,7.4,none,,,no,no,no,193.9,junction,193.9,-68.4,68.4,crossing only,no number,no
 67609,Buangkok Stn Exit A,Sengkang Ctrl,1.383933,103.89304,N,no,street,ok,126.4,yes,bay,no paint,3.1,39.0,2.0,2.0,8.3,none,,,no,no,no,5.9,crossing only,294.6,5.9,260.4,junction,yes,no
 60141,Opp Bendemeer Pr Sch,S'goon Rd,1.322587,103.863857,NE,no,street,ok,7.2,yes,in-lane,,1.4,,4.0,4.0,14.2,nearby: normal,30.0,,no,no,no,228.0,junction,228.0,29.0,93.5,junction,yes,no
-60159,Blk 54,Bendemeer Rd,1.324095,103.867642,SW,no,street,ok,10.2,yes,in-lane,agrees,0.0,,3.0,4.0,14.6,nearby: normal,20.0,,no,no,no,98.4,junction,196.4,98.4,386.3,junction,yes,no
+60159,Blk 54,Bendemeer Rd,1.324095,103.867642,SW,no,street,ok,10.2,yes,in-lane,agrees,0.0,,3.0,4.0,14.6,normal,-54.0,,no,no,no,98.4,junction,196.4,98.4,386.3,junction,yes,no
 60161,St. Michael's Pl,S'goon Rd,1.324773,103.865568,NE,no,street,ok,23.4,yes,in-lane,agrees,0.1,,4.0,4.0,13.4,normal,-22.0,8.0,no,no,no,80.6,junction,427.4,-67.5,74.3,junction,yes,no
 60179,MOM Svcs Ctr,Bendemeer Rd,1.32634,103.868341,S,no,street,ok,17.9,yes,bay,no paint,3.0,24.0,3.0,3.0,11.2,none,,,no,no,no,358.3,junction,456.2,-126.5,126.5,junction,yes,no
 60181,Aft Moonstone Lane,S'goon Rd,1.327146,103.867385,NE,no,street,ok,4.0,yes,in-lane,,2.9,,3.0,3.0,10.3,none,,,no,no,no,100.5,junction,100.5,103.3,78.4,junction,yes,no
@@ -4950,9 +4950,9 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 01039,Bugis Cube,Nth Bridge Rd,1.298208,103.855491,SW,no,street,ok,10.3,yes,in-lane,agrees,0.6,,4.0,4.0,14.4,full-day,,57.0,yes,no,no,57.7,junction,57.7,-49.6,49.6,junction,unknown,no
 01059,Bugis Stn Exit B,Victoria St,1.300757,103.85611,SW,no,street,ok,4.4,yes,unclear,,0.5,,4.0,4.0,13.8,full-day,,12.0,yes,no,no,13.0,junction,13.0,16.4,182.1,junction,unknown,no
 01109,Queen St Ter,Queen St,1.303451,103.85661,NE,yes,street,no kerb line at the stop,19.0,no,unclear,,,,2.0,2.0,,,,,no,unknown,unknown,,,,,,,unknown,no
-01112,Opp Bugis Stn Exit C,Victoria St,1.300092,103.8552,NE,no,street,ok,4.5,yes,in-lane,no paint,0.1,,4.0,4.0,18.2,full-day,,74.0,yes,no,no,11.0,crossing only,75.0,0.0,2.4,crossing only,unknown,no
+01112,Opp Bugis Stn Exit C,Victoria St,1.300092,103.8552,NE,no,street,ok,4.5,yes,in-lane,no paint,0.1,,4.0,4.0,18.2,full-day,,75.0,yes,no,no,11.0,crossing only,75.0,0.0,2.4,crossing only,unknown,no
 01113,Bugis Stn Exit A,Victoria St,1.301173,103.856114,NE,no,street,ok,4.2,yes,in-lane,agrees,0.1,,4.0,4.0,14.2,full-day,-51.0,,yes,no,no,110.3,junction,110.3,-51.1,51.2,junction,unknown,yes
-01119,Aft Bugis Stn Exit C,Victoria St,1.299604,103.855129,SW,no,street,ok,4.0,yes,in-lane,no paint,0.1,,3.0,3.0,10.8,full-day,-42.0,,yes,no,no,158.0,junction,389.6,-40.9,43.7,crossing only,unknown,no
+01119,Aft Bugis Stn Exit C,Victoria St,1.299604,103.855129,SW,no,street,ok,4.0,yes,in-lane,no paint,0.1,,3.0,3.0,10.8,full-day,-43.0,,yes,no,no,158.0,junction,389.6,-40.9,43.7,crossing only,unknown,no
 01129,Bef Jln Pisang,Victoria St,1.303502,103.858645,SW,no,street,ok,5.5,yes,in-lane,agrees,0.1,,3.0,3.0,10.7,full-day,,,yes,no,no,113.7,junction,113.7,123.5,223.2,junction,unknown,no
 01139,Bugis Stn/Parkview Sq,Nth Bridge Rd,1.300331,103.857161,SW,no,street,ok,9.6,yes,in-lane,agrees,1.0,,4.0,4.0,15.2,full-day,,66.0,yes,no,no,66.0,junction,66.0,69.0,114.6,junction,unknown,no
 01211,Opp Blk 461,Victoria St,1.305518,103.860545,NE,no,street,ok,6.7,yes,in-lane,agrees,0.1,,4.0,4.0,14.0,full-day,-41.0,,yes,no,no,47.1,crossing only,47.1,-40.2,44.1,junction,unknown,no
@@ -5063,9 +5063,9 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 05023,Opp Hong Lim Pk,Eu Tong Sen St,1.286929,103.845404,NE,no,street,ok,14.0,yes,in-lane,agrees,0.3,,4.0,5.0,14.7,full-day,-27.0,59.0,yes,no,no,60.2,junction,60.2,-58.7,59.3,junction,unknown,no
 05029,Boat Quay,Sth Bridge Rd,1.287123,103.848198,SW,no,street,ok,2.4,yes,in-lane,agrees,0.1,,3.0,4.0,14.1,full-day,,66.0,yes,no,no,67.4,junction,67.4,70.8,90.7,junction,unknown,no
 05039,New Bridge Ctr,New Bridge Rd,1.282938,103.842543,SW,no,street,ok,7.2,yes,in-lane,agrees,0.1,,4.0,4.0,14.3,full-day,,,yes,no,no,134.9,junction,134.9,151.3,255.2,junction,unknown,no
-05049,Chinatown Stn Exit E,New Bridge Rd,1.285311,103.84455,SW,no,street,ok,4.5,yes,in-lane,agrees,0.1,,5.0,5.0,17.6,full-day,,50.0,yes,no,no,51.3,junction,51.3,83.5,135.2,junction,unknown,no
+05049,Chinatown Stn Exit E,New Bridge Rd,1.285311,103.84455,SW,no,street,ok,4.5,yes,in-lane,agrees,0.1,,5.0,5.0,17.6,full-day,,51.0,yes,no,no,51.3,junction,51.3,83.5,135.2,junction,unknown,no
 05059,Hong Lim Pk,New Bridge Rd,1.286764,103.845751,SW,no,street,ok,7.8,yes,in-lane,agrees,0.2,,4.0,4.0,14.3,nearby: full-day,74.0,,yes,no,no,39.2,junction,39.2,-53.6,53.6,junction,unknown,no
-05069,Outram Pk Stn Exit 4,New Bridge Rd,1.280277,103.840298,SW,no,street,ok,11.6,yes,in-lane,agrees,0.5,,4.0,4.0,15.1,nearby: normal,-36.0,-20.0,no,no,no,90.9,junction,476.4,76.8,54.1,junction,unknown,no
+05069,Outram Pk Stn Exit 4,New Bridge Rd,1.280277,103.840298,SW,no,street,ok,11.6,yes,in-lane,agrees,0.5,,4.0,4.0,15.1,normal,-36.0,75.0,no,no,no,90.9,junction,476.4,76.8,54.1,junction,unknown,no
 05129,Opp One Upp Pickering,Upp Pickering St,1.286012,103.846347,SE,no,street,ok,10.1,yes,bay,agrees,3.0,34.0,5.0,5.0,18.4,none,,,no,no,no,95.7,junction,95.7,-103.5,103.5,junction,unknown,no
 05131,Opp Chinatown Stn,Upp Cross St,1.284073,103.845338,NW,no,street,ok,13.7,yes,unclear,,0.6,,4.0,5.0,17.1,normal,-38.0,,yes,no,no,154.0,junction,154.0,-84.0,84.0,junction,unknown,no
 05189,Opp Sri Mariamman Tp,Sth Bridge Rd,1.282092,103.845281,SW,no,street,ok,2.8,yes,in-lane,agrees,0.1,,3.0,4.0,14.1,normal,-22.0,48.0,yes,no,no,25.8,junction,25.8,23.9,179.3,junction,unknown,yes
@@ -5123,7 +5123,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 07369,Aft Kallang Bahru,Lavender St,1.311408,103.862379,SE,no,street,ok,13.2,yes,in-lane,agrees,0.2,,4.0,4.0,13.5,none,,,no,no,no,340.4,junction,340.4,-86.6,86.6,junction,unknown,no
 07371,Aft Kallang Rd,Lavender St,1.309507,103.863502,NW,no,street,ok,25.9,yes,bay,agrees,3.9,39.0,3.0,3.0,13.6,none,,,no,no,no,326.9,junction,326.9,5.3,94.4,junction,unknown,no
 07379,Aperia/Bef Kallang Rd,Lavender St,1.310174,103.863382,SE,no,street,ok,41.7,yes,bay,agrees,4.3,39.0,4.0,4.0,13.6,none,,,no,no,no,164.4,junction,164.4,45.8,262.6,junction,unknown,no
-07419,Opp Veerasamy Rd,Jln Besar,1.30653,103.856163,SW,no,street,ok,8.0,yes,in-lane,agrees,0.3,,3.0,4.0,13.6,nearby: normal,19.0,60.0,yes,no,no,15.6,junction,15.6,15.7,342.1,junction,unknown,no
+07419,Opp Veerasamy Rd,Jln Besar,1.30653,103.856163,SW,no,street,ok,8.0,yes,in-lane,agrees,0.3,,4.0,4.0,13.6,normal,,60.0,yes,no,no,15.6,junction,15.6,15.7,342.1,junction,unknown,no
 07517,ibis S'pore on Bencoolen,Bencoolen St,1.301452,103.852477,SW,no,street,ok,19.8,yes,in-lane,agrees,0.0,,4.0,4.0,16.9,normal,,9.0,yes,no,no,122.0,junction,122.0,-116.4,116.4,crossing only,unknown,yes
 07518,Opp NAFA Campus 3,Bencoolen St,1.300958,103.852112,SW,no,street,ok,13.8,yes,in-lane,no paint,0.4,,5.0,5.0,17.0,nearby: normal,,-59.0,yes,no,no,53.9,junction,53.9,56.5,184.5,crossing only,unknown,no
 07529,Jln Besar Stn Exit A,Jln Besar,1.304534,103.854789,SW,no,street,ok,10.4,yes,in-lane,agrees,0.2,,4.0,4.0,13.6,normal,-75.0,,yes,no,no,131.2,junction,131.2,-107.6,107.6,junction,unknown,no
@@ -5153,7 +5153,7 @@ stop,stop_name,road_name,lat,lon,heading,two_way,place,status,osm_gap_m,osm_same
 09038,Opp Somerset Stn,Orchard Rd,1.301543,103.838525,SE,no,street,ok,4.6,yes,in-lane,mixed,0.1,,5.0,5.0,17.0,full-day,,,yes,yes,no,44.1,crossing only,44.1,35.3,134.4,junction,unknown,no
 09047,Orchard Stn/Tang Plaza,Orchard Rd,1.30446,103.832945,SE,no,street,ok,5.3,yes,in-lane,no paint,0.2,,4.0,4.0,13.8,full-day,-85.0,,yes,no,no,349.1,junction,349.1,-171.0,172.0,junction,unknown,no
 09048,Orchard Stn/Lucky Plaza,Orchard Rd,1.303839,103.834171,SE,no,street,ok,10.3,yes,in-lane,agrees,0.2,,4.0,5.0,17.1,full-day,3.0,19.0,yes,no,no,196.0,junction,196.0,199.1,325.0,junction,unknown,no
-09059,Somerset Youth Pk,Grange Rd,1.300442,103.836238,SW,no,street,ok,6.4,yes,in-lane,agrees,0.4,,5.0,3.0,17.7,full-day,-34.0,55.0,no,no,no,405.8,junction,405.8,-74.0,65.2,junction,unknown,no
+09059,Somerset Youth Pk,Grange Rd,1.300442,103.836238,SW,no,street,ok,6.4,yes,in-lane,agrees,0.4,,5.0,3.0,17.7,full-day,-34.0,56.0,no,no,no,405.8,junction,405.8,-74.0,65.2,junction,unknown,no
 09111,Opp Four Seasons Hotel,Orchard Blvd,1.304538,103.829146,W,no,street,ok,22.8,yes,in-lane,agrees,0.1,,5.0,5.0,18.0,normal,,,yes,no,no,356.0,junction,356.0,-174.6,177.8,junction,unknown,no
 09121,Bef Tomlinson Rd,Orchard Blvd,1.303974,103.826996,SW,no,street,ok,39.5,yes,bay,agrees,3.0,19.0,5.0,5.0,18.4,normal,,93.0,yes,no,no,91.8,junction,91.8,92.9,441.9,junction,unknown,no
 09131,Opp Orchard Blvd Stn,Grange Rd,1.30392,103.823338,N,no,street,ok,4.6,yes,unclear,conflicts,2.1,0.0,3.0,3.0,11.1,none,,,no,no,no,115.3,junction,116.8,115.3,126.3,junction,unknown,no

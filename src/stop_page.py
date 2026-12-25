@@ -15,7 +15,6 @@ import json
 import math
 import re
 from collections import defaultdict
-from itertools import accumulate
 from pathlib import Path
 from string import Template
 
@@ -36,7 +35,7 @@ MEANS = {"no_help_out": "The stop is a bay. LTA's drawings show no give-way box,
          "too_short": "LTA's size table asks for room for more buses than the straight part of the bay has.",
          "slow_no_bus_lane": "Morning traffic beside the stop is much slower than at night, and there is no bus lane."}
 ORDER = {"no_help_out": "most buses an hour first", "near_signals": "most right-turning buses first", "too_short": "most buses above the limit of LTA's table first", "slow_no_bus_lane": "most bus time lost per kilometre first"}
-SURE_MEANS = {ss.CLEAR: "we found no weak fact behind the flag", ss.WEAK: "one fact behind the flag is uncertain", ss.CHECK: "the flag rests on a fact that may be wrong"}
+SURE_MEANS = {ss.CLEAR: "we found no weak fact behind the flag", ss.WEAK: "one or more smaller facts behind the flag are uncertain", ss.CHECK: "the flag rests on a fact that may be wrong"}
 
 
 # ------------------------------------------------------------------------------------------- sentences of the table, taken apart
@@ -68,12 +67,12 @@ def why_no(r, problem, R):
         if not ss.known(r.junction_gap_m):
             return "No junction with signals was found within 600 m after the stop."
         need = ss.design_distances(r, R)[0 if ss.turns_right(r) else 1][-1]
-        return f"The next junction with signals is {ss.number(r.junction_gap_m)} m ahead; LTA asks for {need:.0f} m."
+        return f"The next junction with signals is {ss.metres(r.junction_gap_m)} m ahead; LTA asks for {need:.0f} m."
     if problem == "too_short":
         places = ss.fits(r.room_m, R)
         if not ss.known(places):
             return f"{ss.stops_here(r)} Room for one bus is enough for that."
-        have = f"The {'straight part of the bay' if r.stop_form == 'bay' else 'yellow outline'} is {ss.number(r.room_m)} m long, room for {ss.some(places, 'bus')}."
+        have = f"The {'straight part of the bay' if r.stop_form == 'bay' else 'yellow outline'} is {ss.length(r.room_m)} m long, room for {ss.some(places, 'bus')}."
         return f"{have} That is enough for {n}" + (" by LTA's size table." if r.stop_form != "in-lane" else " by our estimate; LTA's size table is for bays only.")
     if ss.has_bus_lane(r):
         return "There is a bus lane at the stop."
@@ -90,37 +89,29 @@ def past(r):
     return "way out ends" if r.stop_form == "bay" else "stop ends"
 
 
-def lane_paint(plan, a, b):
-    """Does the drawing show at least 3 m of bus lane paint from a to b, 4 to 15 m from the kerb of the stop: beside the first lanes, not on the kerb
-    and not across the road? The tables look for a bus lane at the stop itself, so one that starts beside the way out is not counted as help there.
-    ``plan``: the record in docs/plans/."""
-    for kind in ("b", "f"):
-        for line in (plan or {}).get("lines", {}).get(kind, []):
-            x, y = (list(accumulate(line[i::2])) for i in (0, 1))
-            if -150 < sum(y) / len(y) < -40 and min(max(x) / 10, b) - max(min(x) / 10, a) >= 3:       # tenths of a metre; the kerb of the stop is at 0
-                return True
-    return False
-
-
-LANE_SEEN = " But the drawing shows bus lane paint beside the way out, which the screen did not count as help: look at this first."
-
-
-def marks(r, answers, R, lane=False):
-    """[[from, to, label, 1 for what LTA asks for]]: metres along the road from the stop, for the flags of one stop. ``lane``: see lane_paint."""
+def marks(r, answers, R):
+    """[[from, to, label, 1 for what LTA asks for]]: metres along the road from the stop, for the flags of one stop."""
     out = []; front = r.front_m; add = lambda a, b, label, asked=0: out.append([round(float(a), 1), round(float(b), 1), label, asked]); taper = r.exit_taper_m if ss.known(r.exit_taper_m) else None
     if answers["no_help_out"] == YES and taper:
-        add(front - taper, front, f"way out, {ss.number(taper)} m: no box{'' if lane else ', no bus lane'}")
+        add(front - taper, front, f"way out, {ss.metres(taper)} m: no box, no bus lane")
     if answers["near_signals"] in (YES, UNKNOWN):
         by_right, by_other = ss.design_distances(r, R); need = by_right if ss.turns_right(r) else by_other
         if r.signals_by_eye == "cannot tell":
-            add(front, front + r.signal_gap_m, f"{ss.number(r.signal_gap_m)} m to signals: junction or crossing?") if r.signal_gap_m > 0 else None
+            add(front, front + r.signal_gap_m, f"{ss.metres(r.signal_gap_m)} m to signals: junction or crossing?") if r.signal_gap_m > 0 else None
+        elif ss.read_past(r, R):
+            add(front + r.junction_gap_m, front, f"{past(r)} {ss.metres(r.junction_gap_m)} m past the stop line? Misread")
         else:
             gap = r.junction_gap_m; line = "the signals in OpenStreetMap" if r.junction_seen == "OSM" and r.signals_by_eye != "junction" else "the stop line"      # LTA draws none there
-            if gap > 0:
-                add(front, front + gap, f"{ss.number(gap)} m to {line}")
+            if abs(gap) < 1.5:
+                add(front - 0.5, front + 0.5, f"{past(r)} about at {line}")
+            elif gap > 0:
+                add(front, front + gap, f"{ss.before(gap, need[0])} to {line}")
             else:
-                add(front + gap, front, f"{past(r)} {ss.number(-gap)} m past {line}")
-            if answers["near_signals"] == YES:
+                add(front + gap, front, f"{past(r)} {ss.metres(gap)} m past {line}")
+            again = ss.second_line(r, R)
+            if ss.known(again):
+                add(front, front + again, f"or {ss.metres(again)} m, read in another way")
+            if answers["near_signals"] == YES or ss.known(again) and gap < need[0]:
                 add(front, front + need[0], f"LTA asks for {need[0]:.0f} m", 1)
             else:
                 for i, v in enumerate(need if len(need) > 1 else by_right[-1:]):
@@ -128,11 +119,11 @@ def marks(r, answers, R, lane=False):
     if answers["too_short"] != NO and ss.known(r.room_m):
         places, want = ss.fits(r.room_m, R), ss.asked(ss.busier(r)[0], R); bay = r.stop_form == "bay"; start = front - (taper if bay else 0.0) - r.room_m
         if r.room_m >= 1:                                               # some bays only narrow and widen again
-            add(start, start + r.room_m, f"{ss.number(r.room_m)} m {'straight' if bay else 'outline'}, room for {ss.some(places, 'bus')}")
+            add(start, start + r.room_m, f"{ss.length(r.room_m)} m {'straight' if bay else 'outline'}, room for {ss.some(places, 'bus')}")
         if bay and want > places:
-            two = [R["length_for_2"], R[f"length_for_{want - 2}"]] if want > 3 else []              # from 4 buses on LTA asks for two bays, the first for 2 buses
-            more = ((sum(two) or R[f"length_for_{want}"]) - r.room_m) / 2                          # as much more before as after: the figure says nothing about the place
-            add(start - more, start + r.room_m + more, f"LTA asks for 2 bays, {two[0]:.0f} m + {two[1]:.0f} m" if two else f"LTA asks for {R[f'length_for_{want}']:.0f} m, for {want} buses", 1)
+            total = R["length_for_2"] + R["bay_gap"] + R[f"length_for_{want - 2}"] if want > 3 else R[f"length_for_{want}"]      # from 4 buses on LTA asks for two bays, the first for 2 buses
+            more = (total - r.room_m) / 2                                                       # as much more before as after: the figure says nothing about the place
+            add(start - more, start + r.room_m + more, f"LTA's length for {want} buses, {total:.0f} m, place not decided", 1)
     return out
 
 
@@ -143,7 +134,7 @@ def list_line(r, row, problem, R):
     if problem == "no_help_out":
         return ss.capital(many)
     if problem == "near_signals":
-        gap = f"{ss.number(r.junction_gap_m)} m to the signals" if r.junction_gap_m >= 0 else f"{ss.capital(past(r))} {ss.number(-r.junction_gap_m)} m past the stop line"
+        gap = f"{ss.capital(past(r))} about at the stop line" if abs(r.junction_gap_m) < 1.5 else f"{ss.capital(ss.before(r.junction_gap_m, row.design_distance_m))} to the signals" if r.junction_gap_m >= 0 else f"{ss.capital(past(r))} {ss.metres(r.junction_gap_m)} m past the stop line"
         turn = f"{ss.buses(ss.right_buses(r))} turn right" if ss.right_buses(r) > 0 else "no bus turns right in the peaks"
         return f"{gap}, LTA asks for {row.design_distance_m:.0f} m; {turn}"
     if problem == "too_short":
@@ -178,8 +169,8 @@ def dates(summary):
             "speeds": one("stop_demand.csv", r"weekday mornings, (.+)$"), "mornings": one("stop_demand.csv", r"speeds of (\d+) weekday mornings"), "map": one("stop_layout.csv", r"OpenStreetMap extract of (.+)$")}
 
 
-def build(t, joined, R, advice, checks, visits, current, plans):
-    """-> (index, {file: cards}). ``t``: stop_screen.csv; ``joined``: its input rows; ``visits``: outputs/stop_visits.json; ``plans``: {stop: drawing}."""
+def build(t, joined, R, advice, checks, visits, current):
+    """-> (index, {file: cards}). ``t``: stop_screen.csv; ``joined``: its input rows; ``visits``: outputs/stop_visits.json."""
     t = t.astype(object).where(t.notna(), ""); by = joined.set_index("stop", drop=False); reasons = sorted(set(t.left_out) - {""}); roads = sorted(set(t.road_name)); road = {v: i for i, v in enumerate(roads)}
     on_site = defaultdict(list); [on_site[v["stop"]].append({k: v[k] for k in v if k != "stop"}) for v in visits["by_visit"]]
     stops, cards = [], defaultdict(dict); names = [*advice, "All measures"]
@@ -190,20 +181,16 @@ def build(t, joined, R, advice, checks, visits, current, plans):
                       "".join(LETTER[a] for a in answers.values()) if judged else reasons.index(row.left_out), flags])
         if not judged:
             continue
-        todo = sv.split_checks(row.check_on_site); lane = answers["no_help_out"] == YES and ss.known(r.exit_taper_m) and lane_paint(plans.get(row.stop), r.front_m - r.exit_taper_m, r.front_m)
-        card = {"why": [(getattr(row, f"{p}_why") or why_no(r, p, R)) + (LANE_SEEN if lane and p == "no_help_out" else "") for p in ss.PROBLEMS], "head": row.heading, "kind": row.stop_kind, "services": int(row.services), "am": row.buses_am_per_h, "pm": row.buses_pm_per_h,
-                "lanes": None if row.lanes == "" else int(row.lanes), "limit": None if row.speed_limit_kmh == "" else int(row.speed_limit_kmh), "marks": marks(r, answers, R, lane),
+        todo = sv.split_checks(row.check_on_site)
+        card = {"why": [getattr(row, f"{p}_why") or why_no(r, p, R) for p in ss.PROBLEMS], "head": row.heading, "kind": row.stop_kind, "services": int(row.services), "am": row.buses_am_per_h, "pm": row.buses_pm_per_h,
+                "lanes": None if row.lanes == "" else int(row.lanes), "limit": None if row.speed_limit_kmh == "" else int(row.speed_limit_kmh), "marks": marks(r, answers, R),
                 "sure": SURE[row.too_short_sure] if answers["too_short"] == ESTIMATE else "", "doubts": row.why_not_sure, "seen": row.also_seen, "measures": measures(row, advice),
-                "not": split_named(row.not_suggested, names) if row.not_suggested else [], "checks": [[sv.check_id(v, checks), v] for v in todo], "visits": on_site.get(row.stop, [])}
+                "not": split_named(row.not_suggested, names) if row.not_suggested else [], "checks": [[sv.check_id(v, checks), v] for v in todo], "time": row.visit, "visits": on_site.get(row.stop, [])}
         cards[file_of(row.stop)][row.stop] = {k: v for k, v in card.items() if v not in ("", [], None)}
     index = {"made_by": "python src/stop_page.py", "screen": current, "columns": sv.COLUMNS, "problems": [[p, ss.capital(title), MEANS[p], ORDER[p]] for p, title in ss.PROBLEMS.items()], "start_with": R["start_with"],
              "sure": {SURE[k]: [k, v] for k, v in SURE_MEANS.items()}, "against": {m: f"{v[0]}." for m, v in advice.items()}, "checks": {k: [c["question"], c["measure"]] for k, c in checks.items()},
              "left_out": reasons, "areas": areas(), "roads": roads, "stops": stops}
     return index, dict(cards)
-
-
-def read_plans(folder=DOCS / "plans"):
-    return {stop: r for f in sorted(folder.glob("[0-9][0-9][0-9].json")) for stop, r in json.loads(f.read_text(encoding="utf-8"))["stops"].items()}
 
 
 def small(data):
@@ -252,7 +239,7 @@ $buttons
 <div class="find"><label for="find">Stop code, name or road</label><input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="52361 or Toa Payoh"></div>
 <fieldset id="filters"><legend>Show only</legend>
 <label class="tick"><input type="checkbox" id="many"> <span>more than $many buses an hour</span></label>
-<label class="tick"><input type="checkbox" id="clear"> <span>clear data</span></label></fieldset>
+<label class="tick"><input type="checkbox" id="clear"> <span>no known doubt in the data</span></label></fieldset>
 </form>
 <div class="work">
 <section class="map" aria-label="Map">
@@ -276,6 +263,7 @@ $buttons
 <ul>
 <li>Nobody has compared the drawings with the street. $visited</li>
 <li>Buses are scheduled, not counted. How long buses wait to pull out is not known, and how often a stop is full is an estimate.</li>
+<li>Distances come from drawings and can be off by 10 m, so they are given in whole metres.</li>
 <li>Evening traffic, temporary stops and road works are not covered. Check LTA's notices before a visit.</li>
 <li>LTA's distances are for new stops. An old stop that misses them is not unsafe for that reason.</li>
 <li>The room for buses is the weakest reading: only $hub of $hubs stops on a list of long stops came out as long.</li>
@@ -310,7 +298,7 @@ def main(argv=None):
     R = ss.load_rules(); load = lambda name: json.loads((OUT / name).read_text(encoding="utf-8")); t = ss.read(OUT / "stop_screen.csv"); summary, visits = load("stop_screen_summary.json"), load("stop_visits.json")
     if summary["result_sha256"] != ss.sha(OUT / "stop_screen.csv"):
         raise SystemExit("stop_screen_summary.json belongs to another stop_screen.csv: run src/stop_screen.py first")
-    index, cards = build(t, ss.join_tables(), R, ss.load_measures(), sv.load_checks(), visits, summary["result_sha256"][:12], read_plans()); index = small(index); files = {f: small({"stops": v}) for f, v in sorted(cards.items())}
+    index, cards = build(t, ss.join_tables(), R, ss.load_measures(), sv.load_checks(), visits, summary["result_sha256"][:12]); index = small(index); files = {f: small({"stops": v}) for f, v in sorted(cards.items())}
     for f in (docs / "cards").glob("*.json"):
         if f.name not in files:
             f.unlink()

@@ -1,0 +1,4987 @@
+stop,exit_paint,exit_paint_from_m,lane_paint
+01012,,,yes
+01013,,,yes
+01019,,,yes
+01029,,,yes
+01039,,,yes
+01059,,,yes
+01112,,,yes
+01113,,,yes
+01119,,,yes
+01121,,,yes
+01129,,,yes
+01139,,,yes
+01211,,,yes
+01219,,,yes
+01229,,,yes
+01231,,,no
+01239,,,no
+01311,a yellow box; bus lane paint,-40.0,yes
+01319,a yellow box; bus lane paint,-29.0,yes
+01329,bus lane paint,-34.0,yes
+01339,,,yes
+01341,,,no
+01349,,,no
+01411,,,no
+01419,,,no
+01421,,,no
+01429,,,no
+01511,,,no
+01519,,,no
+01521,,,no
+01529,,,no
+01541,,,no
+01549,a yellow box,-19.0,no
+01559,a yellow box,-21.0,no
+01611,,,no
+01619,,,no
+01621,,,no
+01629,a yellow box,-7.0,no
+01631,,,no
+01639,,,no
+02029,bus lane paint,-66.0,yes
+02049,,,yes
+02051,a yellow box; bus lane paint,-30.0,yes
+02061,a yellow box; bus lane paint,-34.0,yes
+02089,,,yes
+02099,,,no
+02101,bus lane paint,-31.0,yes
+02111,a yellow box,-22.0,no
+02119,,,no
+02141,,,no
+02149,,,no
+02151,,,no
+02159,,,no
+02161,,,no
+02169,a yellow box,-42.0,no
+02171,,,no
+02181,,,no
+03011,,,yes
+03019,,,yes
+03021,,,yes
+03031,,,yes
+03041,,,no
+03059,,,yes
+03071,,,yes
+03111,,,yes
+03129,,,yes
+03151,,,yes
+03217,,,no
+03218,,,no
+03222,,,yes
+03223,,,yes
+03241,,,yes
+03331,,,no
+03339,,,no
+03341,,,no
+03349,,,no
+03361,,,no
+03369,,,no
+03371,,,no
+03381,,,no
+03391,,,no
+03411,,,no
+03419,,,no
+03501,,,no
+03509,,,no
+03511,,,no
+03519,,,no
+03529,,,no
+03539,,,no
+03549,,,no
+03579,,,no
+04019,,,yes
+04029,,,yes
+04111,,,yes
+04121,,,yes
+04142,,,yes
+04143,,,yes
+04149,,,yes
+04151,,,yes
+04159,,,yes
+04167,,,yes
+04168,,,yes
+04179,,,yes
+04211,a yellow box,7.0,no
+04219,a yellow box,-25.0,no
+04222,a yellow box; bus lane paint,-15.0,yes
+04223,,,yes
+04229,,,yes
+04239,,,yes
+04249,,,yes
+04251,,,no
+04311,,,no
+04321,a yellow box,-25.0,no
+04329,,,no
+04331,a yellow box,-29.0,no
+04339,a yellow box,-18.0,no
+05012,,,yes
+05013,,,yes
+05019,,,yes
+05022,,,yes
+05023,,,yes
+05029,,,yes
+05039,,,yes
+05049,,,yes
+05059,,,yes
+05069,,,yes
+05129,a yellow box,-23.0,no
+05131,,,yes
+05189,,,yes
+05199,,,yes
+05239,,,no
+05241,,,no
+05259,,,no
+05269,,,no
+05271,,,no
+05319,a yellow box,-26.0,no
+05411,,,no
+05419,,,no
+05421,,,no
+05429,,,no
+05431,,,no
+05519,a yellow box,-18.0,no
+05521,a yellow box,7.0,no
+05539,,,no
+05629,,,no
+05631,a yellow box,-17.0,no
+05641,,,no
+05649,,,no
+05651,,,no
+06011,,,no
+06029,a yellow box,-13.0,no
+06031,,,no
+06039,,,no
+06049,,,no
+06051,,,no
+06069,,,yes
+06071,,,yes
+06081,,,yes
+06129,,,yes
+06131,,,yes
+06141,,,no
+06149,,,no
+06151,,,no
+06159,,,no
+06161,,,no
+06169,,,no
+06171,,,no
+06189,,,no
+07011,,,yes
+07021,,,yes
+07031,,,no
+07111,,,yes
+07211,,,yes
+07221,,,yes
+07231,,,no
+07241,,,no
+07249,,,no
+07319,,,yes
+07329,,,no
+07331,,,no
+07351,,,no
+07359,,,no
+07361,,,no
+07369,,,no
+07371,a yellow box,-22.0,no
+07379,a yellow box,-19.0,no
+07419,,,yes
+07517,,,yes
+07518,,,yes
+07529,,,yes
+07531,a yellow box; bus lane paint,-35.0,yes
+07539,a yellow box; bus lane paint,-28.0,yes
+07561,,,no
+07569,,,no
+07571,,,no
+07589,a yellow box,-40.0,no
+08011,,,no
+08019,,,no
+08031,,,no
+08041,,,yes
+08057,,,yes
+08058,,,yes
+08069,,,yes
+08079,,,yes
+08111,,,yes
+08121,,,yes
+08137,,,yes
+08138,,,yes
+09011,a yellow box,-24.0,no
+09022,,,yes
+09023,,,no
+09037,,,yes
+09038,,,yes
+09047,,,yes
+09048,,,no
+09059,,,yes
+09111,,,yes
+09121,bus lane paint,-23.0,yes
+09131,,,no
+09141,,,no
+09149,a yellow box,-14.0,no
+09159,,,no
+09169,,,yes
+09179,,,yes
+09191,,,no
+09212,a yellow box,-67.0,no
+09213,,,no
+09219,a yellow box,-17.0,no
+10011,a yellow box; bus lane paint,-29.0,yes
+10017,a yellow box; bus lane paint,-18.0,yes
+10018,a yellow box; bus lane paint,-41.0,yes
+10021,,,no
+10041,,,yes
+10049,,,yes
+10051,,,no
+10059,,,no
+10061,a yellow box,-11.0,no
+10069,,,no
+10071,a yellow box,-20.0,no
+10079,a yellow box,-19.0,no
+10081,a yellow box; bus lane paint,-41.0,yes
+10089,,,yes
+10091,bus lane paint,-29.0,yes
+10099,,,yes
+10101,,,yes
+10109,a yellow box; bus lane paint,-23.0,yes
+10111,bus lane paint,-35.0,yes
+10119,bus lane paint,-30.0,yes
+10121,,,no
+10129,,,no
+10131,a yellow box; bus lane paint,-39.0,yes
+10139,bus lane paint,-25.0,yes
+10141,a yellow box,-14.0,no
+10149,,,no
+10151,a yellow box,-37.0,no
+10161,,,no
+10169,,,no
+10171,a yellow box,-18.0,no
+10179,,,no
+10181,,,no
+10189,,,no
+10191,,,no
+10199,,,no
+10201,a yellow box,-16.0,no
+10209,a yellow box,-15.0,no
+10211,,,no
+10219,,,yes
+10221,,,no
+10229,,,no
+10231,a yellow box,-10.0,no
+10239,,,no
+10241,a give-way box; a yellow box,-22.0,no
+10249,a give-way box,-22.0,no
+10261,a give-way box,7.0,no
+10269,a give-way box,-25.0,no
+10271,a give-way box,-24.0,no
+10279,a give-way box,-24.0,no
+10281,bus lane paint,-29.0,yes
+10287,,,yes
+10289,bus lane paint,-24.0,yes
+10291,bus lane paint,-28.0,yes
+10299,bus lane paint,-35.0,yes
+10321,a yellow box,-29.0,no
+10329,,,no
+10331,a yellow box,-23.0,no
+10339,a yellow box,-13.0,no
+10341,,,no
+10349,,,no
+10351,,,no
+10359,,,no
+10361,,,no
+10369,,,no
+10371,,,no
+10379,,,no
+10381,,,no
+10389,a yellow box,-27.0,no
+10391,,,no
+10399,,,no
+10401,,,no
+10409,,,no
+10411,,,no
+10419,,,no
+10421,,,no
+10429,,,no
+10431,,,no
+10439,,,no
+10441,,,no
+10449,,,no
+10451,,,no
+10459,,,no
+10461,,,no
+10469,,,no
+10471,,,no
+10479,,,no
+10481,,,no
+10489,bus lane paint,-17.0,yes
+10501,,,no
+10519,,,no
+10599,,,no
+10651,,,no
+10659,,,no
+11001,,,no
+11009,,,no
+11019,bus lane paint,-36.0,yes
+11021,bus lane paint,-38.0,yes
+11029,bus lane paint,-39.0,yes
+11031,bus lane paint,-20.0,yes
+11039,,,no
+11041,,,no
+11049,,,yes
+11051,a yellow box,-14.0,no
+11059,,,no
+11061,,,no
+11069,a yellow box,-16.0,no
+11071,a yellow box,-18.0,no
+11079,,,no
+11081,,,no
+11089,,,no
+11091,,,no
+11099,a yellow box,-16.0,no
+11101,a yellow box,-11.0,no
+11109,a yellow box,-12.0,no
+11111,a yellow box,-8.0,no
+11119,a yellow box,-8.0,no
+11131,,,no
+11139,a yellow box,-15.0,no
+11141,,,no
+11149,,,no
+11151,,,no
+11159,,,no
+11161,bus lane paint,-39.0,yes
+11169,a yellow box; bus lane paint,-34.0,yes
+11171,a yellow box; bus lane paint,-22.0,yes
+11179,a yellow box; bus lane paint,-25.0,yes
+11181,bus lane paint,-30.0,yes
+11189,a yellow box; bus lane paint,-27.0,yes
+11191,a yellow box; bus lane paint,-24.0,yes
+11199,a yellow box; bus lane paint,-29.0,yes
+11201,a yellow box,0.0,no
+11209,,,no
+11211,,,no
+11219,,,no
+11221,,,no
+11229,,,no
+11231,,,no
+11239,,,no
+11259,a yellow box,-7.0,no
+11261,a yellow box,-33.0,no
+11269,a yellow box,-37.0,no
+11271,,,no
+11279,,,no
+11281,a yellow box,-9.0,no
+11289,,,no
+11291,a yellow box,-42.0,no
+11299,a yellow box,-22.0,no
+11301,,,no
+11309,,,no
+11311,,,no
+11319,,,no
+11321,,,no
+11329,,,no
+11331,,,no
+11339,,,no
+11341,,,no
+11349,,,no
+11351,,,no
+11359,,,no
+11361,a yellow box,-18.0,no
+11369,a yellow box,-17.0,no
+11381,,,no
+11389,,,no
+11401,,,no
+11409,a yellow box; bus lane paint,-21.0,no
+11419,,,no
+11429,,,no
+11439,,,no
+11441,,,no
+11449,,,no
+11451,,,no
+11459,,,no
+11469,,,no
+11471,,,no
+11481,,,no
+11489,,,no
+11491,,,no
+11499,,,no
+11511,a yellow box; bus lane paint,-29.0,yes
+11519,a yellow box; bus lane paint,-32.0,yes
+11521,,,no
+11529,,,no
+11531,,,no
+11539,,,no
+11541,,,no
+11551,,,no
+11561,,,no
+11579,,,no
+11589,,,no
+11599,,,no
+11609,,,no
+12021,,,no
+12029,,,no
+12031,,,no
+12039,,,no
+12041,,,no
+12049,a yellow box,-22.0,no
+12051,a yellow box,-9.0,no
+12059,,,no
+12061,a yellow box; bus lane paint,-20.0,yes
+12069,a yellow box; bus lane paint,-28.0,yes
+12071,bus lane paint,-18.0,yes
+12079,a yellow box; bus lane paint,-19.0,yes
+12081,,,yes
+12089,,,yes
+12091,a yellow box; bus lane paint,-21.0,yes
+12099,a yellow box; bus lane paint,-21.0,yes
+12101,a yellow box; bus lane paint,-20.0,yes
+12109,a yellow box; bus lane paint,-18.0,yes
+12111,a yellow box,-24.0,no
+12119,a yellow box,-19.0,no
+12121,,,no
+12129,a yellow box,-27.0,no
+12131,,,no
+12139,,,no
+12149,,,no
+12151,,,no
+12169,,,no
+12179,,,no
+12189,,,no
+12199,,,no
+12201,a yellow box,-16.0,no
+12209,a yellow box,-19.0,no
+12211,,,no
+13011,a yellow box,-30.0,no
+13019,,,no
+13021,,,no
+13029,,,no
+13031,,,no
+13039,,,no
+13041,a yellow box,-30.0,no
+13049,,,no
+13051,,,no
+13059,a yellow box,-21.0,no
+13062,,,no
+13063,,,no
+13069,,,no
+13071,,,no
+13079,,,no
+13081,a yellow box,-15.0,no
+13089,a yellow box,-35.0,no
+13091,,,no
+13099,,,no
+13101,,,no
+13109,,,no
+13119,,,no
+13121,,,yes
+13141,,,no
+13159,,,no
+13169,,,no
+13171,,,no
+13179,,,no
+13181,,,no
+13189,,,no
+13191,a yellow box,-19.0,no
+13199,a yellow box,-39.0,no
+13201,,,no
+13209,,,no
+14011,,,no
+14019,,,no
+14021,,,no
+14029,,,no
+14031,a yellow box,-18.0,no
+14039,a yellow box,-18.0,no
+14041,,,no
+14049,,,no
+14051,,,no
+14059,,,no
+14061,,,no
+14069,,,no
+14071,,,no
+14081,,,no
+14089,,,no
+14101,,,no
+14109,a yellow box,-19.0,no
+14119,a yellow box; bus lane paint,-20.0,yes
+14121,bus lane paint,3.0,no
+14129,bus lane paint,-29.0,yes
+14131,a yellow box; bus lane paint,-20.0,yes
+14139,bus lane paint,-54.0,yes
+14141,,,yes
+14151,bus lane paint,-20.0,yes
+14159,,,no
+14161,,,no
+14169,a yellow box; bus lane paint,-21.0,yes
+14171,,,no
+14179,bus lane paint,-20.0,yes
+14189,bus lane paint,7.0,no
+14191,,,no
+14199,,,no
+14201,,,no
+14209,,,no
+14211,,,no
+14219,,,no
+14221,,,no
+14229,a yellow box,-13.0,no
+14231,,,no
+14239,a yellow box,-33.0,no
+14241,a yellow box,-27.0,no
+14249,,,no
+14259,,,no
+14269,,,no
+14271,,,no
+14279,a yellow box,-21.0,no
+14281,,,no
+14291,,,no
+14299,,,no
+14309,,,no
+14319,,,no
+14329,,,no
+14331,,,no
+14339,,,no
+14341,,,no
+14349,,,no
+14351,,,no
+14359,,,no
+14369,,,no
+14379,,,no
+14381,,,no
+14389,,,no
+14391,,,no
+14399,a yellow box,-22.0,no
+14471,,,no
+14489,,,no
+14491,,,no
+14499,,,no
+14501,,,no
+14509,,,no
+14521,,,no
+14529,,,no
+15041,a yellow box,-22.0,no
+15049,a yellow box,-22.0,no
+15059,,,no
+15071,,,no
+15079,,,no
+15091,,,no
+15099,,,no
+15101,,,no
+15109,,,no
+15111,,,no
+15119,,,no
+15121,,,no
+15129,,,no
+15131,,,no
+15139,a yellow box,-19.0,no
+15141,,,no
+15149,a yellow box,-12.0,no
+15151,a yellow box,-17.0,no
+15159,a yellow box,-14.0,no
+15161,a yellow box,-7.0,no
+15169,,,no
+15181,,,no
+15189,,,no
+15191,,,no
+15199,,,no
+15201,,,no
+15209,,,no
+15211,a yellow box,-18.0,no
+15219,,,no
+15221,a yellow box,-4.0,no
+15229,,,no
+16011,,,no
+16019,,,no
+16029,,,no
+16031,,,no
+16039,,,no
+16041,,,no
+16049,,,no
+16051,,,no
+16059,,,no
+16061,,,no
+16069,,,no
+16071,,,no
+16079,,,no
+16081,,,no
+16089,,,no
+16091,,,no
+16099,,,no
+16101,,,no
+16109,,,no
+16111,,,no
+16119,,,no
+16121,,,no
+16131,a yellow box,-26.0,no
+16139,a yellow box,-22.0,no
+16141,,,no
+16149,,,no
+16151,a yellow box,-18.0,no
+16159,,,no
+16161,,,no
+16169,,,no
+16171,,,no
+16179,,,no
+16181,,,no
+16191,,,no
+16199,,,no
+16201,,,no
+16209,,,no
+16211,,,no
+16219,,,no
+16221,a yellow box,-19.0,no
+16229,,,no
+16231,,,no
+16239,,,no
+16241,,,no
+16249,,,no
+16891,,,no
+16991,,,no
+17011,,,no
+17019,,,no
+17021,,,no
+17029,,,no
+17031,,,no
+17039,a yellow box,-27.0,no
+17041,a yellow box,-27.0,no
+17049,a yellow box,-18.0,no
+17051,a give-way box,-16.0,no
+17059,a yellow box,-21.0,no
+17061,,,no
+17069,,,no
+17071,,,no
+17079,a yellow box,-26.0,no
+17081,,,no
+17089,,,no
+17091,a yellow box; bus lane paint,-35.0,yes
+17099,a yellow box; bus lane paint,-19.0,yes
+17101,a yellow box; bus lane paint,-94.0,yes
+17109,a yellow box; bus lane paint,-25.0,yes
+17111,a yellow box; bus lane paint,-33.0,yes
+17119,a yellow box; bus lane paint,-23.0,yes
+17121,,,no
+17129,,,no
+17131,,,no
+17139,,,no
+17141,,,no
+17149,,,no
+17151,,,yes
+17159,,,yes
+17161,a yellow box; bus lane paint,-18.0,yes
+17169,a yellow box; bus lane paint,-20.0,yes
+17171,,,yes
+17179,a yellow box; bus lane paint,-19.0,yes
+17181,,,yes
+17189,a yellow box; bus lane paint,-24.0,yes
+17191,,,no
+17201,,,no
+17211,,,no
+17219,,,no
+17221,,,no
+17229,,,no
+17239,a yellow box,-24.0,no
+17241,,,no
+17249,,,no
+17251,,,no
+17259,a yellow box,-19.0,no
+17269,,,no
+17279,,,no
+17289,,,no
+17291,,,no
+17299,,,no
+17301,,,no
+17309,,,no
+17311,,,no
+17319,,,no
+17321,,,no
+17329,,,no
+17331,,,no
+17339,a yellow box,-26.0,no
+17351,,,no
+17359,a yellow box,-20.0,no
+17361,a yellow box,-20.0,no
+17369,,,no
+17371,,,no
+17379,a yellow box,-18.0,no
+17381,,,no
+17389,,,no
+18011,a yellow box; bus lane paint,-32.0,yes
+18019,bus lane paint,-30.0,yes
+18021,,,no
+18029,,,no
+18041,a yellow box,-22.0,no
+18049,,,no
+18051,a yellow box,-11.0,no
+18059,,,no
+18061,,,no
+18069,,,no
+18071,,,no
+18079,a yellow box,-27.0,no
+18081,,,no
+18089,,,no
+18099,,,no
+18101,a yellow box,-19.0,no
+18109,,,no
+18111,,,no
+18119,a yellow box,-18.0,no
+18121,a yellow box,-16.0,no
+18129,a yellow box,-15.0,no
+18131,,,no
+18141,a yellow box,-21.0,no
+18149,,,no
+18151,a yellow box,-15.0,no
+18159,a yellow box,-13.0,no
+18171,,,no
+18179,,,no
+18181,,,no
+18189,,,no
+18199,bus lane paint,-19.0,yes
+18201,,,no
+18211,,,no
+18221,,,no
+18239,,,no
+18241,,,no
+18249,,,no
+18251,,,no
+18261,,,no
+18271,,,no
+18279,,,no
+18281,,,no
+18289,,,no
+18301,,,no
+18309,,,no
+18311,,,no
+18319,,,no
+18321,,,no
+18329,,,no
+18331,a yellow box; bus lane paint,-23.0,no
+18339,a yellow box; bus lane paint,-17.0,no
+19011,bus lane paint,-37.0,yes
+19019,a yellow box; bus lane paint,-71.0,yes
+19021,bus lane paint,-37.0,yes
+19029,a yellow box; bus lane paint,-30.0,yes
+19031,bus lane paint,-17.0,yes
+19039,bus lane paint,-17.0,yes
+19041,a yellow box; bus lane paint,-42.0,yes
+19049,a yellow box; bus lane paint,-20.0,yes
+19051,a yellow box,-35.0,no
+19059,a yellow box,-15.0,no
+19061,a give-way box,-18.0,no
+19069,a yellow box,-17.0,no
+19071,a yellow box,-20.0,no
+19079,a yellow box,-17.0,no
+19081,a yellow box,-24.0,no
+19089,a yellow box,-14.0,no
+19091,,,no
+19099,,,no
+20011,,,no
+20019,,,no
+20021,,,no
+20029,,,no
+20031,,,no
+20039,,,no
+20051,,,no
+20059,,,no
+20061,,,no
+20069,a yellow box,-28.0,no
+20081,,,no
+20089,,,no
+20101,a yellow box; bus lane paint,-20.0,yes
+20109,a yellow box,-20.0,no
+20121,a yellow box,-19.0,no
+20129,a yellow box,-19.0,no
+20131,a yellow box,-19.0,no
+20139,a yellow box,-18.0,no
+20141,a yellow box,-17.0,no
+20149,a yellow box,-18.0,no
+20151,a yellow box,-18.0,no
+20159,,,no
+20161,,,no
+20169,,,no
+20171,,,no
+20179,,,no
+20181,,,no
+20189,,,no
+20191,,,no
+20199,,,no
+20211,,,no
+20219,,,no
+20231,,,no
+20239,,,no
+20241,,,no
+20249,,,no
+20251,a yellow box,-17.0,no
+20259,a yellow box,-26.0,no
+20261,a yellow box,-28.0,no
+20269,a yellow box,-17.0,no
+20271,,,no
+20281,a yellow box,-18.0,no
+20289,a yellow box,-19.0,no
+20291,a yellow box,-30.0,no
+20299,a yellow box,-25.0,no
+20309,,,no
+20319,,,no
+20329,,,no
+20331,,,no
+20341,,,no
+21011,,,no
+21019,,,no
+21021,,,no
+21029,,,no
+21041,,,no
+21049,a yellow box,-33.0,no
+21051,,,no
+21059,,,no
+21069,,,no
+21071,,,no
+21079,,,no
+21089,,,no
+21109,,,no
+21111,,,no
+21119,,,no
+21121,,,no
+21129,,,no
+21131,,,no
+21139,,,no
+21141,,,no
+21149,,,no
+21151,,,no
+21159,,,no
+21161,,,no
+21169,,,no
+21171,a yellow box,-16.0,no
+21179,a yellow box,-20.0,no
+21181,,,no
+21189,,,no
+21191,,,no
+21199,,,no
+21201,a yellow box,-19.0,no
+21209,,,no
+21211,,,no
+21219,,,no
+21229,,,no
+21231,,,no
+21239,,,no
+21241,,,no
+21249,,,no
+21251,,,no
+21259,,,no
+21261,,,no
+21271,,,no
+21279,,,no
+21291,,,no
+21299,a yellow box,-18.0,no
+21301,,,no
+21309,,,no
+21311,,,no
+21319,a yellow box,-18.0,no
+21321,a yellow box,-15.0,no
+21329,a yellow box,-20.0,no
+21331,a yellow box,-17.0,no
+21339,,,no
+21341,a yellow box,-16.0,no
+21349,,,no
+21351,a yellow box,-17.0,no
+21359,,,no
+21361,a yellow box,-17.0,no
+21369,a yellow box,-19.0,no
+21371,a yellow box,-19.0,no
+21379,a yellow box,-15.0,no
+21381,,,no
+21389,,,no
+21391,,,no
+21399,,,no
+21409,,,no
+21411,,,no
+21419,,,no
+21421,,,no
+21429,a yellow box,-9.0,no
+21431,,,no
+21439,,,no
+21441,,,no
+21449,,,no
+21451,,,no
+21459,,,no
+21461,,,no
+21469,,,no
+21471,,,no
+21479,,,no
+21481,,,no
+21489,,,no
+21491,,,no
+21499,,,no
+21501,,,no
+21509,,,no
+21519,,,no
+21521,,,no
+21531,,,no
+21539,,,no
+21541,,,no
+21549,,,no
+21551,,,no
+21559,a yellow box,-12.0,no
+21561,,,no
+21569,,,no
+21571,,,no
+21579,a yellow box,-20.0,no
+21581,,,no
+21589,a yellow box,-23.0,no
+21591,,,no
+21599,,,no
+21601,,,no
+21609,,,no
+21611,a yellow box,-23.0,no
+21619,,,no
+21621,,,no
+21629,,,no
+21631,,,no
+21639,,,no
+21641,,,no
+21649,,,no
+21651,,,no
+21659,,,no
+21661,,,no
+21669,,,no
+21671,,,no
+21679,,,no
+21681,,,no
+21689,,,no
+21691,a yellow box,-16.0,no
+21699,,,no
+21711,a yellow box,-16.0,no
+21719,,,no
+21721,,,no
+21729,,,no
+21751,,,no
+21759,,,no
+21761,,,no
+21769,,,no
+21771,,,no
+21779,,,no
+22011,,,no
+22019,,,no
+22021,,,no
+22029,,,no
+22031,a yellow box,-17.0,no
+22039,,,no
+22041,,,no
+22049,,,no
+22051,,,no
+22059,,,no
+22061,,,no
+22069,,,no
+22071,,,no
+22079,,,no
+22081,,,no
+22089,,,no
+22091,,,no
+22099,,,no
+22141,,,no
+22149,,,no
+22151,a yellow box,-19.0,no
+22159,,,no
+22161,a yellow box,-19.0,no
+22169,a yellow box,-18.0,no
+22171,a yellow box,-20.0,no
+22179,a yellow box,-11.0,no
+22181,a yellow box,-29.0,no
+22189,a yellow box,-16.0,no
+22191,,,no
+22199,,,no
+22219,,,no
+22221,,,no
+22229,,,no
+22231,,,no
+22239,,,no
+22241,,,no
+22249,,,no
+22251,,,no
+22259,,,no
+22271,,,no
+22281,,,no
+22289,,,no
+22299,,,no
+22309,,,no
+22319,,,no
+22329,,,no
+22331,,,no
+22341,,,no
+22349,,,no
+22351,,,no
+22361,a yellow box,-22.0,no
+22369,a yellow box,-13.0,no
+22391,,,no
+22399,,,no
+22401,,,no
+22409,a yellow box,-16.0,no
+22411,a yellow box,-38.0,no
+22419,,,no
+22421,,,no
+22429,,,no
+22431,,,no
+22439,,,no
+22441,,,no
+22449,,,no
+22451,a yellow box,-20.0,no
+22459,a yellow box,-16.0,no
+22461,a yellow box,-18.0,no
+22469,a yellow box,-20.0,no
+22471,a yellow box,-20.0,no
+22479,,,no
+22481,,,no
+22489,,,no
+22491,,,yes
+22499,,,no
+22501,,,no
+22509,,,no
+22511,,,no
+22519,,,no
+22521,a yellow box,-23.0,no
+22529,a yellow box,-15.0,no
+22531,,,no
+22539,,,no
+22541,,,no
+22549,a yellow box,-17.0,no
+22551,,,no
+22559,,,no
+22561,,,no
+22569,,,no
+22591,a yellow box,-12.0,no
+22599,,,no
+23011,,,no
+23019,,,no
+23021,,,no
+23029,,,no
+23031,,,no
+23039,,,no
+23041,,,no
+23049,,,no
+23051,,,no
+23059,,,no
+23061,,,no
+23069,,,no
+23071,,,no
+23079,,,no
+23081,,,no
+23089,a yellow box,-25.0,no
+23091,,,no
+23099,,,no
+23101,,,no
+23109,,,no
+23111,,,no
+23119,,,no
+23121,,,no
+23131,,,no
+23139,,,no
+23141,,,no
+23149,,,no
+23151,,,no
+23159,,,no
+23161,,,no
+23169,,,no
+23171,,,no
+23179,,,no
+23181,,,no
+23189,,,no
+23191,,,no
+23199,,,no
+23201,,,no
+23209,,,no
+23211,,,no
+23219,,,no
+23221,,,no
+23229,a yellow box,-22.0,no
+23231,,,no
+23239,,,no
+23241,,,no
+23249,,,no
+23251,,,no
+23259,,,no
+23261,a yellow box,-14.0,no
+23269,,,no
+23279,a yellow box,-16.0,no
+23281,,,no
+23291,,,no
+23301,,,no
+23311,,,no
+23321,,,no
+23331,,,no
+23341,,,no
+23349,,,no
+23351,,,no
+23359,a yellow box,-19.0,no
+23361,a yellow box,-19.0,no
+23369,,,no
+23371,a yellow box,-14.0,no
+23379,,,no
+23389,,,no
+23399,,,no
+23409,,,no
+23419,,,no
+23429,,,no
+23439,,,no
+23441,a yellow box,-18.0,no
+23449,,,no
+23451,,,no
+23461,,,no
+23469,,,no
+23471,,,no
+23479,,,no
+23481,,,no
+23489,a yellow box,-18.0,no
+23491,a yellow box,-17.0,no
+23499,a yellow box,-16.0,no
+23501,,,no
+23509,,,no
+23519,,,no
+24011,,,no
+24019,,,no
+24021,,,no
+24029,,,no
+24041,,,no
+24049,,,no
+24089,,,no
+24129,,,no
+24139,,,no
+24149,,,no
+24159,,,no
+24169,,,no
+24179,,,no
+24189,,,no
+24199,,,no
+24209,,,no
+24219,,,no
+24229,,,no
+24239,,,no
+24249,,,no
+24259,,,no
+24269,,,no
+24279,,,no
+24289,,,no
+24299,,,no
+24301,,,no
+24331,,,no
+24339,,,no
+24341,,,no
+24349,,,no
+24351,,,no
+24359,,,no
+24369,,,no
+24379,,,no
+24381,,,no
+24389,,,no
+24391,,,no
+24401,,,no
+24411,,,no
+24421,,,no
+24431,,,no
+24441,,,no
+24451,,,no
+24461,,,no
+24489,,,no
+24501,,,no
+24509,,,no
+24511,,,no
+24519,,,no
+24521,,,no
+24529,,,no
+24531,,,no
+24539,,,no
+24541,,,no
+24549,,,no
+24559,,,no
+24571,,,no
+24581,,,no
+24599,,,no
+24601,,,no
+24609,,,no
+24611,,,no
+24619,,,no
+24621,,,no
+24629,,,no
+24631,,,no
+24639,,,no
+24641,,,no
+24651,,,no
+24671,,,no
+24679,,,no
+24681,,,no
+24689,,,no
+24691,,,no
+24699,,,no
+24701,,,no
+24709,,,no
+24711,a yellow box,-17.0,no
+24719,a yellow box,-7.0,no
+25059,,,no
+25061,,,no
+25069,,,no
+25071,,,no
+25079,,,no
+25091,,,no
+25099,,,no
+25101,,,no
+25109,,,no
+25111,,,no
+25119,,,no
+25121,,,no
+25129,,,no
+25151,,,no
+25161,,,no
+25169,,,no
+25171,,,no
+25179,,,no
+25181,,,no
+25189,,,no
+25191,,,no
+25199,,,no
+25201,,,no
+25209,,,no
+25219,,,no
+25221,,,no
+25229,,,no
+25231,,,no
+25239,,,no
+25249,a yellow box,-27.0,no
+25251,,,no
+25259,,,no
+25269,,,no
+25321,,,no
+25329,,,no
+25331,,,no
+25339,,,no
+25341,,,no
+25349,,,no
+25351,,,no
+25359,,,no
+25361,,,no
+25369,,,no
+25371,,,no
+25381,,,no
+25391,,,no
+25399,,,no
+25411,,,no
+25419,,,no
+25421,,,no
+25429,,,no
+25431,,,no
+25439,,,no
+25441,,,no
+25449,,,no
+25451,,,no
+25459,,,no
+25461,,,no
+25469,,,no
+25471,,,no
+25479,,,no
+25491,,,no
+25499,,,no
+25501,,,no
+25509,,,no
+25511,,,no
+25519,,,no
+25531,,,no
+25539,,,no
+25541,,,no
+25549,,,no
+25551,,,no
+25559,,,no
+25561,,,no
+25569,,,no
+25571,,,no
+25579,,,no
+25589,,,no
+25591,,,no
+25599,,,no
+25601,,,no
+25609,,,no
+25611,,,no
+25621,,,no
+25631,,,no
+25641,,,no
+25651,,,no
+25661,,,no
+25669,,,no
+25671,,,no
+25681,,,no
+25689,,,no
+25691,,,no
+25701,,,no
+25709,,,no
+25711,,,no
+25719,,,no
+25721,,,no
+25729,,,no
+25741,,,no
+25751,,,no
+25761,,,no
+25771,,,no
+25781,,,no
+25791,,,no
+25801,,,no
+25811,,,no
+25819,,,no
+25821,,,no
+26011,,,no
+26019,,,no
+26021,,,no
+26029,,,no
+26031,,,no
+26039,,,no
+26041,,,no
+26049,,,no
+26051,,,no
+26059,,,no
+26061,,,no
+26069,,,no
+26071,,,no
+26079,,,no
+26081,,,no
+26089,,,no
+26091,,,no
+26099,,,no
+26101,,,no
+26109,,,no
+26111,,,no
+26121,,,no
+26131,,,no
+26141,,,no
+26151,,,no
+26161,,,no
+26171,,,no
+26201,,,no
+26209,,,no
+26211,,,no
+26221,,,no
+26241,,,no
+26249,,,no
+26251,,,no
+26259,,,no
+26261,,,no
+26269,,,no
+26279,,,no
+26289,,,no
+26299,,,no
+26311,,,no
+26321,,,no
+26331,,,no
+26349,,,no
+26369,,,no
+26379,,,no
+26389,,,no
+26399,,,no
+26409,,,no
+26419,,,no
+26429,,,no
+26431,,,no
+26441,,,no
+26451,,,no
+26461,,,no
+27011,,,no
+27021,,,no
+27031,,,no
+27041,,,no
+27051,,,no
+27061,,,no
+27069,,,no
+27071,,,no
+27091,,,no
+27099,,,no
+27101,a yellow box,-32.0,no
+27109,a yellow box,-27.0,no
+27121,,,no
+27129,,,no
+27131,,,no
+27139,,,no
+27141,,,no
+27149,,,no
+27159,,,no
+27169,a yellow box,-8.0,no
+27171,,,no
+27179,,,no
+27181,,,no
+27189,,,no
+27199,,,no
+27209,,,no
+27211,,,no
+27219,,,no
+27221,,,no
+27231,,,no
+27241,,,no
+27251,,,no
+27261,,,no
+27271,,,no
+27279,,,no
+27281,,,no
+27291,,,no
+27301,a yellow box,-20.0,no
+27309,a yellow box,-17.0,no
+27311,,,no
+27321,,,no
+27329,a yellow box,-9.0,no
+27331,,,no
+27341,,,no
+27349,,,no
+27351,,,no
+27359,,,no
+27361,,,no
+27369,,,no
+27371,,,no
+27379,,,no
+27391,,,no
+27399,,,no
+27401,,,no
+27409,,,no
+27411,,,no
+27419,,,no
+27421,,,no
+27429,,,no
+27431,,,no
+27439,,,no
+27441,,,no
+27449,,,no
+27451,,,no
+27459,,,no
+27461,,,no
+27469,,,no
+27471,,,no
+27479,,,no
+27501,,,no
+27509,,,no
+27511,,,no
+27519,,,no
+27521,,,no
+27529,,,no
+27531,,,no
+27539,,,no
+27601,,,no
+28011,,,no
+28019,,,no
+28021,,,no
+28029,,,no
+28031,,,no
+28039,a yellow box,-38.0,no
+28041,a yellow box,-24.0,no
+28049,a yellow box,-15.0,no
+28051,,,no
+28059,,,no
+28061,,,no
+28069,,,no
+28071,,,no
+28079,,,no
+28081,,,no
+28089,,,no
+28091,,,no
+28099,,,no
+28101,a yellow box; bus lane paint,-19.0,yes
+28109,a yellow box; bus lane paint,-19.0,yes
+28181,a yellow box; bus lane paint,-19.0,yes
+28189,a yellow box; bus lane paint,-22.0,yes
+28199,,,no
+28201,,,no
+28211,a yellow box,-20.0,no
+28221,,,no
+28229,a yellow box,-18.0,no
+28231,bus lane paint,-20.0,yes
+28239,bus lane paint,-20.0,yes
+28241,bus lane paint,-19.0,yes
+28249,bus lane paint,-19.0,yes
+28251,bus lane paint,-15.0,yes
+28259,a yellow box; bus lane paint,-18.0,yes
+28261,,,yes
+28269,,,yes
+28271,,,yes
+28279,,,yes
+28281,a yellow box,-15.0,no
+28289,a yellow box,-1.0,no
+28291,,,no
+28299,a yellow box,-21.0,no
+28301,a yellow box,-18.0,no
+28311,a yellow box,-20.0,no
+28319,a yellow box,-16.0,no
+28321,,,no
+28329,,,no
+28331,a yellow box,-16.0,no
+28339,a yellow box,-16.0,no
+28341,,,no
+28349,,,no
+28351,,,no
+28359,,,no
+28361,,,no
+28369,,,no
+28371,,,no
+28379,,,no
+28381,a yellow box,-28.0,no
+28389,a yellow box,-21.0,no
+28391,a yellow box,6.0,no
+28399,,,no
+28401,,,no
+28409,,,no
+28411,,,no
+28421,,,no
+28431,,,no
+28439,,,no
+28441,,,no
+28449,,,no
+28451,a yellow box,-17.0,no
+28459,a yellow box,-15.0,no
+28461,a yellow box,-8.0,no
+28469,,,no
+28471,,,no
+28481,,,no
+28491,a yellow box,-23.0,no
+28499,,,no
+28501,,,no
+28509,,,no
+28511,,,no
+28519,a yellow box,6.0,no
+28521,,,no
+28529,,,no
+28531,a yellow box,7.0,no
+28539,,,no
+28541,,,no
+28551,a yellow box,-19.0,no
+28561,,,no
+28571,,,no
+28581,,,no
+28591,,,no
+28601,,,no
+28611,,,no
+28621,a yellow box,-19.0,no
+28629,,,no
+28631,,,no
+28639,,,no
+28641,,,no
+28649,,,no
+28651,a yellow box,-19.0,no
+28659,a yellow box,-15.0,no
+28661,,,no
+28669,,,no
+28671,,,no
+28679,,,no
+28681,,,no
+28689,,,no
+28691,,,no
+28699,,,no
+28701,,,no
+28709,,,no
+29011,,,no
+29019,,,no
+29021,a yellow box,-32.0,no
+29029,,,no
+29031,,,no
+29039,,,no
+29041,,,no
+29049,,,no
+29051,,,no
+29059,,,no
+29069,,,no
+29071,,,no
+29081,,,no
+29089,,,no
+29091,,,no
+29099,,,no
+29101,,,no
+29109,,,no
+29111,,,no
+29119,,,no
+29121,,,no
+29129,,,no
+29139,,,no
+29149,,,no
+29159,,,no
+29161,,,no
+30011,,,no
+30019,,,no
+30021,,,no
+30029,a yellow box,-15.0,no
+30031,,,no
+30039,,,no
+30041,,,no
+30049,a yellow box,-20.0,no
+30051,,,no
+30059,,,no
+30081,,,no
+30089,,,no
+30091,a yellow box,-21.0,no
+30099,,,no
+30101,,,no
+30109,,,no
+30111,a give-way box,-20.0,no
+30119,,,no
+30121,,,no
+30129,,,no
+31009,,,no
+31019,,,no
+31031,,,no
+31039,,,no
+31041,,,no
+31051,,,no
+31059,,,no
+31121,,,no
+31129,,,no
+31131,,,no
+31139,,,no
+31141,,,no
+31149,,,no
+31151,,,no
+31159,a yellow box,-41.0,no
+31161,,,no
+31169,,,no
+31171,,,no
+31179,,,no
+31191,,,no
+31199,,,no
+32071,,,no
+32081,,,no
+32089,,,no
+33011,,,no
+33019,,,no
+33021,,,no
+33029,,,no
+33031,,,no
+33039,,,no
+33041,,,no
+33049,,,no
+33051,,,no
+33059,,,no
+34009,,,no
+34011,,,no
+34019,,,no
+34021,,,no
+34029,,,no
+34031,,,no
+34039,,,no
+34041,,,no
+34049,,,no
+34051,,,no
+34059,,,no
+40011,,,no
+40019,,,no
+40021,bus lane paint,-42.0,yes
+40029,,,yes
+40031,a yellow box,-17.0,no
+40039,,,no
+40041,,,no
+40049,a yellow box,-27.0,no
+40051,a yellow box,-25.0,no
+40059,,,no
+40069,a yellow box,-17.0,no
+40071,,,no
+40079,,,no
+40081,,,no
+40089,,,no
+40091,,,no
+40099,a yellow box,-34.0,no
+40101,a yellow box,-18.0,no
+40109,,,no
+40111,,,no
+40119,a yellow box,-20.0,no
+40121,,,no
+40129,,,no
+40171,,,no
+40179,a yellow box,-20.0,no
+40181,a yellow box,-15.0,no
+40189,a yellow box,-14.0,no
+40191,a yellow box,-14.0,no
+40199,,,no
+40201,a yellow box,-8.0,no
+40209,,,no
+40211,,,no
+40219,,,no
+40221,,,no
+40229,,,no
+40231,,,no
+40239,a yellow box,-24.0,no
+40249,a yellow box,-9.0,no
+40251,,,no
+40259,,,no
+40261,,,no
+40269,,,no
+40271,,,no
+40279,,,no
+40281,,,no
+40289,,,no
+40301,,,no
+40309,,,no
+40311,,,no
+40321,a yellow box,-20.0,no
+40329,,,no
+40331,,,no
+40339,,,no
+40341,,,no
+40349,,,no
+40351,,,no
+40359,a yellow box,-19.0,no
+40361,,,no
+40369,a yellow box,-15.0,no
+40371,,,no
+40379,,,no
+40381,,,no
+40389,,,no
+40431,bus lane paint,-18.0,yes
+40439,bus lane paint,-16.0,yes
+40441,,,no
+40449,a yellow box; bus lane paint,-18.0,yes
+41011,,,no
+41019,,,no
+41021,,,no
+41029,,,no
+41031,,,no
+41041,,,no
+41049,,,no
+41051,a yellow box,-19.0,no
+41061,,,no
+41069,a yellow box,-18.0,no
+41071,a yellow box,-21.0,no
+41079,a yellow box,-26.0,no
+41081,a yellow box,-15.0,no
+41089,,,no
+41101,,,no
+41109,,,no
+41111,,,no
+41119,,,no
+41121,,,no
+41129,a yellow box,-18.0,no
+41131,a yellow box,-16.0,no
+41139,a yellow box,-17.0,no
+41141,,,no
+41151,,,no
+41159,,,no
+41169,,,no
+42011,,,no
+42019,,,no
+42021,,,no
+42029,,,no
+42031,a yellow box,-16.0,no
+42039,,,no
+42041,a yellow box,-14.0,no
+42049,a yellow box,-22.0,no
+42051,,,no
+42059,a yellow box,-16.0,no
+42061,,,no
+42071,,,no
+42079,,,no
+42089,,,no
+42091,a yellow box,-24.0,no
+42099,,,no
+42109,a yellow box; bus lane paint,-22.0,yes
+42111,,,yes
+42119,bus lane paint,-41.0,yes
+42129,,,no
+42131,,,no
+42139,,,no
+42141,,,no
+42149,,,no
+42151,a yellow box,-19.0,no
+42159,a yellow box,-18.0,no
+42161,a yellow box; bus lane paint,-16.0,yes
+42169,,,no
+42171,,,no
+42181,a yellow box,-14.0,no
+42189,,,no
+42191,a yellow box,-21.0,no
+42199,,,no
+42201,a give-way box,-13.0,no
+42209,,,no
+42211,,,no
+42219,,,no
+42221,,,no
+42229,,,no
+42231,,,no
+42239,,,no
+42241,,,no
+42249,,,no
+42259,,,no
+42291,,,no
+42299,,,no
+42301,,,no
+42309,,,no
+42311,a give-way box,-37.0,no
+42319,a give-way box,-20.0,no
+42991,,,yes
+43011,bus lane paint,-21.0,yes
+43019,bus lane paint,-18.0,no
+43021,bus lane paint,-19.0,yes
+43029,a yellow box; bus lane paint,-21.0,yes
+43041,a yellow box; bus lane paint,-17.0,yes
+43049,a yellow box; bus lane paint,-16.0,yes
+43051,a yellow box; bus lane paint,-21.0,yes
+43059,a yellow box,-19.0,no
+43061,,,no
+43069,a yellow box; bus lane paint,-11.0,yes
+43071,bus lane paint,-19.0,yes
+43081,bus lane paint,-20.0,yes
+43089,bus lane paint,-17.0,yes
+43091,a yellow box; bus lane paint,-20.0,yes
+43099,bus lane paint,-19.0,yes
+43109,a yellow box; bus lane paint,-18.0,yes
+43111,bus lane paint,-22.0,yes
+43119,,,yes
+43121,,,no
+43129,,,no
+43131,,,no
+43139,,,no
+43141,a yellow box,-15.0,no
+43149,,,no
+43151,,,no
+43159,,,no
+43161,,,no
+43169,,,no
+43171,a give-way box,-25.0,no
+43179,a give-way box,-27.0,no
+43181,a give-way box; a yellow box,-15.0,no
+43189,a give-way box,-27.0,no
+43191,,,no
+43199,,,no
+43201,,,no
+43209,,,no
+43211,,,no
+43219,,,no
+43221,a yellow box,-15.0,no
+43229,a yellow box,-19.0,no
+43231,,,no
+43239,a yellow box,-19.0,no
+43241,,,no
+43249,,,no
+43251,a yellow box,-6.0,no
+43259,,,no
+43261,,,no
+43267,,,no
+43268,,,no
+43271,a yellow box,-24.0,no
+43279,,,no
+43289,,,no
+43291,,,no
+43301,,,no
+43309,,,no
+43311,,,no
+43319,,,no
+43321,,,no
+43329,,,no
+43331,,,no
+43339,,,no
+43341,,,no
+43349,,,no
+43351,,,no
+43359,,,no
+43361,,,no
+43369,,,no
+43371,,,no
+43379,,,no
+43381,,,no
+43389,,,no
+43391,,,no
+43399,,,no
+43401,,,no
+43409,a yellow box,-15.0,no
+43411,a give-way box,-24.0,no
+43419,a yellow box,-20.0,no
+43421,,,no
+43429,,,no
+43431,,,no
+43439,,,no
+43441,,,no
+43449,,,no
+43452,a yellow box,-5.0,no
+43453,,,no
+43459,,,no
+43461,,,no
+43469,,,no
+43471,,,no
+43479,,,no
+43481,,,no
+43489,,,no
+43491,,,no
+43499,,,no
+43501,a yellow box,-24.0,no
+43509,,,no
+43511,,,no
+43519,,,no
+43521,,,no
+43529,,,no
+43531,,,no
+43539,,,no
+43541,,,no
+43549,,,no
+43551,,,no
+43559,,,no
+43561,,,no
+43569,,,no
+43571,,,no
+43579,,,no
+43581,,,no
+43589,,,no
+43591,,,no
+43599,,,no
+43601,,,no
+43609,,,no
+43611,a give-way box,-22.0,no
+43619,a give-way box,-25.0,no
+43621,a give-way box,-23.0,no
+43629,a give-way box,-21.0,no
+43631,a yellow box,-17.0,no
+43639,,,no
+43641,,,no
+43649,,,no
+43659,,,no
+43669,,,no
+43671,,,no
+43679,,,no
+43681,,,no
+43691,,,no
+43699,,,no
+43701,,,no
+43709,,,no
+43721,,,no
+43731,a yellow box,8.0,no
+43739,,,no
+43741,,,no
+43749,,,no
+43751,,,no
+43759,,,no
+43761,,,no
+43769,a yellow box,-27.0,no
+43771,,,no
+43779,,,no
+43781,,,no
+43789,,,no
+43799,,,no
+43801,,,no
+43809,,,no
+43811,,,no
+43819,,,no
+43821,,,no
+43829,,,no
+43831,,,no
+43839,,,no
+43841,,,no
+43891,,,no
+43899,,,no
+43961,,,no
+43969,a yellow box,-21.0,no
+43991,,,no
+44011,,,yes
+44019,,,no
+44021,a yellow box,-12.0,no
+44029,,,no
+44031,,,no
+44041,,,no
+44049,a yellow box,-22.0,no
+44051,,,no
+44059,,,no
+44061,a give-way box,-19.0,no
+44069,,,no
+44071,a yellow box,-19.0,no
+44079,a yellow box,-27.0,no
+44081,,,no
+44089,,,no
+44091,,,no
+44099,,,no
+44101,,,no
+44109,,,no
+44111,,,no
+44119,,,no
+44121,a yellow box,-16.0,no
+44129,,,no
+44131,a yellow box,-14.0,no
+44139,a give-way box,-25.0,no
+44141,a yellow box,-15.0,no
+44149,a give-way box; a yellow box,-20.0,no
+44151,,,no
+44159,,,no
+44161,a yellow box,-26.0,no
+44169,,,no
+44171,,,no
+44179,,,no
+44181,,,no
+44189,,,no
+44191,,,no
+44199,,,no
+44201,,,no
+44209,,,no
+44211,,,no
+44219,,,no
+44221,,,no
+44229,,,no
+44231,bus lane paint,-38.0,yes
+44239,bus lane paint,-38.0,yes
+44241,bus lane paint,-37.0,yes
+44249,bus lane paint,-37.0,yes
+44251,a yellow box; bus lane paint,-16.0,no
+44259,a yellow box,-19.0,yes
+44261,bus lane paint,-30.0,yes
+44269,bus lane paint,-38.0,yes
+44271,,,no
+44279,a yellow box,-26.0,no
+44281,,,no
+44289,a yellow box,-19.0,no
+44291,,,no
+44299,,,no
+44301,,,no
+44311,,,no
+44321,,,no
+44329,a yellow box,-18.0,no
+44331,,,no
+44339,a yellow box,-16.0,no
+44341,,,no
+44349,,,no
+44351,a give-way box,-21.0,no
+44359,a give-way box,-20.0,no
+44361,a give-way box,-19.0,no
+44369,a give-way box,-20.0,no
+44371,a give-way box,-32.0,no
+44379,,,no
+44381,a give-way box,-33.0,no
+44389,,,no
+44391,a give-way box,-36.0,no
+44399,a give-way box,-38.0,no
+44411,,,no
+44421,,,no
+44439,,,no
+44441,,,no
+44449,a yellow box,-25.0,no
+44451,,,no
+44459,,,no
+44461,,,no
+44469,a yellow box,-32.0,no
+44471,,,no
+44479,,,no
+44481,,,no
+44489,,,no
+44491,,,no
+44499,,,no
+44501,,,no
+44509,,,no
+44511,,,no
+44519,,,no
+44521,,,no
+44529,,,no
+44531,a yellow box,-19.0,no
+44539,,,yes
+44541,a yellow box,-17.0,no
+44549,a yellow box,-19.0,no
+44551,,,no
+44559,,,no
+44561,,,no
+44569,,,no
+44571,,,no
+44579,,,no
+44581,,,no
+44589,a yellow box,-18.0,no
+44591,,,no
+44599,a yellow box,-15.0,no
+44601,,,no
+44609,,,no
+44611,,,no
+44619,,,no
+44621,,,no
+44629,,,no
+44631,,,no
+44639,,,no
+44641,,,no
+44649,,,no
+44651,,,no
+44659,,,no
+44661,,,no
+44669,a yellow box,8.0,no
+44671,,,no
+44679,,,no
+44689,,,no
+44691,,,no
+44699,,,no
+44701,,,no
+44709,a yellow box,-17.0,no
+44721,,,no
+44731,,,no
+44739,,,no
+44771,,,no
+44779,,,no
+44791,,,no
+44799,,,no
+44801,,,no
+44809,a yellow box,-44.0,no
+44811,,,no
+44819,,,no
+44829,,,no
+44831,,,no
+44839,,,no
+44859,,,no
+44861,,,no
+44869,a yellow box,-12.0,no
+44871,,,no
+44879,a yellow box,-20.0,no
+44881,,,no
+44889,,,no
+44891,,,no
+44899,,,no
+44909,,,no
+44911,,,no
+44919,,,no
+44921,,,no
+44929,,,no
+44931,,,no
+44941,,,no
+44949,,,no
+44951,a yellow box,-19.0,no
+44959,a yellow box,-21.0,no
+44969,,,no
+44999,a give-way box,-18.0,no
+45011,a give-way box,-16.0,no
+45019,a give-way box,-17.0,no
+45021,a give-way box,-18.0,no
+45029,a give-way box,-18.0,no
+45031,a give-way box,-21.0,no
+45039,a give-way box,-18.0,no
+45041,a give-way box,-19.0,no
+45049,a give-way box,-16.0,no
+45051,a give-way box,-18.0,no
+45059,a give-way box,-19.0,no
+45061,a give-way box,-19.0,no
+45069,a give-way box,-18.0,no
+45071,a give-way box,-20.0,no
+45079,a give-way box,-17.0,no
+45091,,,no
+45099,,,no
+45101,,,no
+45109,,,no
+45111,,,no
+45119,,,no
+45121,a yellow box,-35.0,no
+45129,,,no
+45131,a yellow box,-21.0,no
+45139,,,no
+45141,,,no
+45149,,,no
+45151,,,no
+45159,,,no
+45161,,,no
+45169,,,no
+45171,,,no
+45179,,,no
+45181,,,no
+45189,,,no
+45191,,,no
+45199,,,no
+45201,,,no
+45209,,,no
+45211,,,no
+45221,,,no
+45229,,,no
+45231,a yellow box,-25.0,no
+45239,a yellow box,-34.0,no
+45241,,,no
+45249,,,no
+45251,,,no
+45259,,,no
+45261,,,no
+45269,,,no
+45271,,,no
+45279,,,no
+45291,a yellow box,-31.0,no
+45299,,,no
+45301,a yellow box,-12.0,no
+45309,a yellow box,-12.0,no
+45311,a yellow box,-20.0,no
+45319,,,no
+45321,a yellow box,0.0,no
+45329,,,no
+45339,,,no
+45349,,,no
+45351,a yellow box,-19.0,no
+45359,,,no
+45361,,,no
+45369,,,no
+45371,a yellow box,-21.0,no
+45379,,,no
+45389,,,no
+45399,,,no
+45401,,,no
+45411,,,no
+45421,,,no
+45439,,,no
+45441,,,no
+45449,,,no
+45451,,,no
+45461,,,no
+45469,,,no
+45489,a yellow box,-19.0,no
+45491,,,no
+45581,,,no
+45589,,,no
+45591,,,no
+45599,,,no
+46011,,,no
+46019,,,no
+46021,a yellow box,-19.0,no
+46029,,,no
+46031,a yellow box,-22.0,no
+46039,,,no
+46041,a yellow box,-14.0,no
+46049,,,no
+46051,,,no
+46059,,,no
+46069,a give-way box; a yellow box,-17.0,no
+46071,,,no
+46079,,,no
+46088,,,no
+46091,a yellow box,-7.0,no
+46111,,,no
+46119,,,no
+46121,,,no
+46129,,,no
+46131,,,no
+46139,,,no
+46141,,,no
+46149,,,no
+46151,,,no
+46159,,,no
+46161,,,no
+46169,,,no
+46171,,,no
+46179,,,no
+46181,,,no
+46189,,,no
+46191,,,no
+46199,,,no
+46201,,,no
+46209,,,no
+46221,,,no
+46229,,,no
+46241,,,no
+46249,,,no
+46251,,,no
+46261,,,no
+46271,a yellow box,-16.0,no
+46279,,,no
+46281,bus lane paint,-26.0,yes
+46289,bus lane paint,-21.0,yes
+46291,a give-way box,-26.0,no
+46299,,,no
+46301,,,no
+46309,,,no
+46311,,,no
+46319,,,no
+46321,,,no
+46329,a yellow box,-17.0,no
+46331,,,no
+46339,,,no
+46341,a yellow box,-13.0,no
+46349,,,no
+46351,,,no
+46359,,,no
+46361,,,no
+46369,,,no
+46371,,,no
+46379,,,no
+46381,,,no
+46389,,,no
+46391,bus lane paint,-40.0,yes
+46399,bus lane paint,-34.0,yes
+46401,,,no
+46409,,,no
+46411,,,no
+46419,,,no
+46421,,,no
+46429,,,no
+46431,,,no
+46439,,,no
+46441,,,no
+46449,,,no
+46451,,,no
+46459,,,no
+46461,,,no
+46469,,,no
+46471,,,no
+46479,,,no
+46481,,,no
+46489,,,no
+46491,,,no
+46499,a yellow box,-25.0,no
+46501,a yellow box,-26.0,no
+46509,a yellow box,-24.0,no
+46511,,,no
+46519,,,no
+46521,bus lane paint,-38.0,yes
+46529,a yellow box; bus lane paint,-31.0,yes
+46531,a yellow box; bus lane paint,-38.0,yes
+46539,bus lane paint,-46.0,yes
+46541,bus lane paint,-37.0,yes
+46549,bus lane paint,-38.0,yes
+46551,,,no
+46559,,,no
+46561,,,no
+46569,,,no
+46571,a yellow box,-42.0,no
+46579,,,no
+46581,,,no
+46589,,,no
+46591,a yellow box,-25.0,no
+46611,,,no
+46619,,,no
+46621,,,no
+46629,,,no
+46631,a give-way box,-17.0,no
+46639,a yellow box,-16.0,no
+46641,,,no
+46649,,,no
+46651,,,no
+46659,,,no
+46661,,,no
+46669,,,no
+46671,a yellow box,-14.0,no
+46679,,,no
+46681,,,no
+46689,,,no
+46691,,,no
+46699,,,no
+46709,,,no
+46711,,,no
+46719,,,no
+46721,,,no
+46729,,,no
+46731,,,no
+46739,,,no
+46741,,,no
+46749,,,no
+46759,,,no
+46761,,,yes
+46769,,,yes
+46771,bus lane paint,-36.0,yes
+46779,bus lane paint,-26.0,yes
+46781,,,no
+46789,,,no
+46791,,,no
+46799,,,no
+46801,,,no
+46809,,,no
+46811,,,no
+46821,,,no
+46831,,,no
+46841,,,no
+46851,,,no
+46859,,,no
+46861,,,no
+46869,,,no
+46871,,,no
+46879,,,no
+46881,,,no
+46891,,,no
+46901,,,no
+46911,,,no
+46921,,,no
+46931,,,no
+46941,,,no
+46951,,,no
+46961,,,no
+46969,,,no
+46971,,,no
+46979,,,no
+46981,a yellow box,-18.0,no
+46989,,,no
+46991,,,no
+46999,,,no
+47011,,,no
+47019,,,no
+47021,,,no
+47029,,,no
+47031,,,no
+47039,,,no
+47041,,,no
+47049,,,no
+47051,,,no
+47059,,,no
+47061,,,no
+47069,,,no
+47071,,,no
+47079,,,no
+47081,,,no
+47089,,,no
+47091,,,no
+47099,,,no
+47101,,,no
+47109,,,no
+47111,,,no
+47119,,,no
+47121,,,no
+47129,,,no
+47131,,,no
+47141,,,no
+47151,,,no
+47169,,,no
+47179,,,no
+47189,,,no
+47199,,,no
+47201,a yellow box,-19.0,no
+47491,,,no
+47499,,,no
+47501,,,no
+47509,,,no
+47511,,,no
+47521,,,no
+47529,,,no
+47539,,,no
+47541,,,no
+47549,,,no
+47551,,,no
+47559,,,no
+47561,,,no
+47569,a yellow box,-21.0,no
+47571,,,no
+47579,,,no
+47581,a give-way box,-17.0,no
+47589,,,no
+47591,,,no
+47599,,,no
+47601,a give-way box,-19.0,no
+47609,a give-way box,-14.0,no
+47611,,,no
+47619,,,no
+47621,,,no
+47629,,,no
+47641,,,no
+47649,,,no
+47651,,,no
+47659,,,no
+47661,,,no
+47671,a yellow box,-14.0,no
+47681,,,no
+47721,,,no
+47731,,,no
+47739,,,no
+47749,a give-way box,-21.0,no
+47751,,,no
+47759,,,no
+47801,,,no
+47809,a yellow box,-39.0,no
+47811,a yellow box,-35.0,no
+47819,,,no
+47821,,,no
+47829,,,no
+48011,,,no
+48019,a yellow box,-24.0,no
+48021,,,no
+48029,a yellow box,-30.0,no
+48031,,,no
+48039,,,no
+48041,,,no
+48049,,,no
+48051,,,no
+48059,,,no
+48061,a yellow box,-10.0,no
+48069,,,no
+48071,,,no
+48079,,,no
+48081,,,no
+48089,,,no
+48091,a yellow box,-6.0,no
+48099,,,no
+48101,,,no
+48109,,,no
+48111,,,no
+48141,,,no
+48149,,,no
+49011,,,no
+49019,,,no
+49021,,,no
+49029,,,no
+49031,,,no
+49039,,,no
+49041,,,no
+49049,,,no
+49051,,,no
+49059,,,no
+49061,,,no
+49069,,,no
+49071,,,no
+49079,,,no
+49081,,,no
+49089,,,no
+49091,,,no
+49099,,,no
+49101,,,no
+49109,,,no
+49111,,,no
+49119,,,no
+49121,,,no
+49129,,,no
+49131,,,no
+49139,,,no
+49141,,,no
+49149,,,no
+49151,,,no
+49159,,,no
+49171,,,no
+49179,,,no
+49181,,,no
+49189,,,yes
+49209,,,no
+49211,,,no
+49219,,,no
+49229,,,no
+49239,,,no
+49249,,,no
+49251,,,no
+49259,,,no
+50011,a yellow box,-16.0,no
+50019,,,no
+50021,a yellow box; bus lane paint,-27.0,no
+50029,,,no
+50031,bus lane paint,-21.0,yes
+50037,a yellow box; bus lane paint,-18.0,yes
+50038,,,yes
+50041,bus lane paint,-28.0,yes
+50049,,,yes
+50051,,,no
+50061,,,no
+50069,a yellow box,4.0,no
+50071,,,no
+50079,,,no
+50081,,,no
+50089,,,no
+50111,,,no
+50119,a yellow box,-17.0,no
+50121,a yellow box,-30.0,no
+50129,,,no
+50159,,,no
+50161,,,no
+50169,,,no
+50171,,,no
+50179,,,no
+50189,,,no
+50191,,,no
+50199,,,no
+50201,,,no
+50209,,,no
+50211,,,no
+50221,,,no
+50229,,,no
+50231,,,no
+50239,,,no
+50241,a yellow box,-18.0,no
+50249,,,no
+50251,,,no
+50259,,,no
+50261,,,no
+50279,,,no
+50301,,,no
+50321,,,no
+50331,,,no
+50339,,,no
+50341,,,no
+50349,,,no
+50351,,,no
+50361,,,no
+50991,,,no
+51019,a yellow box,-11.0,no
+51029,,,yes
+51039,,,yes
+51049,,,yes
+51051,a yellow box,-29.0,yes
+51059,a yellow box,-21.0,no
+51071,,,no
+51079,,,no
+51081,,,no
+51089,,,no
+51091,,,no
+51099,,,no
+51101,,,no
+51109,a yellow box,6.0,no
+51111,,,no
+51119,,,no
+51131,,,no
+51139,,,no
+51199,,,no
+52011,,,no
+52019,,,no
+52021,,,no
+52029,,,no
+52031,a yellow box,-16.0,no
+52039,,,no
+52049,,,no
+52051,,,no
+52059,a yellow box,-19.0,no
+52061,a yellow box,-23.0,no
+52069,a yellow box,-17.0,no
+52071,,,no
+52079,a yellow box,-40.0,no
+52081,a yellow box,-31.0,no
+52089,,,no
+52099,,,no
+52109,,,no
+52119,,,no
+52129,,,no
+52131,a yellow box,-20.0,no
+52139,,,no
+52141,,,no
+52149,a give-way box,-19.0,no
+52151,,,no
+52159,,,no
+52161,a yellow box,-19.0,no
+52169,,,no
+52171,,,no
+52179,a yellow box,-21.0,no
+52181,,,no
+52189,a give-way box,-20.0,no
+52191,,,no
+52199,,,no
+52201,,,no
+52209,,,no
+52211,,,no
+52219,a yellow box,-6.0,no
+52221,,,no
+52229,,,no
+52231,,,no
+52239,,,no
+52251,,,no
+52259,,,no
+52261,,,no
+52269,,,no
+52271,,,no
+52279,,,no
+52281,,,no
+52289,,,no
+52291,,,no
+52299,,,no
+52301,,,no
+52309,,,no
+52311,,,no
+52319,,,no
+52321,,,no
+52329,,,no
+52331,,,no
+52339,,,no
+52341,,,no
+52349,,,no
+52351,,,no
+52359,a yellow box,-10.0,no
+52361,a yellow box,-7.0,no
+52369,,,no
+52371,,,no
+52381,,,no
+52389,,,no
+52391,,,no
+52399,,,no
+52401,,,no
+52409,,,no
+52411,,,no
+52419,,,no
+52421,,,no
+52429,a give-way box,-24.0,no
+52431,,,no
+52439,,,no
+52441,a give-way box,-26.0,no
+52449,,,no
+52451,,,no
+52479,,,no
+52481,,,no
+52489,,,no
+52501,,,yes
+52509,,,yes
+52529,,,no
+52531,,,no
+52539,,,no
+52551,,,no
+52559,a yellow box,-18.0,no
+52561,,,no
+52569,,,no
+52571,,,no
+52579,,,no
+52581,,,no
+53011,bus lane paint,-29.0,yes
+53019,,,no
+53021,bus lane paint,-22.0,yes
+53029,a yellow box; bus lane paint,-19.0,yes
+53039,bus lane paint,-24.0,yes
+53041,a yellow box; bus lane paint,-39.0,yes
+53049,a yellow box; bus lane paint,-32.0,yes
+53051,,,yes
+53059,a yellow box; bus lane paint,-19.0,yes
+53061,a yellow box; bus lane paint,-18.0,yes
+53069,a yellow box; bus lane paint,-60.0,yes
+53071,bus lane paint,-39.0,yes
+53079,a yellow box; bus lane paint,-36.0,yes
+53081,bus lane paint,-49.0,yes
+53089,bus lane paint,-29.0,yes
+53091,bus lane paint,-13.0,yes
+53099,bus lane paint,-39.0,yes
+53111,,,no
+53119,,,no
+53121,a yellow box,-14.0,no
+53131,,,no
+53139,a yellow box,-15.0,no
+53141,,,no
+53149,,,no
+53159,,,no
+53161,a yellow box,-18.0,no
+53169,a yellow box,-9.0,no
+53171,,,no
+53179,,,no
+53181,,,no
+53189,,,no
+53191,,,no
+53199,,,no
+53201,,,no
+53209,,,no
+53211,,,no
+53219,a yellow box,-25.0,no
+53221,a yellow box,-20.0,no
+53229,a yellow box,-18.0,no
+53231,a give-way box,-24.0,no
+53239,a give-way box,-29.0,no
+53241,a yellow box,-34.0,no
+53249,a give-way box,-35.0,no
+53251,,,no
+53259,,,no
+53261,a yellow box,-22.0,no
+53269,a yellow box,-23.0,no
+53271,,,no
+53279,,,no
+53281,,,no
+53289,,,no
+53291,,,no
+53299,,,no
+53301,,,no
+53309,,,no
+53311,,,no
+53319,,,no
+53321,a give-way box,-27.0,no
+53329,,,no
+53339,,,no
+53341,,,no
+53349,,,no
+53351,,,no
+53359,a yellow box,-21.0,no
+53361,,,no
+53369,,,no
+53371,a give-way box,-12.0,no
+53379,a give-way box,-16.0,no
+53381,a yellow box,-5.0,no
+53389,a yellow box,-21.0,no
+53391,,,no
+53399,,,no
+53401,,,no
+53409,,,no
+53419,,,no
+53421,,,no
+53439,,,no
+53509,,,no
+53519,,,no
+54011,bus lane paint,-44.0,yes
+54019,a yellow box; bus lane paint,-27.0,yes
+54031,bus lane paint,-31.0,yes
+54039,bus lane paint,-27.0,yes
+54041,bus lane paint,-29.0,yes
+54049,bus lane paint,-8.0,yes
+54051,a yellow box; bus lane paint,-32.0,yes
+54059,,,yes
+54061,,,no
+54069,,,no
+54071,,,no
+54079,,,no
+54081,,,no
+54089,,,no
+54091,a yellow box,-29.0,no
+54099,,,no
+54101,,,no
+54109,a yellow box,-15.0,no
+54161,,,no
+54169,,,no
+54181,a yellow box,-18.0,no
+54189,a yellow box,-20.0,no
+54191,a give-way box,-18.0,no
+54199,a give-way box,-19.0,no
+54201,,,no
+54209,,,no
+54211,,,no
+54219,,,no
+54221,,,no
+54229,a yellow box,-28.0,no
+54231,a give-way box,-24.0,no
+54239,a yellow box,-5.0,no
+54241,a yellow box; bus lane paint,-25.0,yes
+54247,,,yes
+54248,bus lane paint,-29.0,yes
+54251,,,no
+54259,,,no
+54261,bus lane paint,-23.0,yes
+54269,a yellow box,-20.0,no
+54271,,,yes
+54279,,,yes
+54281,a yellow box; bus lane paint,-29.0,yes
+54289,bus lane paint,-29.0,yes
+54299,,,yes
+54301,a yellow box; bus lane paint,-29.0,yes
+54309,a yellow box; bus lane paint,-22.0,yes
+54311,a yellow box,-30.0,no
+54319,a yellow box,-21.0,no
+54321,a give-way box,-28.0,no
+54329,a give-way box,-25.0,no
+54331,a give-way box,-24.0,no
+54339,a give-way box,-28.0,no
+54341,a give-way box,-17.0,no
+54349,a give-way box,-39.0,no
+54351,,,no
+54359,a give-way box,-24.0,no
+54369,,,no
+54371,a yellow box,-12.0,no
+54379,,,no
+54381,,,no
+54389,,,no
+54391,a give-way box,-1.0,no
+54399,a give-way box,-15.0,no
+54401,,,no
+54409,,,no
+54411,,,no
+54419,,,no
+54429,,,no
+54439,,,no
+54441,,,no
+54449,,,no
+54451,a give-way box,-36.0,no
+54459,,,no
+54461,,,no
+54469,,,no
+54471,a give-way box; a yellow box,-25.0,no
+54479,a give-way box; a yellow box,-26.0,no
+54481,a give-way box,-16.0,no
+54489,a yellow box,-4.0,no
+54491,,,no
+54499,,,no
+54501,,,no
+54509,,,no
+54511,,,no
+54519,,,no
+54521,,,no
+54529,,,no
+54531,a give-way box,-36.0,no
+54539,a yellow box,-21.0,no
+54571,a yellow box,-24.0,no
+54579,,,no
+54581,,,no
+54589,,,no
+54591,,,no
+54599,,,no
+54601,,,no
+54609,a yellow box,-27.0,no
+54611,,,no
+54619,,,no
+54621,,,no
+54629,,,no
+54631,,,no
+54641,,,no
+54651,a give-way box,-16.0,no
+54659,,,no
+55011,,,no
+55019,,,no
+55021,,,no
+55029,,,no
+55031,,,no
+55039,,,no
+55041,,,no
+55049,,,no
+55051,,,no
+55059,a yellow box,-28.0,no
+55071,a yellow box,-18.0,no
+55079,,,no
+55081,,,no
+55089,,,no
+55101,,,no
+55109,a yellow box,-20.0,no
+55111,,,no
+55119,,,no
+55121,,,no
+55129,a give-way box,-34.0,no
+55131,a yellow box,-19.0,no
+55139,,,no
+55141,,,no
+55149,a yellow box,-13.0,no
+55151,,,no
+55159,,,no
+55169,,,no
+55181,a yellow box; bus lane paint,-30.0,yes
+55199,,,no
+55201,,,yes
+55209,a yellow box; bus lane paint,-35.0,yes
+55211,,,no
+55219,,,no
+55221,,,no
+55229,,,no
+55231,,,no
+55239,,,no
+55241,bus lane paint,-24.0,yes
+55249,bus lane paint,-14.0,yes
+55251,bus lane paint,-20.0,yes
+55259,bus lane paint,-22.0,yes
+55261,,,yes
+55269,bus lane paint,-17.0,yes
+55281,,,yes
+55289,,,yes
+55301,,,no
+55309,,,no
+55311,,,no
+55319,,,no
+55321,a give-way box,-18.0,no
+55329,a give-way box,-27.0,no
+55331,,,no
+55339,,,no
+55341,,,no
+55349,a yellow box,-15.0,no
+55351,,,no
+55361,,,no
+55371,,,no
+55381,,,no
+56011,,,no
+56019,a give-way box,-34.0,no
+56021,a give-way box; a yellow box,-27.0,no
+56029,a give-way box,-30.0,no
+56031,a yellow box,-28.0,no
+56039,,,no
+56041,,,no
+56049,,,no
+56051,,,no
+56059,a yellow box,-14.0,no
+56061,,,no
+56069,,,no
+56071,,,no
+56079,,,no
+56081,,,no
+56089,,,no
+56091,,,no
+56099,a yellow box,-15.0,no
+56191,,,no
+56199,,,no
+56201,,,no
+56209,,,no
+56241,,,no
+56249,,,no
+56251,,,no
+56259,,,no
+56261,,,no
+56269,,,no
+56289,,,no
+57011,,,no
+57019,,,no
+57021,a give-way box,-16.0,no
+57029,a yellow box,-15.0,no
+57031,,,no
+57039,,,no
+57041,,,no
+57049,,,no
+57051,,,no
+57059,a yellow box,-35.0,no
+57061,,,no
+57069,,,no
+57071,a yellow box,-26.0,no
+57079,,,no
+57081,a give-way box,-18.0,no
+57089,a give-way box,-19.0,no
+57111,bus lane paint,-20.0,yes
+57119,bus lane paint,-37.0,yes
+57121,bus lane paint,-25.0,yes
+57129,bus lane paint,-31.0,yes
+57131,,,no
+57139,,,no
+57141,,,no
+57149,,,no
+58011,,,no
+58019,,,no
+58021,a give-way box,-34.0,no
+58029,a give-way box,-30.0,no
+58031,,,no
+58039,,,no
+58041,,,no
+58049,,,no
+58051,a yellow box,-28.0,no
+58059,,,no
+58061,,,no
+58069,a give-way box,-14.0,no
+58071,,,no
+58079,,,no
+58081,,,no
+58089,,,no
+58091,,,no
+58099,,,no
+58101,a yellow box,-16.0,no
+58109,,,no
+58111,,,no
+58119,,,no
+58121,,,no
+58129,,,no
+58131,,,no
+58139,,,no
+58141,a yellow box,-32.0,no
+58149,a yellow box,-21.0,no
+58151,a give-way box,-15.0,no
+58159,a give-way box,-16.0,no
+58161,,,no
+58169,,,no
+58171,,,no
+58179,,,no
+58181,,,no
+58189,,,no
+58191,,,no
+58199,,,no
+58201,,,no
+58209,,,no
+58211,,,no
+58219,a yellow box,-14.0,no
+58221,a give-way box,-19.0,no
+58229,a give-way box,-18.0,no
+58241,,,no
+58249,a yellow box,-22.0,no
+58251,,,no
+58259,,,no
+58261,,,no
+58269,,,no
+58271,,,no
+58279,,,no
+58281,,,no
+58289,,,no
+58291,,,no
+58299,,,no
+58311,,,no
+58319,,,no
+58321,a yellow box,-19.0,no
+58329,,,no
+58331,a yellow box,-21.0,no
+58339,a yellow box,-19.0,no
+58341,,,no
+58349,,,no
+58351,,,no
+58359,a yellow box,-20.0,no
+58361,,,no
+58369,,,no
+58371,,,no
+58379,a give-way box,-20.0,no
+58381,,,no
+58389,,,no
+58391,,,no
+58399,,,no
+58401,,,no
+58409,,,no
+58411,,,no
+58419,,,no
+58421,,,no
+58429,,,no
+58431,,,no
+58439,,,no
+58441,,,no
+58449,,,no
+58451,,,no
+58459,,,no
+58461,a give-way box,-22.0,no
+58469,,,no
+58481,,,no
+58489,a yellow box,-11.0,no
+58491,,,no
+58499,,,no
+58501,,,no
+58509,,,no
+58511,a give-way box,-31.0,no
+58519,a give-way box,-21.0,no
+58521,a give-way box,-17.0,no
+58529,a give-way box,-18.0,no
+58531,,,no
+58539,,,no
+58541,a yellow box,-15.0,no
+58549,a yellow box,-17.0,no
+58571,,,no
+58579,,,no
+58581,,,no
+58589,,,no
+58601,a give-way box,-16.0,no
+58609,a give-way box,-19.0,no
+58611,a give-way box,-32.0,no
+58619,a give-way box,-16.0,no
+58621,,,no
+58991,,,yes
+59011,,,yes
+59019,,,yes
+59021,,,no
+59029,,,yes
+59031,bus lane paint,-39.0,yes
+59039,bus lane paint,-32.0,yes
+59041,a yellow box; bus lane paint,-33.0,yes
+59049,bus lane paint,-29.0,yes
+59051,bus lane paint,-37.0,yes
+59059,bus lane paint,-38.0,yes
+59061,a yellow box; bus lane paint,-36.0,yes
+59069,a yellow box; bus lane paint,-19.0,yes
+59072,,,no
+59073,,,yes
+59079,a yellow box,-14.0,no
+59081,,,no
+59089,,,no
+59091,a give-way box,-30.0,no
+59099,a give-way box,-35.0,no
+59101,,,no
+59109,a yellow box,-24.0,no
+59111,a yellow box,-23.0,no
+59119,a yellow box,-24.0,no
+59121,,,no
+59129,,,no
+59131,,,no
+59139,,,no
+59141,,,no
+59149,,,no
+59159,,,no
+59161,a yellow box,-16.0,no
+59169,a yellow box,-32.0,no
+59171,,,no
+59179,,,no
+59181,a give-way box,-13.0,no
+59189,,,no
+59191,a yellow box,-25.0,no
+59199,,,no
+59201,a give-way box,-36.0,no
+59209,,,no
+59211,,,no
+59219,,,no
+59221,,,no
+59229,,,no
+59231,,,no
+59239,,,no
+59241,,,no
+59249,,,no
+59251,bus lane paint,-34.0,yes
+59259,bus lane paint,-38.0,yes
+59261,,,no
+59269,a give-way box,-15.0,no
+59271,,,no
+59279,a give-way box,-14.0,no
+59281,,,no
+59289,,,no
+59291,,,no
+59299,a yellow box,-18.0,no
+59301,,,no
+59309,,,no
+59311,,,no
+59319,,,no
+59321,,,no
+59329,,,no
+59331,,,no
+59339,,,no
+59341,a yellow box,-17.0,no
+59349,a yellow box,-23.0,no
+59351,,,no
+59359,,,no
+59369,,,no
+59379,,,no
+59381,a give-way box,-22.0,no
+59389,a give-way box,-37.0,no
+59391,a give-way box,-19.0,no
+59399,a give-way box,-34.0,no
+59401,,,no
+59409,,,no
+59411,,,no
+59419,,,no
+59421,,,no
+59429,,,no
+59431,,,no
+59439,,,no
+59441,,,no
+59449,a yellow box,-19.0,no
+59451,,,no
+59459,,,no
+59461,a yellow box,-13.0,no
+59469,,,no
+59471,,,no
+59479,,,no
+59481,,,no
+59499,,,no
+59501,,,no
+59509,,,no
+59511,,,no
+59521,,,no
+59529,,,no
+59541,,,no
+59549,,,no
+59551,,,no
+59559,,,no
+59561,,,no
+59569,,,no
+59571,,,no
+59579,,,no
+59581,,,no
+59589,a yellow box,-17.0,no
+59591,,,no
+59599,,,no
+59601,,,no
+59609,,,no
+59611,,,no
+59619,,,no
+59621,a give-way box,-14.0,no
+59629,,,no
+59631,,,no
+59639,,,no
+59641,a yellow box,-20.0,no
+59649,a yellow box,-22.0,no
+59651,,,no
+59661,,,no
+59669,,,no
+59671,,,no
+59701,,,no
+59709,,,no
+59711,,,no
+59719,,,no
+59721,,,no
+59729,,,no
+59731,a give-way box,-20.0,no
+59739,a give-way box,-18.0,no
+59741,,,no
+59749,,,no
+59751,a give-way box,-22.0,no
+59759,a give-way box,-19.0,no
+59761,,,no
+59771,,,no
+59779,,,no
+59781,,,no
+59789,,,no
+59791,,,no
+59799,,,no
+59801,,,no
+59809,,,no
+59811,,,no
+59819,,,no
+59821,,,no
+59829,,,no
+60021,,,no
+60029,,,no
+60031,,,no
+60039,,,no
+60051,,,no
+60059,,,no
+60061,,,no
+60069,,,no
+60071,,,no
+60079,,,no
+60081,a yellow box,-14.0,no
+60089,,,no
+60099,,,no
+60101,,,yes
+60119,,,yes
+60121,a yellow box; bus lane paint,-22.0,yes
+60139,,,yes
+60141,,,no
+60159,,,yes
+60161,,,yes
+60179,a yellow box,-19.0,no
+60181,,,no
+60191,,,no
+60199,,,no
+60201,,,no
+60209,,,no
+60211,,,yes
+60219,,,no
+60221,a yellow box,-24.0,no
+60229,,,no
+60241,,,no
+60249,,,no
+60251,,,no
+60261,a yellow box,-15.0,no
+60269,bus lane paint,-13.0,no
+61009,,,no
+61019,a yellow box; bus lane paint,-18.0,yes
+61021,bus lane paint,-20.0,yes
+61029,bus lane paint,-20.0,yes
+61031,,,no
+61039,bus lane paint,-18.0,no
+61041,a yellow box,-18.0,no
+61049,,,no
+61061,,,no
+61069,,,no
+61079,,,no
+61089,,,no
+61099,,,no
+61101,,,no
+61111,,,no
+61119,,,no
+61121,a yellow box,-17.0,no
+61129,a yellow box,-20.0,no
+61131,,,no
+61139,,,no
+62011,a yellow box,-23.0,no
+62019,a yellow box,-20.0,no
+62021,bus lane paint,-4.0,no
+62029,,,no
+62031,a yellow box; bus lane paint,-17.0,yes
+62039,a yellow box; bus lane paint,-27.0,yes
+62041,,,yes
+62049,,,yes
+62051,a yellow box; bus lane paint,-18.0,yes
+62059,a yellow box; bus lane paint,-28.0,yes
+62061,a yellow box,-19.0,no
+62069,a yellow box,-11.0,no
+62071,,,no
+62079,a yellow box,-18.0,no
+62081,,,no
+62089,,,no
+62091,,,no
+62099,,,no
+62101,,,no
+62109,,,no
+62111,bus lane paint,-22.0,yes
+62119,,,no
+62121,a yellow box,-30.0,no
+62129,a yellow box,-13.0,no
+62131,a yellow box; bus lane paint,-14.0,no
+62139,a yellow box; bus lane paint,-20.0,yes
+62141,,,no
+62149,a yellow box; bus lane paint,-19.0,yes
+62151,,,no
+62159,,,no
+62161,,,no
+62169,,,no
+62171,,,no
+62179,,,no
+62189,,,yes
+62219,,,no
+62221,,,no
+62229,a yellow box,-17.0,no
+62239,bus lane paint,-36.0,yes
+62241,a yellow box; bus lane paint,-30.0,yes
+62249,bus lane paint,-27.0,yes
+62251,,,no
+62261,,,no
+62271,,,no
+62301,,,no
+62309,,,no
+63011,a yellow box,-17.0,no
+63019,,,no
+63021,bus lane paint,-19.0,yes
+63029,,,yes
+63031,bus lane paint,-17.0,yes
+63039,a yellow box; bus lane paint,-26.0,yes
+63041,,,yes
+63049,,,yes
+63051,a yellow box; bus lane paint,-38.0,yes
+63059,bus lane paint,-39.0,yes
+63061,bus lane paint,-29.0,yes
+63069,a yellow box; bus lane paint,-28.0,yes
+63071,bus lane paint,-29.0,yes
+63079,a yellow box; bus lane paint,-30.0,yes
+63081,bus lane paint,-30.0,yes
+63089,bus lane paint,-30.0,yes
+63091,bus lane paint,-30.0,yes
+63099,bus lane paint,-30.0,yes
+63101,bus lane paint,-25.0,yes
+63109,bus lane paint,-22.0,yes
+63119,,,no
+63131,,,no
+63139,,,no
+63141,a yellow box; bus lane paint,-27.0,yes
+63149,bus lane paint,-27.0,yes
+63151,,,no
+63159,,,no
+63161,a give-way box,-22.0,no
+63169,,,no
+63179,,,no
+63181,a yellow box,8.0,no
+63189,,,no
+63191,,,no
+63199,a yellow box,-14.0,no
+63201,a give-way box,-20.0,no
+63209,a yellow box,-27.0,no
+63211,,,no
+63219,,,no
+63221,,,no
+63229,,,no
+63231,,,no
+63239,,,no
+63241,a yellow box; bus lane paint,-30.0,yes
+63249,a yellow box; bus lane paint,-34.0,yes
+63261,,,no
+63269,,,no
+63271,,,no
+63279,,,no
+63281,,,no
+63289,,,no
+63291,a yellow box,-16.0,no
+63299,a yellow box,-15.0,no
+63301,a yellow box,-25.0,no
+63309,,,no
+63311,a yellow box,-27.0,no
+63319,a yellow box,-26.0,no
+63321,bus lane paint,-36.0,yes
+63329,a yellow box; bus lane paint,-36.0,yes
+63331,bus lane paint,-29.0,yes
+63339,bus lane paint,-38.0,yes
+63341,a yellow box; bus lane paint,-33.0,yes
+63349,bus lane paint,-30.0,yes
+63351,a yellow box,-26.0,no
+63359,,,no
+63361,a give-way box,-19.0,no
+63369,a yellow box,-27.0,no
+63371,,,no
+63379,,,no
+63381,,,no
+63389,,,no
+63391,a give-way box,-28.0,no
+63399,a yellow box,-26.0,no
+64011,,,yes
+64019,bus lane paint,-40.0,yes
+64021,a yellow box,-27.0,no
+64029,a yellow box,-31.0,no
+64031,,,no
+64039,,,no
+64041,,,no
+64049,,,no
+64051,a yellow box,-16.0,no
+64059,,,no
+64061,,,no
+64069,a yellow box,-19.0,no
+64071,a yellow box,-18.0,no
+64079,a yellow box,-27.0,no
+64081,,,no
+64089,,,no
+64091,,,no
+64099,,,no
+64101,a give-way box,-37.0,no
+64109,a yellow box,-26.0,no
+64111,,,no
+64119,a give-way box,-35.0,no
+64121,,,no
+64129,a yellow box,-18.0,no
+64131,,,no
+64139,,,no
+64141,,,no
+64149,,,no
+64151,,,no
+64159,a yellow box,-28.0,no
+64161,a yellow box,-18.0,no
+64169,a yellow box,-29.0,no
+64171,,,no
+64179,,,no
+64181,,,no
+64189,,,no
+64191,,,no
+64199,,,no
+64201,,,no
+64209,a yellow box,-27.0,no
+64221,,,no
+64229,,,no
+64231,,,no
+64239,a yellow box,-20.0,no
+64241,,,no
+64249,a yellow box,-19.0,no
+64251,,,no
+64259,,,no
+64301,a yellow box,-25.0,no
+64309,a give-way box,-19.0,no
+64311,a give-way box,-20.0,no
+64319,a give-way box,9.0,no
+64321,a yellow box,5.0,no
+64329,a yellow box,-13.0,no
+64331,,,no
+64339,,,no
+64341,,,no
+64349,a yellow box,-22.0,no
+64351,,,no
+64359,,,no
+64361,,,no
+64369,a yellow box,6.0,no
+64371,,,no
+64379,,,no
+64381,,,no
+64389,,,no
+64391,,,no
+64397,,,no
+64399,,,no
+64401,,,no
+64409,,,no
+64411,,,no
+64419,,,no
+64421,,,no
+64429,,,no
+64431,,,no
+64439,,,no
+64441,,,no
+64449,,,no
+64461,a yellow box,-15.0,no
+64469,a yellow box,-20.0,no
+64471,a yellow box,-33.0,no
+64479,a yellow box,-25.0,no
+64481,a yellow box,-29.0,no
+64489,a yellow box,-28.0,no
+64491,a yellow box,-23.0,no
+64499,a yellow box,-23.0,no
+64509,,,no
+64519,,,no
+64521,,,no
+64529,,,no
+64541,,,no
+64549,,,no
+64559,,,no
+64561,,,no
+64571,,,no
+64579,,,no
+64601,,,no
+64609,,,no
+64611,,,no
+64619,,,no
+64621,a yellow box,-18.0,no
+64629,a yellow box,-16.0,no
+65011,,,no
+65019,,,no
+65021,,,no
+65029,a give-way box,-19.0,no
+65039,,,no
+65049,a give-way box,-38.0,no
+65059,,,no
+65061,a yellow box,-25.0,no
+65069,a yellow box,-13.0,no
+65071,a yellow box,-18.0,no
+65079,,,no
+65081,,,no
+65089,,,no
+65091,,,no
+65099,,,no
+65101,,,no
+65109,,,no
+65141,a give-way box,-15.0,no
+65149,a give-way box,-17.0,no
+65151,a yellow box,-16.0,no
+65159,a yellow box,-9.0,no
+65161,,,no
+65169,,,no
+65171,a yellow box,-14.0,no
+65179,,,no
+65181,a yellow box,-21.0,no
+65189,a yellow box,-21.0,no
+65191,,,no
+65199,,,no
+65201,a yellow box,-19.0,no
+65209,a yellow box,-19.0,no
+65211,,,no
+65219,,,no
+65221,,,no
+65229,,,no
+65231,,,no
+65239,,,no
+65241,,,no
+65249,,,no
+65261,,,no
+65269,,,no
+65271,,,no
+65279,,,no
+65281,a give-way box,-15.0,no
+65289,a give-way box,-17.0,no
+65301,,,no
+65309,,,no
+65311,,,no
+65319,,,no
+65321,,,no
+65329,,,no
+65331,,,no
+65339,a yellow box,-25.0,no
+65341,,,no
+65349,,,no
+65351,a yellow box,-21.0,no
+65359,a yellow box,-20.0,no
+65371,a yellow box,-17.0,no
+65379,a yellow box,-18.0,no
+65381,,,no
+65389,,,no
+65391,a yellow box,-14.0,no
+65399,a yellow box,-17.0,no
+65401,,,no
+65409,,,no
+65411,,,no
+65419,,,no
+65429,,,no
+65431,a yellow box,-15.0,no
+65439,a yellow box,-18.0,no
+65441,,,no
+65449,,,no
+65451,a yellow box,-22.0,no
+65459,a yellow box,-20.0,no
+65461,a yellow box,-14.0,no
+65469,a yellow box,-17.0,no
+65481,bus lane paint,-19.0,yes
+65489,,,yes
+65491,,,no
+65499,,,no
+65521,,,no
+65529,,,no
+65531,a yellow box,-20.0,no
+65539,,,no
+65541,,,no
+65549,,,no
+65551,a yellow box,-18.0,no
+65559,,,no
+65561,,,no
+65569,,,no
+65571,,,no
+65579,,,no
+65581,,,no
+65589,,,no
+65591,,,no
+65599,,,no
+65601,,,no
+65609,,,no
+65611,,,no
+65619,,,no
+65631,,,no
+65639,a yellow box,-17.0,no
+65641,,,no
+65661,,,no
+65669,,,no
+65671,,,no
+65679,,,no
+65701,a give-way box,-20.0,no
+65709,a give-way box,-19.0,no
+65711,,,no
+65719,a yellow box,-16.0,no
+65721,,,no
+65729,a yellow box,-19.0,no
+65731,,,no
+65739,,,no
+65791,,,no
+65801,,,no
+65809,,,no
+66011,a give-way box,-14.0,no
+66019,,,no
+66021,,,no
+66029,,,no
+66031,a give-way box,-26.0,no
+66039,a give-way box,-20.0,no
+66041,bus lane paint,-29.0,yes
+66049,a yellow box; bus lane paint,-29.0,yes
+66051,a yellow box; bus lane paint,-29.0,yes
+66059,a yellow box; bus lane paint,-28.0,yes
+66061,,,no
+66069,,,no
+66071,a yellow box,-23.0,no
+66079,,,no
+66081,a yellow box,-24.0,no
+66089,,,no
+66091,,,no
+66099,,,no
+66101,a yellow box; bus lane paint,-19.0,yes
+66109,,,no
+66111,,,no
+66119,,,no
+66121,,,no
+66129,,,no
+66131,a yellow box,3.0,no
+66139,,,no
+66141,,,no
+66149,a yellow box,0.0,no
+66151,,,no
+66161,,,no
+66171,,,no
+66181,,,no
+66191,,,no
+66201,,,no
+66211,,,no
+66221,,,no
+66241,,,no
+66251,,,no
+66261,,,no
+66271,,,no
+66291,,,no
+66301,,,no
+66309,a yellow box,-20.0,no
+66311,,,no
+66319,,,no
+66321,a yellow box,-21.0,no
+66329,,,no
+66331,a yellow box; bus lane paint,-20.0,yes
+66339,a yellow box; bus lane paint,-20.0,yes
+66341,a yellow box; bus lane paint,-22.0,yes
+66349,a yellow box; bus lane paint,-12.0,yes
+66351,a yellow box,-13.0,no
+66359,,,no
+66361,a give-way box; a yellow box,-22.0,no
+66369,a give-way box,-24.0,no
+66371,,,no
+66379,,,no
+66381,a yellow box,-20.0,no
+66389,a yellow box,-29.0,no
+66391,,,no
+66399,,,no
+66401,,,no
+66409,,,no
+66411,,,no
+66419,,,no
+66421,a yellow box,-29.0,no
+66429,,,no
+66431,a yellow box,-20.0,no
+66439,a yellow box,-25.0,no
+66451,a give-way box,-27.0,no
+66459,a give-way box,-26.0,no
+66461,a yellow box,-30.0,no
+66471,,,no
+66479,a give-way box,-27.0,no
+66481,a yellow box,-15.0,no
+66489,a yellow box,-18.0,no
+66491,a yellow box,-42.0,no
+66499,a yellow box,-17.0,no
+66509,,,no
+66511,,,no
+66519,,,no
+66521,,,no
+66529,,,no
+66531,,,no
+66539,,,no
+66541,,,no
+66549,a yellow box,-19.0,no
+66551,,,no
+66559,,,no
+66561,,,no
+66569,,,no
+66571,,,no
+66579,a yellow box,-7.0,no
+66581,,,no
+66589,,,no
+66599,a yellow box,-4.0,no
+66601,,,no
+66609,,,no
+66701,,,no
+66709,,,no
+67011,,,no
+67019,a yellow box,-17.0,no
+67021,,,no
+67029,,,no
+67039,,,no
+67041,a give-way box,-29.0,no
+67049,a yellow box,-12.0,no
+67051,,,no
+67059,,,no
+67061,a give-way box,-28.0,no
+67069,a give-way box,-38.0,no
+67071,a give-way box,-27.0,no
+67079,a yellow box,-23.0,no
+67081,a yellow box,-15.0,no
+67089,a yellow box,-16.0,no
+67091,,,no
+67099,,,no
+67101,,,no
+67109,,,no
+67111,a yellow box,-26.0,no
+67119,,,no
+67121,a yellow box,-26.0,no
+67129,,,no
+67131,a give-way box,-39.0,no
+67139,a give-way box,-21.0,no
+67141,,,no
+67151,a yellow box,-22.0,no
+67159,,,no
+67161,a yellow box,-25.0,no
+67169,,,no
+67171,,,no
+67179,,,no
+67181,a yellow box,-19.0,no
+67189,a yellow box,-18.0,no
+67191,,,no
+67199,,,no
+67201,,,no
+67209,,,no
+67211,a yellow box,-21.0,no
+67219,,,no
+67221,,,no
+67229,a yellow box,-27.0,no
+67231,a yellow box,-11.0,no
+67239,a yellow box,-15.0,no
+67241,,,no
+67249,,,no
+67251,,,no
+67259,,,no
+67261,a yellow box,-34.0,no
+67269,,,no
+67271,a give-way box,-19.0,no
+67279,a give-way box,-17.0,no
+67281,,,no
+67289,,,no
+67291,a yellow box,-19.0,no
+67299,,,no
+67301,a yellow box,-23.0,no
+67309,a yellow box,-19.0,no
+67311,,,no
+67319,,,no
+67321,a yellow box,-19.0,no
+67329,a yellow box,-18.0,no
+67331,,,no
+67339,,,no
+67341,,,no
+67349,,,no
+67351,a yellow box,-16.0,no
+67359,a yellow box,-13.0,no
+67361,,,no
+67369,a yellow box,-18.0,no
+67371,,,no
+67379,,,no
+67381,,,no
+67389,a yellow box,-14.0,no
+67391,,,no
+67399,,,no
+67401,,,no
+67409,,,no
+67411,a give-way box,-19.0,no
+67419,a yellow box,-13.0,no
+67421,a yellow box,-15.0,no
+67429,,,no
+67431,,,no
+67439,,,no
+67441,a yellow box,-15.0,no
+67449,a yellow box,-14.0,no
+67451,a give-way box,-27.0,no
+67459,a give-way box,-16.0,no
+67461,,,no
+67469,a give-way box,-17.0,no
+67471,,,no
+67479,,,no
+67481,,,no
+67489,,,no
+67491,,,no
+67499,,,no
+67501,,,no
+67509,a yellow box,-19.0,no
+67511,a yellow box,-17.0,no
+67519,,,no
+67521,,,no
+67529,,,no
+67531,,,no
+67539,,,no
+67541,a give-way box,8.0,no
+67549,,,no
+67551,,,no
+67559,a yellow box,-16.0,no
+67561,,,no
+67569,,,no
+67571,,,no
+67579,,,no
+67591,a give-way box,-13.0,no
+67599,a give-way box,-13.0,no
+67601,a yellow box,-22.0,no
+67609,a yellow box,-22.0,no
+67611,,,no
+67619,,,no
+67621,,,no
+67629,,,no
+67631,,,no
+67639,,,no
+67641,a yellow box,-18.0,no
+67649,,,no
+67651,,,no
+67659,a yellow box,-12.0,no
+67661,,,no
+67671,,,no
+67689,,,no
+67691,,,no
+67699,,,no
+67701,,,no
+67708,,,no
+67709,,,no
+67711,,,no
+67719,,,no
+67721,,,no
+67729,,,no
+67731,a yellow box,-20.0,no
+67739,,,no
+67741,,,no
+67749,,,no
+67761,,,no
+67769,,,no
+67991,,,no
+67999,,,no
+68011,a yellow box,-15.0,no
+68019,a yellow box,-16.0,no
+68021,a yellow box,-16.0,no
+68029,,,no
+68031,,,no
+68039,,,no
+68049,,,no
+68051,,,no
+68059,,,no
+68061,,,no
+68069,,,no
+68081,,,no
+68089,,,no
+68091,,,no
+68099,,,no
+68101,,,no
+68109,,,no
+68111,,,no
+68119,,,no
+68121,a yellow box,-20.0,no
+68129,a yellow box,-20.0,no
+68131,,,no
+68139,,,no
+68141,,,no
+68149,,,no
+68151,,,no
+68159,,,no
+68161,,,no
+68169,,,no
+68171,,,no
+68179,,,no
+68181,,,no
+68189,,,no
+68191,,,no
+68199,,,no
+68201,,,no
+68209,,,no
+68239,,,no
+69091,,,no
+69099,,,no
+70011,a yellow box; bus lane paint,-25.0,yes
+70019,a yellow box; bus lane paint,-43.0,yes
+70021,a yellow box; bus lane paint,-34.0,yes
+70029,,,yes
+70031,a yellow box; bus lane paint,-36.0,yes
+70039,a yellow box; bus lane paint,-33.0,yes
+70041,,,no
+70049,,,no
+70051,,,no
+70059,a yellow box,-28.0,no
+70061,a yellow box,-17.0,no
+70069,a yellow box,-17.0,no
+70071,,,no
+70079,,,no
+70081,,,no
+70089,,,no
+70091,,,no
+70099,,,no
+70101,,,yes
+70109,a yellow box; bus lane paint,-24.0,yes
+70111,,,yes
+70119,,,yes
+70121,,,yes
+70129,,,no
+70131,,,yes
+70139,,,no
+70141,,,yes
+70149,,,no
+70151,,,no
+70171,,,yes
+70181,,,yes
+70201,a yellow box,-17.0,no
+70211,,,no
+70221,a yellow box,-25.0,no
+70241,,,no
+70251,a yellow box; bus lane paint,-20.0,yes
+70259,a yellow box; bus lane paint,-19.0,yes
+70261,bus lane paint,-19.0,yes
+70269,a yellow box; bus lane paint,-17.0,yes
+70271,a yellow box; bus lane paint,-18.0,yes
+70279,a yellow box; bus lane paint,-20.0,yes
+70281,,,no
+70289,a yellow box; bus lane paint,-17.0,yes
+70291,,,no
+70299,a yellow box; bus lane paint,-19.0,yes
+70301,a yellow box,-21.0,no
+70309,a give-way box,-21.0,no
+70311,,,no
+70319,,,no
+70321,,,no
+70329,,,no
+70341,,,no
+70349,,,no
+70359,,,no
+70361,,,no
+70371,a yellow box,-17.0,no
+70379,a yellow box,-15.0,no
+70401,,,no
+70409,,,no
+71011,,,no
+71021,a yellow box,-17.0,no
+71029,,,no
+71031,a yellow box,-14.0,no
+71041,,,no
+71049,a yellow box,-14.0,no
+71051,a yellow box; bus lane paint,-25.0,yes
+71059,bus lane paint,-23.0,yes
+71061,a yellow box; bus lane paint,-29.0,yes
+71069,bus lane paint,-28.0,yes
+71071,,,yes
+71079,,,yes
+71081,,,yes
+71089,,,yes
+71091,,,yes
+71099,,,yes
+71101,,,no
+71111,,,no
+71119,,,no
+71121,a yellow box,-21.0,no
+71129,a yellow box,-20.0,no
+71131,a yellow box,-15.0,no
+71139,,,no
+71141,a give-way box,-19.0,no
+71149,a give-way box,-23.0,no
+71151,a give-way box,-25.0,no
+71159,a give-way box,-26.0,no
+71161,a yellow box,-17.0,no
+71169,a yellow box,-26.0,no
+71171,,,no
+71179,,,no
+71181,a yellow box,-22.0,no
+71189,a yellow box,-13.0,no
+71191,a yellow box,-22.0,no
+71201,,,no
+71209,,,no
+71211,,,no
+71219,,,no
+71221,,,no
+71229,,,no
+71291,,,no
+71299,,,no
+71331,,,no
+71339,,,no
+72011,,,yes
+72019,,,yes
+72021,a give-way box,-20.0,no
+72029,a give-way box,-10.0,no
+72031,a give-way box,-23.0,no
+72039,a give-way box,-23.0,no
+72041,a give-way box,-23.0,no
+72049,a give-way box,-26.0,no
+72051,a yellow box,-23.0,no
+72059,a yellow box,-21.0,no
+72061,a yellow box,-20.0,no
+72069,a give-way box; a yellow box,-27.0,no
+72071,a give-way box,-6.0,no
+72079,a give-way box,-23.0,no
+72131,,,no
+72139,,,no
+72141,,,no
+72149,,,no
+72151,,,no
+72159,,,no
+72161,,,no
+72169,,,no
+72171,,,no
+72179,,,no
+73019,,,no
+73021,a yellow box,-19.0,no
+73029,,,no
+73031,a yellow box,-31.0,no
+73039,a yellow box,-19.0,no
+73041,,,no
+73049,,,no
+74011,,,no
+74019,a yellow box,-19.0,no
+74021,,,no
+74029,,,no
+74031,a yellow box,-31.0,no
+74039,,,no
+74041,,,no
+74051,a yellow box,-18.0,no
+74059,,,no
+74941,,,no
+74949,,,no
+75021,,,no
+75031,a yellow box,-14.0,no
+75039,,,no
+75041,,,no
+75061,,,no
+75071,,,no
+75079,,,no
+75081,,,no
+75089,,,no
+75099,,,no
+75101,,,no
+75109,,,no
+75111,,,no
+75121,a yellow box,-35.0,no
+75129,a yellow box,-15.0,no
+75131,a give-way box,-23.0,no
+75139,,,no
+75141,a give-way box,-25.0,no
+75149,,,no
+75151,,,no
+75159,,,no
+75161,,,no
+75169,,,no
+75171,a yellow box,-21.0,no
+75179,a yellow box,-19.0,no
+75201,,,no
+75209,,,no
+75219,,,no
+75221,bus lane paint,-28.0,yes
+75229,bus lane paint,-28.0,yes
+75231,bus lane paint,-42.0,yes
+75239,bus lane paint,-35.0,yes
+75241,bus lane paint,-20.0,yes
+75249,,,yes
+75251,a yellow box,-14.0,no
+75259,a yellow box,-20.0,no
+75261,,,no
+75269,a yellow box,-20.0,no
+75271,a give-way box,-31.0,no
+75279,a give-way box,-20.0,no
+75281,a give-way box,-31.0,no
+75289,a give-way box,-22.0,no
+75291,,,no
+75299,,,no
+75311,,,no
+75319,,,no
+75329,,,no
+75339,,,no
+75341,a yellow box,-7.0,no
+75349,,,no
+75351,,,no
+75359,,,no
+75361,,,no
+75369,,,no
+75371,,,no
+75379,bus lane paint,-19.0,yes
+75381,,,no
+75391,,,no
+75401,,,no
+75409,,,no
+75411,,,no
+75419,,,no
+75461,a yellow box,-18.0,no
+75469,a yellow box,-18.0,no
+75471,a yellow box,-20.0,no
+75479,a yellow box,-21.0,no
+75481,,,no
+75489,,,no
+75491,a give-way box,-19.0,no
+75499,a give-way box,-20.0,no
+75501,,,no
+75509,,,no
+75511,,,no
+75519,,,no
+75521,,,no
+75529,,,no
+75531,,,no
+75539,,,no
+75541,a yellow box,-21.0,no
+75549,a give-way box,-22.0,no
+75551,a give-way box,-23.0,no
+75559,,,no
+75561,,,no
+75569,a yellow box,-19.0,no
+75571,,,no
+75579,,,no
+75581,,,no
+75589,,,no
+75591,,,no
+75601,,,no
+75609,,,no
+75611,,,no
+75619,,,no
+76031,,,no
+76039,,,no
+76041,,,no
+76049,,,no
+76051,a yellow box,-22.0,no
+76059,a yellow box,-24.0,no
+76061,bus lane paint,-26.0,yes
+76069,a yellow box; bus lane paint,-30.0,yes
+76071,a yellow box; bus lane paint,-20.0,yes
+76079,a yellow box; bus lane paint,-25.0,yes
+76081,bus lane paint,-25.0,yes
+76089,a yellow box; bus lane paint,-22.0,yes
+76091,bus lane paint,-25.0,yes
+76099,bus lane paint,-25.0,yes
+76101,,,no
+76109,a yellow box,-28.0,no
+76111,a yellow box,-20.0,no
+76119,a yellow box,-22.0,no
+76131,a yellow box,-15.0,no
+76139,a yellow box,-14.0,no
+76141,a yellow box,-15.0,no
+76149,a yellow box,-28.0,no
+76151,,,no
+76159,,,no
+76161,,,no
+76169,,,no
+76171,,,no
+76179,,,no
+76181,,,no
+76189,,,no
+76191,a yellow box,-24.0,no
+76199,a yellow box,-26.0,no
+76201,a give-way box,-25.0,no
+76209,a yellow box,-25.0,no
+76211,a yellow box,-16.0,no
+76219,a yellow box,-22.0,no
+76221,a yellow box,-15.0,no
+76229,a yellow box,-19.0,no
+76231,a yellow box,-25.0,no
+76239,a give-way box,-34.0,no
+76241,a yellow box,-22.0,no
+76249,a yellow box,-18.0,no
+76251,,,no
+76259,,,no
+76261,,,no
+76269,,,no
+76271,,,no
+76279,,,no
+76291,a yellow box,-24.0,no
+76301,,,no
+76311,a yellow box,-16.0,no
+76319,,,no
+76321,,,no
+76329,,,no
+76339,,,no
+76341,a yellow box,-20.0,no
+76349,a yellow box,-25.0,no
+76351,a yellow box,4.0,no
+76359,a yellow box,-13.0,no
+76361,a yellow box,-29.0,no
+76369,,,no
+76371,,,no
+76391,,,no
+76399,,,no
+76401,,,no
+76409,,,no
+76411,,,no
+76419,a yellow box,-15.0,no
+76421,,,no
+76429,,,no
+76431,,,no
+76439,,,no
+76441,,,no
+76449,,,no
+76451,,,no
+76459,,,no
+76461,,,no
+76469,,,no
+76471,,,no
+76481,,,no
+76511,,,no
+76519,,,no
+76521,,,no
+76529,,,no
+76541,a give-way box,-19.0,no
+76549,a give-way box,-17.0,no
+77011,,,no
+77019,,,no
+77021,a give-way box,-18.0,no
+77029,,,no
+77031,,,no
+77039,,,no
+77041,,,no
+77049,,,no
+77051,a give-way box,-26.0,no
+77059,a give-way box,9.0,no
+77061,,,no
+77069,,,no
+77071,,,no
+77079,,,no
+77081,,,no
+77089,,,no
+77091,,,no
+77099,,,no
+77101,,,no
+77109,,,no
+77111,,,no
+77119,,,no
+77129,,,no
+77131,,,no
+77139,a yellow box,-23.0,no
+77141,,,no
+77161,,,no
+77169,,,no
+77171,,,no
+77179,a yellow box,-27.0,no
+77181,,,no
+77189,a yellow box,-16.0,no
+77191,,,no
+77199,,,no
+77201,a yellow box,-24.0,no
+77209,a yellow box,-26.0,no
+77211,,,no
+77219,,,no
+77221,,,no
+77231,a give-way box,-18.0,no
+77239,a give-way box,-14.0,no
+77241,a yellow box,-24.0,no
+77249,a yellow box,-24.0,no
+77251,,,no
+77259,,,no
+77261,,,no
+77269,,,no
+77271,,,no
+77279,a yellow box,-27.0,no
+77281,a yellow box,-24.0,no
+77289,a yellow box,-19.0,no
+77291,,,no
+77301,,,no
+77309,,,no
+77311,,,no
+77319,,,no
+77321,a yellow box,-36.0,no
+77329,a yellow box,-25.0,no
+77331,,,no
+77339,,,no
+77341,,,no
+77349,,,no
+77351,,,no
+77359,,,no
+77361,,,no
+77369,,,no
+77379,a yellow box,-17.0,no
+77381,,,no
+77389,,,no
+77401,,,no
+77409,,,no
+78031,,,no
+78039,,,no
+78049,,,no
+78061,a give-way box,-25.0,no
+78069,a give-way box,-25.0,no
+78071,,,no
+78079,,,no
+78081,,,no
+78089,a yellow box,-20.0,no
+78091,,,no
+78099,,,no
+78101,,,no
+78109,a yellow box,9.0,no
+78111,,,no
+78119,a yellow box,-18.0,no
+78121,,,no
+78129,,,no
+78131,,,no
+78139,,,no
+78141,,,no
+78149,,,no
+78151,a yellow box,-27.0,no
+78159,a yellow box,-24.0,no
+78161,,,no
+78169,a yellow box,-27.0,no
+78171,a yellow box,4.0,no
+78179,,,no
+78181,,,no
+78189,,,no
+78191,,,no
+78199,,,no
+78201,,,no
+78209,,,no
+78211,,,no
+78219,,,no
+78221,a yellow box,-15.0,no
+78229,a yellow box,-11.0,no
+78231,,,no
+78241,,,no
+78251,,,no
+78259,,,no
+78261,,,no
+78269,,,no
+78271,,,no
+78279,,,no
+80011,bus lane paint,-37.0,yes
+80029,a yellow box; bus lane paint,-20.0,yes
+80031,a yellow box; bus lane paint,-20.0,yes
+80039,bus lane paint,-13.0,yes
+80049,a yellow box; bus lane paint,-21.0,yes
+80051,,,yes
+80069,,,yes
+80071,,,yes
+80089,,,yes
+80091,,,yes
+80101,a yellow box,-20.0,no
+80109,,,no
+80141,a yellow box,-12.0,no
+80149,,,no
+80151,,,no
+80159,a yellow box,-24.0,no
+80161,,,no
+80169,,,no
+80171,,,no
+80179,,,no
+80181,,,no
+80189,,,no
+80191,a give-way box,-15.0,no
+80199,,,no
+80229,,,no
+80231,,,no
+80239,,,no
+80249,,,no
+80251,,,no
+80259,,,no
+80269,,,no
+80271,,,no
+80279,,,no
+80291,,,no
+80299,a yellow box,-20.0,no
+80301,,,no
+80309,,,no
+80311,,,no
+80319,a yellow box,-20.0,no
+81011,,,no
+81029,,,yes
+81031,,,yes
+81049,,,yes
+81051,,,yes
+81069,,,yes
+81081,a yellow box; bus lane paint,-34.0,yes
+81089,,,no
+81091,,,yes
+81099,a yellow box; bus lane paint,-29.0,yes
+81101,a yellow box; bus lane paint,-13.0,yes
+81109,a yellow box; bus lane paint,-17.0,yes
+81111,a yellow box; bus lane paint,-50.0,yes
+81119,bus lane paint,-21.0,yes
+81129,a yellow box; bus lane paint,-28.0,yes
+81131,a yellow box,-11.0,no
+81139,,,no
+81141,a yellow box,-25.0,no
+81149,a yellow box,-22.0,no
+81151,,,no
+81159,,,no
+81161,a yellow box,9.0,no
+81169,,,no
+81171,,,no
+81179,,,no
+81181,a yellow box,-18.0,no
+81189,a yellow box,-18.0,no
+81191,,,no
+81199,,,no
+81201,,,no
+81209,a yellow box,-18.0,no
+81211,,,no
+81219,,,no
+81221,,,no
+81229,,,no
+81231,,,no
+82011,,,yes
+82029,,,yes
+82032,,,yes
+82033,,,yes
+82049,,,yes
+82051,a yellow box,-19.0,no
+82059,,,no
+82061,,,yes
+82069,,,yes
+82071,,,no
+82079,,,no
+82081,,,no
+82089,,,no
+82091,,,no
+82099,,,no
+82109,a yellow box,-23.0,no
+82111,a yellow box,-17.0,no
+82119,a yellow box,-15.0,no
+82121,a yellow box,-30.0,no
+82129,,,no
+82131,,,no
+82139,,,no
+82141,,,no
+82149,,,no
+82151,,,no
+82159,,,no
+82171,,,no
+82179,,,no
+82181,,,no
+82221,,,no
+82229,,,no
+82231,,,no
+82241,,,no
+82249,,,no
+82251,,,no
+82259,,,no
+83011,a yellow box; bus lane paint,-22.0,yes
+83029,,,yes
+83031,bus lane paint,-23.0,yes
+83049,,,yes
+83059,,,yes
+83062,a yellow box; bus lane paint,-22.0,yes
+83063,,,yes
+83079,,,yes
+83081,bus lane paint,-29.0,yes
+83099,,,yes
+83101,,,yes
+83109,,,yes
+83111,,,yes
+83119,,,yes
+83121,,,no
+83129,,,no
+83131,,,no
+83139,,,no
+83141,a yellow box,-12.0,no
+83149,,,no
+83151,,,no
+83159,,,no
+83169,,,no
+83171,,,no
+83179,,,no
+83181,,,no
+83189,,,no
+83191,,,no
+83199,,,no
+83201,,,no
+83209,,,no
+83219,,,no
+83229,,,no
+83239,,,no
+83249,,,no
+83251,,,no
+83261,,,no
+83269,,,no
+83281,,,no
+83291,,,no
+83299,a yellow box,7.0,no
+83301,,,no
+83309,,,no
+83311,,,no
+83319,,,no
+83321,,,no
+83329,,,no
+83331,,,no
+83341,,,no
+83351,,,no
+83361,,,no
+83371,,,no
+83381,,,no
+84011,a yellow box; bus lane paint,-28.0,yes
+84019,bus lane paint,-40.0,yes
+84021,a yellow box; bus lane paint,-28.0,yes
+84029,a yellow box; bus lane paint,-26.0,yes
+84031,a yellow box; bus lane paint,-14.0,yes
+84039,a yellow box; bus lane paint,-30.0,yes
+84041,a yellow box; bus lane paint,-29.0,yes
+84049,a yellow box; bus lane paint,-37.0,yes
+84051,a yellow box; bus lane paint,-39.0,yes
+84059,a yellow box; bus lane paint,-42.0,yes
+84061,a yellow box; bus lane paint,-40.0,yes
+84069,,,yes
+84071,,,no
+84079,,,no
+84081,,,no
+84089,,,no
+84101,,,no
+84109,,,no
+84111,,,no
+84119,a yellow box,-20.0,no
+84121,,,no
+84129,,,no
+84131,,,no
+84139,,,no
+84141,,,no
+84149,,,no
+84151,a yellow box,-19.0,no
+84159,,,no
+84161,,,no
+84169,,,no
+84191,,,no
+84199,,,no
+84201,a yellow box; bus lane paint,-22.0,yes
+84209,a yellow box; bus lane paint,-17.0,yes
+84211,a yellow box,-23.0,no
+84219,a yellow box,-24.0,no
+84221,a yellow box,-23.0,no
+84229,a yellow box,-25.0,no
+84231,,,no
+84239,,,no
+84241,a yellow box,-24.0,no
+84249,,,no
+84251,,,no
+84259,,,no
+84261,,,no
+84269,a yellow box,-28.0,no
+84271,a yellow box,-19.0,no
+84279,,,no
+84281,,,no
+84289,,,no
+84301,,,no
+84309,a yellow box,-21.0,no
+84311,,,no
+84319,a yellow box,-21.0,no
+84321,a yellow box,-24.0,no
+84329,a yellow box,-25.0,no
+84331,,,no
+84339,a yellow box,-22.0,no
+84341,a yellow box,-25.0,no
+84349,,,no
+84351,a yellow box,-27.0,no
+84359,a yellow box,-25.0,no
+84361,a yellow box,-8.0,no
+84369,,,no
+84371,,,no
+84379,,,no
+84381,,,no
+84391,,,no
+84401,,,no
+84409,,,no
+84411,,,no
+84419,,,no
+84421,,,no
+84429,,,no
+84431,,,no
+84439,,,no
+84449,,,no
+84451,a give-way box,-15.0,no
+84459,a give-way box,-19.0,no
+84461,,,no
+84469,,,no
+84471,a yellow box,-19.0,no
+84479,a yellow box,-20.0,no
+84481,,,no
+84489,a yellow box,-23.0,no
+84491,a yellow box,-26.0,no
+84499,a give-way box,-19.0,no
+84501,,,no
+84511,,,no
+84521,bus lane paint,-18.0,yes
+84529,,,yes
+84539,a give-way box,-12.0,no
+84541,,,no
+84549,,,no
+84551,,,no
+84559,,,no
+84561,,,no
+84569,,,no
+84571,,,no
+84579,,,no
+84581,,,no
+84589,,,no
+84591,,,no
+84599,,,no
+84601,,,no
+84609,,,no
+84611,a give-way box,-30.0,no
+84619,,,no
+84621,a yellow box,-32.0,no
+84629,a yellow box,-28.0,no
+84631,,,no
+84639,,,no
+84641,,,no
+84649,,,no
+84651,,,no
+84659,,,no
+84661,,,no
+84669,,,no
+84671,a give-way box,-15.0,no
+84679,,,no
+84681,,,no
+84691,,,no
+84701,,,no
+84709,a give-way box,-28.0,no
+85019,a yellow box,-24.0,no
+85021,,,no
+85029,,,no
+85031,,,no
+85039,,,no
+85041,a yellow box,8.0,no
+85049,a yellow box,-34.0,no
+85051,,,no
+85059,,,no
+85061,,,no
+85069,,,no
+85071,a yellow box,-18.0,no
+85079,a give-way box,-21.0,no
+85081,a give-way box,-18.0,no
+85089,a give-way box; a yellow box,-37.0,no
+85091,bus lane paint,-19.0,yes
+85099,a yellow box; bus lane paint,-18.0,yes
+85101,,,yes
+85109,,,yes
+90019,,,no
+90021,,,no
+90029,,,no
+90031,,,no
+90039,,,no
+90041,,,no
+90049,,,no
+90051,,,no
+90059,,,no
+90061,a yellow box,-31.0,no
+90069,,,no
+90079,,,no
+91041,,,no
+91049,,,no
+91051,,,no
+91059,a give-way box,-33.0,no
+91061,,,no
+91069,,,no
+91071,,,no
+91079,,,no
+91081,,,no
+91089,,,no
+91091,,,no
+91099,,,no
+91101,,,no
+91111,,,no
+92041,bus lane paint,-25.0,yes
+92049,a yellow box; bus lane paint,-42.0,yes
+92051,a yellow box; bus lane paint,-50.0,yes
+92059,a yellow box; bus lane paint,-28.0,yes
+92061,bus lane paint,-29.0,yes
+92069,,,yes
+92071,bus lane paint,-32.0,yes
+92079,,,yes
+92081,bus lane paint,-29.0,yes
+92089,bus lane paint,-29.0,yes
+92091,,,no
+92099,,,no
+92101,,,no
+92109,,,no
+92111,,,no
+92119,,,no
+92121,,,no
+92129,,,no
+92131,,,no
+92139,,,no
+92141,,,no
+92149,,,no
+92151,,,no
+92159,,,no
+92161,,,no
+92169,a yellow box,-14.0,no
+92171,,,no
+92179,,,no
+92181,,,no
+92189,,,no
+92191,,,no
+92199,a yellow box,-18.0,no
+92201,,,no
+92209,,,no
+92211,,,no
+92219,,,no
+92221,,,no
+92229,,,no
+92231,,,no
+92239,,,no
+92241,,,no
+92249,,,no
+92251,,,no
+92261,,,no
+92271,,,no
+92279,,,no
+92289,,,no
+92301,,,no
+92309,,,no
+93011,bus lane paint,-31.0,yes
+93019,,,yes
+93021,bus lane paint,-27.0,yes
+93029,,,yes
+93031,,,no
+93039,a yellow box,-27.0,no
+93041,,,no
+93049,,,no
+93051,,,no
+93059,,,no
+93061,,,no
+93069,,,no
+93071,,,no
+93079,a yellow box,-64.0,no
+93081,,,no
+93089,,,no
+93091,,,no
+93099,,,no
+93101,,,no
+93109,,,no
+93111,,,no
+93119,,,no
+93121,,,no
+93129,,,no
+93131,a yellow box,-35.0,no
+93139,,,no
+93149,,,no
+93151,,,no
+93159,,,no
+93161,,,no
+93169,,,no
+93171,,,no
+93179,a yellow box,-18.0,no
+93181,,,no
+93189,,,no
+93199,,,no
+93201,,,no
+94011,,,no
+94019,,,no
+94021,,,no
+94029,,,no
+94031,,,no
+94039,,,no
+94041,,,no
+94049,,,no
+94051,a yellow box,-11.0,no
+94059,a yellow box,-20.0,no
+94061,,,no
+94069,,,no
+94089,,,no
+94099,,,no
+95011,,,no
+95019,,,yes
+95029,,,no
+95071,,,no
+95079,,,no
+95081,,,no
+95089,,,no
+95091,,,no
+95099,,,no
+95109,,,no
+95151,,,no
+95161,a yellow box,-17.0,no
+95169,,,no
+96011,a yellow box; bus lane paint,-31.0,yes
+96019,bus lane paint,-29.0,yes
+96021,,,no
+96029,,,no
+96031,a yellow box,-17.0,no
+96039,,,no
+96061,,,no
+96069,a yellow box,-19.0,no
+96071,,,no
+96079,,,no
+96081,,,no
+96089,a yellow box,-14.0,no
+96091,a yellow box,-19.0,no
+96099,a yellow box,-21.0,no
+96101,a yellow box; bus lane paint,-39.0,yes
+96109,a yellow box; bus lane paint,-39.0,yes
+96111,bus lane paint,-39.0,yes
+96119,a yellow box; bus lane paint,-19.0,yes
+96121,,,no
+96129,,,no
+96131,,,no
+96139,,,no
+96141,,,no
+96149,,,no
+96151,,,no
+96159,,,no
+96161,,,no
+96169,a yellow box,-19.0,no
+96171,,,no
+96179,,,no
+96181,a yellow box,-23.0,no
+96189,a yellow box,3.0,no
+96191,,,no
+96199,a yellow box,-17.0,no
+96201,,,no
+96209,,,no
+96219,,,no
+96221,,,no
+96229,,,no
+96231,,,no
+96239,,,no
+96241,,,no
+96249,,,no
+96251,,,no
+96259,,,no
+96261,,,no
+96269,,,no
+96271,,,no
+96281,bus lane paint,-4.0,yes
+96289,a yellow box; bus lane paint,-20.0,yes
+96291,,,no
+96299,,,no
+96301,a yellow box,-15.0,no
+96309,a yellow box,-32.0,no
+96311,,,no
+96319,,,no
+96321,,,no
+96329,,,no
+96331,,,no
+96341,,,no
+96351,,,no
+96361,,,no
+96371,,,no
+96389,,,no
+96391,,,no
+96401,,,no
+96411,,,no
+96419,,,no
+96421,,,no
+96429,,,no
+96431,,,no
+96439,,,no
+96441,,,no
+96449,a yellow box,-21.0,no
+97011,a yellow box,-20.0,no
+97019,a yellow box,-18.0,no
+97031,a yellow box,-20.0,no
+97039,a yellow box,-15.0,no
+97041,a yellow box,-19.0,no
+97049,a yellow box,-17.0,no
+97051,a yellow box,-16.0,no
+97059,a yellow box,-24.0,no
+97061,,,no
+97069,,,no
+97071,,,no
+97079,,,no
+97081,,,no
+97089,,,no
+97091,,,no
+97099,,,no
+97101,,,no
+97109,,,no
+97111,,,no
+97119,,,no
+97121,,,no
+97129,,,no
+97141,,,no
+97149,,,no
+97151,,,no
+97159,,,no
+97161,,,no
+97169,,,no
+97171,,,no
+97179,,,no
+97181,,,no
+97189,,,no
+97201,,,no
+97209,a yellow box,-19.0,no
+97301,,,no
+97311,,,no
+97321,,,no
+97331,,,no
+98011,a yellow box,-19.0,no
+98019,,,no
+98021,a yellow box,-22.0,no
+98029,,,no
+98041,,,no
+98049,,,no
+98069,,,no
+98071,,,no
+98079,,,no
+98081,,,no
+98089,,,no
+98091,a give-way box,-27.0,no
+98099,a give-way box,-38.0,no
+98101,a give-way box,-31.0,no
+98109,a yellow box,-32.0,no
+98111,,,no
+98119,,,no
+98121,,,no
+98129,,,no
+98131,,,no
+98139,,,no
+98141,,,no
+98149,,,no
+98151,,,no
+98161,,,no
+98171,,,no
+98181,,,no
+98199,,,no
+98219,,,no
+98229,,,no
+98281,,,no
+98289,,,no
+98291,,,no
+98299,,,no
+98301,,,no
+98309,,,no
+98311,,,no
+98319,,,no
+99011,,,no
+99019,,,no
+99021,a yellow box,-15.0,no
+99029,,,no
+99031,,,no
+99039,,,no
+99041,a yellow box,-16.0,no
+99049,a yellow box,-15.0,no
+99071,,,no
+99079,,,no
+99081,,,no
+99089,,,no
+99091,,,no
+99099,,,no
+99101,,,no
+99109,,,no
+99111,,,no
+99119,,,no
+99129,,,no
+99131,a give-way box,-11.0,no
+99139,,,no
+99161,,,no
+99171,,,no
+99181,a yellow box,-21.0,no
+99189,,,no

@@ -3,7 +3,7 @@
  "rules_fixed_on": "2026-12-25",
  "inputs": {
   "stop_layout.csv": {
-   "sha256": "8ddb5ae018cb07b10d5a38567cfd47f9307261795f368a909b8b18258127a0dc",
+   "sha256": "87f22b620e1b50670f60505f16c5a82dab42d4fc6cece0bc4ea34486013bfb6c",
    "data": "LTA kerb lines, lane markings and bus stops of September 2026; OpenStreetMap extract of 20 September 2026"
   },
   "stop_demand.csv": {
@@ -14,11 +14,15 @@
    "sha256": "7250fa9daf8a0b7c1b5dc31ba360dc9224cba5c4f3b8ff4856819bd6f3618d99",
    "data": "the same drawings, map and network as the two other tables"
   },
+  "stop_paint.csv": {
+   "sha256": "d274dcb7e76bc74adbc4e704318e1aef1c2d3a035d29b57ec1e04e700d2373ae",
+   "data": "the same drawings"
+  },
   "stop_screen_rules.csv": {
-   "sha256": "d029ec8998ecae212713678ea9828490209c67ccd08eae32b6203eb7a3ced3ac"
+   "sha256": "354c1d3e4d222657811d949cbcbc498ea8a2b8e55e2ef6d24d1a04d458910ec0"
   },
   "stop_screen_measures.csv": {
-   "sha256": "95cc6d0b574209f39f158b6f99962b0c4f05d04551144768b7a01abee17dc7eb"
+   "sha256": "406219ec51f79390bc4d88c33ec9bfdc09064d113de2eb002b402f9ff05f3750"
   },
   "stops_with_b_signal_second_hand.csv": {
    "sha256": "aafc5294bad14571a7668c870d1136e08400aeed7602145c09154ba68296dd4f"
@@ -48,64 +52,66 @@
   "no public road within 45 m": 9,
   "not in the bus network of September 2026": 1
  },
- "stops_with_a_flag": 2215,
+ "stops_with_a_flag": 2188,
  "stops_by_number_of_flags": {
-  "0": 2754,
-  "1": 1753,
-  "2": 404,
-  "3": 57,
-  "4": 1
+  "0": 2781,
+  "1": 1742,
+  "2": 397,
+  "3": 49,
+  "4": 0
  },
  "problems": {
   "no_help_out": {
    "problem": "no help to pull out",
-   "yes": 1238,
+   "yes": 1215,
    "no": 3548,
-   "cannot tell": 183,
+   "cannot tell": 206,
    "cannot_tell_because": {
     "a yellow box may belong to a side road": 11,
     "a yellow box starts just past the way out": 22,
+    "the drawing shows a box or a bus lane that the tables do not count": 23,
     "OpenStreetMap maps a bus lane": 6,
     "it is not clear whether the stop is a bay": 144
    },
-   "more_than_40_buses": 176,
+   "more_than_40_buses": 165,
    "sure": {
-    "clear": 1012,
-    "one weak fact": 3,
-    "check the data first": 223
+    "clear": 997,
+    "some doubt": 2,
+    "check the data first": 216
    },
    "first_ten": [
     "52129 Blk 29 (Jln Bahagia)",
     "65221 Blk 303D (Punggol Ctrl)",
-    "28289 Blk 228 (Jurong Town Hall Rd)",
     "75299 Bef Tampines Ave 9 (Tampines Ave 10)",
     "52071 Trellis Twrs (Jln Toa Payoh)",
     "46088 Blk 25 (Woodlands Ctr Rd)",
     "75359 IKEA Tampines/Aft TPE (Tampines Ave 10)",
     "75369 Bef Tampines Lk (Tampines Ave 10)",
     "28449 Bef Seventh-Day Advent Ch (Jurong East Ctrl)",
-    "63179 Bef Tai Seng Chr Ch (Yio Chu Kang Rd)"
+    "63179 Bef Tai Seng Chr Ch (Yio Chu Kang Rd)",
+    "70281 Tai Seng Stn Exit A/B (Upp Paya Lebar Rd)"
    ]
   },
   "near_signals": {
    "problem": "too close to signals",
-   "yes": 254,
+   "yes": 232,
    "no": 4563,
-   "cannot tell": 152,
+   "cannot tell": 174,
    "cannot_tell_because": {
     "two counts of the lane changes, or two kinds of stop, give two answers": 113,
+    "every lane at the junction turns right": 7,
+    "the way out was read as ending inside the junction": 14,
+    "two readings of the stop line give two answers": 1,
     "signals that may belong to a junction": 10,
     "the way of some buses is not known": 29
    },
-   "more_than_40_buses": 70,
+   "more_than_40_buses": 65,
    "sure": {
-    "clear": 99,
-    "one weak fact": 85,
-    "check the data first": 70
+    "clear": 89,
+    "some doubt": 81,
+    "check the data first": 62
    },
    "first_ten": [
-    "52361 Blk 1 (Lor 6 Toa Payoh)",
-    "17239 NTUC Fairprice (Clementi Ave 3)",
     "78191 Aft Blk 182 (Pasir Ris St 11)",
     "03031 Raffles Pl Stn Exit F (Robinson Rd)",
     "71131 Automobile Megamart (Ubi Ave 2)",
@@ -113,11 +119,13 @@
     "42259 Aft Upp Bt Timah Rd (Jln Jurong Kechil)",
     "95091 SAF Ferry Ter (Nicoll Dr)",
     "54269 Opp Ang Mo Kio Stn (Ang Mo Kio Ave 3)",
-    "18101 5 Sci Pk Dr (Buona Vista Flyover)"
+    "18101 5 Sci Pk Dr (Buona Vista Flyover)",
+    "80049 Aft Sims Way (Geylang Rd)",
+    "44931 Blk 643 CP (Senja Close)"
    ],
-   "with_right_turning_buses": 108,
-   "of_these_bays": 99,
-   "turn_lanes_known": 92,
+   "with_right_turning_buses": 100,
+   "of_these_bays": 91,
+   "turn_lanes_known": 84,
    "signals_looked_at_by_eye": {
     "crossing only": 35,
     "cannot tell": 10,
@@ -137,8 +145,8 @@
    "more_than_40_buses": 488,
    "sure": {
     "clear": 0,
-    "one weak fact": 421,
-    "check the data first": 67
+    "some doubt": 381,
+    "check the data first": 107
    },
    "first_ten": [
     "76191 Blk 401 (Tampines Ave 7)",
@@ -161,10 +169,10 @@
     "bays": 561,
     "sure": {
      "clear": 0,
-     "one weak fact": 770,
-     "check the data first": 224
+     "some doubt": 746,
+     "check the data first": 248
     },
-    "spaces_in_use_nearly_all_the_time": 2,
+    "most_buses_would_find_it_full": 25,
     "at_the_low_end": {
      "our_estimate_only": 354,
      "with_the_sign": 768
@@ -178,62 +186,77 @@
   },
   "slow_no_bus_lane": {
    "problem": "slow traffic, no bus lane",
-   "yes": 756,
-   "no": 3270,
-   "cannot tell": 943,
+   "yes": 748,
+   "no": 3274,
+   "cannot tell": 947,
    "cannot_tell_because": {
-    "no traffic speeds": 915,
+    "no traffic speeds": 914,
     "two sources give two numbers of lanes": 21,
     "OpenStreetMap maps a bus lane": 7,
+    "the drawing shows a bus lane that the tables do not count": 5,
     "the number of lanes is not known": 0
    },
-   "more_than_40_buses": 213,
+   "more_than_40_buses": 209,
    "sure": {
-    "clear": 425,
-    "one weak fact": 255,
-    "check the data first": 76
+    "clear": 421,
+    "some doubt": 252,
+    "check the data first": 75
    },
    "first_ten": [
     "44131 Blk 26 (Choa Chu Kang Rd)",
     "28211 Bef Jurong East Stn (Jurong Gateway Rd)",
-    "60159 Blk 54 (Bendemeer Rd)",
     "62071 Bartley Stn Exit A (Bartley Rd)",
     "28461 Blk 347 (Jurong East Ave 1)",
     "75131 Bet Blks 701/702 (Tampines Ave 5)",
     "60099 Bef Lavender St (Bendemeer Rd)",
     "10169 Tiong Bahru Stn/Plaza (Tiong Bahru Rd)",
     "15049 Opp Alexandra Retail Ctr (Alexandra Rd)",
-    "76231 Opp Blk 390 (Tampines Ave 7)"
+    "76231 Opp Blk 390 (Tampines Ave 7)",
+    "20261 Aft Pandan Gdns (Jurong Town Hall Rd)"
    ]
   }
  },
  "measures": {
-  "Give-way box": 712,
-  "Stop in the lane instead of the bay": 628,
+  "Give-way box": 697,
+  "Stop in the lane instead of the bay": 616,
   "Longer stop": 488,
   "Share the services between two stops": 488,
-  "Bus lane past the stop": 346,
-  "Move the stop": 145,
-  "Yellow box at the bay exit": 131,
-  "Bus goes first at the signals": 96,
-  "Close the gap in the bus lane": 13
+  "Bus lane past the stop": 345,
+  "Move the stop": 129,
+  "Yellow box at the bay exit": 123,
+  "Bus goes first at the signals": 89,
+  "Close the gap in the bus lane": 8
  },
- "bus_lane_stops_have_at_least": 31.2,
+ "bus_lane_stops_have_at_least": 31.3,
  "facts_shown_without_a_flag": {
   "one lane too narrow to pass a standing bus": 670,
   "of these with a centre line to cross": 524,
   "pedestrian crossing with signals near the way out": 352,
   "shallow bay": 205,
-  "bus lane ends just after the stop": 211,
+  "bus lane ends just after the stop": 214,
   "stop just after a junction with signals": 295,
-  "gap in a bus lane": 71
+  "gap in a bus lane": 64
+ },
+ "second_look_at_the_drawings": {
+  "give-way box": {
+   "in_the_tables": 217,
+   "seen_again": 213
+  },
+  "yellow box beside the way out": {
+   "in_the_tables": 860,
+   "seen_again": 860
+  },
+  "bus lane at the stop": {
+   "in_the_tables": 514,
+   "seen_again": 502
+  }
  },
  "checks": {
   "V1 against the taskforce": {
    "taskforce_stops": 1600,
-   "yellow_box_counts_as_help": 1238,
-   "yellow_box_ignored": 1978,
-   "cannot_tell": 183,
+   "yellow_box_counts_as_help": 1215,
+   "yellow_box_ignored": 1963,
+   "cannot_tell": 206,
    "bays_judged": 2517,
    "boxes_lta_counted": 340,
    "boxes_in_the_layer": 233
@@ -311,29 +334,29 @@
    "in_the_screen": 31,
    "flagged_of_listed": {
     "of": 31,
-    "yes": 10,
-    "share": 0.323,
+    "yes": 9,
+    "share": 0.29,
     "ci95": [
-     0.186,
-     0.499
+     0.161,
+     0.466
     ]
    },
    "flagged_of_listed_with_signals_ahead": {
     "of": 29,
-    "yes": 10,
-    "share": 0.345,
+    "yes": 9,
+    "share": 0.31,
     "ci95": [
-     0.199,
-     0.527
+     0.173,
+     0.492
     ]
    },
    "flagged_of_all_with_signals_ahead": {
     "of": 3857,
-    "yes": 254,
-    "share": 0.066,
+    "yes": 232,
+    "share": 0.06,
     "ci95": [
-     0.058,
-     0.074
+     0.053,
+     0.068
     ]
    },
    "of_the_flagged_with_right_turning_buses": 0,
@@ -341,8 +364,8 @@
    "missed_by_reason": {
     "far enough by LTA's distance, buses turn right": 10,
     "far enough by LTA's distance, no bus turns right in the peaks": 7,
+    "cannot tell": 3,
     "left out": 1,
-    "cannot tell": 2,
     "no junction with signals found": 1
    },
    "missed": {
@@ -355,6 +378,7 @@
     "17181": "Opp Blk 317: 151 m to the signals, LTA asks for 120 m; buses turn right",
     "17189": "Blk 317: 165 m to the signals, LTA asks for 120 m; buses turn right",
     "18111": "Fairfield Meth Pr Sch: 148 m to the signals, LTA asks for 120 m; buses turn right",
+    "20109": "Aft Clementi Fire Stn: The way out of the bay was read as ending 6 m past the stop line of the next junction with signals. That cannot be right, so the distance is not known.",
     "50229": "Opp Blk 104: 154 m to the signals, LTA asks for 80 m; buses turn right",
     "54229": "Ang Mo Kio Pr Sch: 253 m to the signals, LTA asks for 120 m; buses turn right",
     "55131": "Blk 612: 326 m to the signals, LTA asks for 30 m; no bus turns right in the peaks",
@@ -413,5 +437,5 @@
   }
  },
  "site_visits": 0,
- "result_sha256": "32fb831144042d7abc7534f5e3f527641f4c2820e49446ef674b7682f3793b4c"
+ "result_sha256": "f22b4dfc49b744c8e592e13b6fce29e078ff37ba63f05eab8d87c16536a8eb1e"
 }

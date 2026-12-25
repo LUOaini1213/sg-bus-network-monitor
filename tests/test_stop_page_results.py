@@ -62,20 +62,21 @@ def test_every_stop_has_the_answers_ranks_and_reasons_of_the_table(index, cards,
         if row.left_out:
             assert index["left_out"][v[6]] == row.left_out and v[7] == []; continue
         assert v[6] == "".join(letters[row[p]] for p in ss.PROBLEMS) and [(f[0], f[1], index["sure"][f[2]][0]) for f in v[7]] == [(i, int(row[f"{p}_rank"]), row[f"{p}_sure"]) for i, p in enumerate(ss.PROBLEMS) if row[p] == "yes"]
-        c = cards[v[0]]; assert len(c["why"]) == 4 and all(c["why"][i].replace(pg.LANE_SEEN, "") == row[f"{p}_why"] if row[f"{p}_why"] else c["why"][i].endswith(".") for i, p in enumerate(ss.PROBLEMS)) and " ".join(f"{i}. {t}" for i, (_, t) in enumerate(c.get("checks", []), 1)) == row.check_on_site
+        c = cards[v[0]]; assert len(c["why"]) == 4 and all(c["why"][i] == row[f"{p}_why"] if row[f"{p}_why"] else c["why"][i].endswith(".") for i, p in enumerate(ss.PROBLEMS)) and " ".join(f"{i}. {t}" for i, (_, t) in enumerate(c.get("checks", []), 1)) == row.check_on_site and c.get("time", "") == row.visit
         assert "; ".join(m[0] for m in c.get("measures", [])) == row.measures and not re.search(r"\bnan\b|None|undefined", json.dumps(c))
 
 
 @pytest.mark.parametrize("stop, letters, words, marks", [
-    ("52361", "nyyn", "74 m before the stop line", ["74 m to the stop line", "LTA asks for 80 m", "20 m straight, room for 1 bus", "LTA asks for 2 bays, 32 m + 32 m"]), ("52129", "ynyn", "About 96 buses an hour", ["way out, 28 m: no box, no bus lane", "11 m straight, room for 1 bus", "LTA asks for 2 bays, 32 m + 32 m"]),
-    ("17171", "nnun", "The room for buses is not known", []), ("58141", "nynn", "The way out of the bay ends 2 m before", ["2 m to the stop line", "LTA asks for 30 m"]), ("76191", "nuyu", "115 m before the stop line", ["115 m to the stop line", "LTA asks for 80 m", "or for 120 m", "25 m straight, room for 1 bus", "LTA asks for 2 bays, 32 m + 46 m"])])
-def test_five_fixed_stops_show_the_right_card(index, cards, stop, letters, words, marks):
+    ("42259", "yyyu", "66 m before the stop line", ["way out, 34 m: no box, no bus lane", "66 m to the stop line", "LTA asks for 80 m", "19 m straight, room for 1 bus", "LTA's length for 2 buses, 32 m, place not decided"]), ("28289", "uyyn", "The drawing shows a yellow box beside the way out", ["98 m to the stop line", "LTA asks for 120 m", "17 m straight, room for 1 bus", "LTA's length for 4 buses, 74 m, place not decided"]),
+    ("52361", "nuyn", "may not need to change lanes", ["75 m to the stop line", "LTA asks for 20 m", "or for 80 m", "20 m straight, room for 1 bus", "LTA's length for 4 buses, 74 m, place not decided"]), ("52129", "ynyn", "About 96 buses an hour", ["way out, 28 m: no box, no bus lane", "11 m straight, room for 1 bus", "LTA's length for 4 buses, 74 m, place not decided"]),
+    ("17171", "nnun", "The room for buses is not known", []), ("58141", "nynn", "The way out of the bay ends 2 m before", ["2 m to the stop line", "LTA asks for 30 m"]), ("76191", "nuyu", "115 m before the stop line", ["115 m to the stop line", "LTA asks for 80 m", "or for 120 m", "25 m straight, room for 1 bus", "LTA's length for 5 buses, 88 m, place not decided"])])
+def test_fixed_stops_show_the_right_card(index, cards, stop, letters, words, marks):
     v = next(v for v in index["stops"] if v[0] == stop); c = cards[stop]; assert v[6] == letters and any(words in w for w in c["why"]) and [m[2] for m in c.get("marks", [])] == marks
 
 
 @js
 def test_the_cards_of_these_stops_are_drawn_from_the_committed_files(index, cards):
-    for stop in ("52361", "52129", "17171", "58141", "76191", "61039"):
+    for stop in ("42259", "28289", "52361", "52129", "17171", "58141", "76191", "61039"):
         p = Page(run_js("P.cardHtml(P.unpack({...D[0], stops: D[0].stops.filter(v => v[0] === D[2])})[0], D[1], D[0])", index, cards[stop], stop)); c = cards[stop]; n = sum(a.get("class") == "flag" for a in p.all("li")); assert f"{stop} " in p.text and all(" ".join(w.split()) in p.text for w in c["why"])
         assert n == sum(v == "y" for v in next(v for v in index["stops"] if v[0] == stop)[6]) and p.text.count("Data:") == n and len(p.all("div", id="plan")) == 1
 
@@ -88,14 +89,20 @@ def test_numbers_beside_the_drawing_are_those_of_the_sentences(cards, table):
             assert b > a and len(label) <= 53, (s, label)
             if table.near_signals[s] == "yes" and (m := re.match(r"([\d.]+) m to the|(?:way out|stop) ends ([\d.]+) m past", label)):
                 assert f" {m[1] or m[2]} m {'before' if m[1] else 'past'} the stop line" in why, (s, label, why)
+            if m := re.match(r"LTA's length for (\d) buses, (\d+) m", label):
+                assert asked and b - a == pytest.approx(float(m[2]), abs=.11) and int(m[1]) == table.asks_for_buses[s], (s, label)
             if table.near_signals[s] == "yes" and re.fullmatch(r"LTA asks for \d+ m", label):
                 assert asked and f"at least {label.split()[-2]} m" in why and b - a == pytest.approx(float(label.split()[-2]), abs=.11), (s, label)
             if m := re.match(r"([\d.]+) m (?:straight|outline), room for (\d)", label):
                 assert (table.too_short_why[s] == "" or "cannot be said how often" in table.too_short_why[s] or f"{m[1]} m long, room for {m[2]}" in c["why"][2]) and int(m[2]) == table.fits_buses[s], (s, label)
 
 
-def test_the_page_names_the_stops_where_the_drawing_shows_a_bus_lane_after_all(cards):
-    seen = sorted(s for s, c in cards.items() if c["why"][0].endswith(pg.LANE_SEEN)); part = (DOCS / "STOP_SCREEN.md").read_text(encoding="utf-8").split("## Limits")[1]; assert f"At {len(seen)} stops flagged for no help to pull out ({', '.join(seen)}) the drawing shows bus lane paint" in part
+def test_no_sentence_of_a_card_denies_another(cards):
+    """The first answer and the label in the drawing say "no box" together or not at all."""
+    for s, c in cards.items():
+        said = "no yellow box beside the way out" in c["why"][0]; label = any("no box, no bus lane" in m[2] for m in c.get("marks", [])); assert not label or said, s
+        assert not ("did not count" in c["why"][0] and (said or any(m[0].endswith(("box", "bay exit")) for m in c.get("measures", [])) or any(k == "help" for k, _ in c.get("checks", [])))), s
+        assert not ("did not count" in c["why"][3] and any(k == "bus_lane" for k, _ in c.get("checks", []))), s
 
 
 # ---------------------------------------------------------------- limits of the page
@@ -136,7 +143,13 @@ def test_letters_and_controls_have_contrast(scheme):
         assert contrast(c[front], c[back]) >= 4.5, (front, back)
     for front, back in (("edge", "paper"), ("edge", "page"), ("main", "page"), ("main", "paper"), ("now", "land"), ("now", "sea"), ("cautionedge", "caution")):
         assert contrast(c[front], c[back]) >= 3, (front, back)
-    assert contrast(c["rest"], c["land"]) >= 2 and contrast(c["now"], c["rest"]) >= 1.5
+    assert contrast(c["rest"], c["land"]) >= 3 and contrast(c["rest"], c["sea"]) >= 3 and contrast(c["now"], c["rest"]) >= 1.5
+
+
+def test_lines_of_the_drawing_have_contrast():
+    js = text("stop_plan.js"); read = lambda name: dict(re.findall(r'(\w+): "(#[0-9a-f]{6})"', js.split(f"const {name} = {{")[1].split("};")[0]))
+    for c in (read("LIGHT"), read("DARK")):
+        assert len(c) > 20 and all(contrast(c[k], c["ground"]) >= 3 for k in c if k not in ("ground", "bay", "halo", "buslabel", "ink", "soft")) and contrast(c["soft"], c["halo"]) >= 4.5 and contrast(c["buslabel"], c["bus"]) >= 4.5
 
 
 def test_every_colour_that_the_script_reads_is_in_the_style():

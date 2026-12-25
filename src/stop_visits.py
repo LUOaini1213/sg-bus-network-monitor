@@ -5,8 +5,9 @@
 The site check form of docs/stops.html makes one row per visit in the columns below; add such rows to stop_visits.csv. The file has no rows
 until someone has stood at a stop. src/stop_page.py then shows the comparison on the card of the stop.
 
-A visit is compared with the flags of the stop only: a "yes" of the screen, and what the street says about it. The four rules were fixed on
-25 December 2026, before the first visit; docs/STOP_SCREEN.md gives them in words.
+A visit is compared with the flags of the stop only. Two things are kept apart: was the drawing right (right, wrong or not told), and what was seen of the
+problem itself, such as how many buses had to wait. A right drawing does not mean that there is a problem. The rules were fixed on 25 December 2026
+and changed once on that day, before the first visit; docs/STOP_SCREEN.md gives them in words.
 """
 import argparse
 import datetime as dt
@@ -23,7 +24,7 @@ MOST = 5                                                                # checks
 COUNTS = ("minutes_watched", "buses_came", "waited_to_pull_out", "could_not_enter")
 COLUMNS = ["stop", "visited_on", "start_time", *COUNTS, *(f"{what}_{i}" for i in range(1, MOST + 1) for what in ("check", "answer", "measured")), "note", "screen"]
 ANSWERS = ("", "yes", "no", "could not see")
-AGREES, DIFFERS, OPEN = "agrees", "differs", "not told"
+RIGHT, WRONG, OPEN = "right", "wrong", "not told"                      # the drawing
 
 
 def load_checks(path=CHECKS):
@@ -73,6 +74,9 @@ def read_visits(path=VISITS, stops=None, checks=None):
             raise ValueError(f"{where}: visited_on must look like 2026-12-31, not {r['visited_on']}") from None
         for k in (*COUNTS, *(f"measured_{i}" for i in range(1, MOST + 1))):
             r[k] = metres(r[k], f"{where}: {k}")
+        for k in COUNTS:
+            if r[k] is not None and r[k] != int(r[k]):
+                raise ValueError(f"{where}: {k} must be a whole number, not {r[k]}")
         for k in ("waited_to_pull_out", "could_not_enter"):
             if r[k] is not None and r["buses_came"] is not None and r[k] > r["buses_came"]:
                 raise ValueError(f"{where}: {k} is larger than buses_came")
@@ -92,38 +96,48 @@ def seen(visit):
 
 # ------------------------------------------------------------------------------------------- the comparison
 def said(answer, yes, no):
+    """What a yes or a no to a check means; nothing is told by "could not see"."""
     return {"yes": yes, "no": no}.get(answer, (OPEN, ""))
 
 
+def close(paced, limit, R):
+    """Is a paced length so near to the limit that pacing cannot decide?"""
+    return abs(paced - limit) <= R["paced_margin"] * limit
+
+
+def share_of(visit, what, words):
+    """"3 of 24 buses had to wait to pull out." from the counts of the visit; empty when they were not made."""
+    n, came = visit[what], visit["buses_came"]; return "" if n is None or not came else f"{n:.0f} of {came:.0f} buses {words}."
+
+
 def compare(row, visit, R):
-    """{problem: (agrees, differs or not told, sentence)} for the flags of one stop. ``row``: the stop in stop_screen.csv."""
-    here, out = seen(visit), {}; look = lambda kind: here.get(kind, ("", None))
+    """{problem: (was the drawing right: right, wrong or not told; why; what was seen of the problem)} for the flags of one stop. ``row``: the stop in
+    stop_screen.csv."""
+    here, out = seen(visit), {}; look = lambda kind: here.get(kind, ("", None)); told = lambda kind, yes, no: {"yes": yes, "no": no}.get(look(kind)[0], "")
     if row.no_help_out == ss.YES:
-        out["no_help_out"] = said(look("help")[0], (DIFFERS, "There is a give-way box, a yellow box or a bus lane beside the way out."), (AGREES, "No box and no bus lane was seen beside the way out."))
+        out["no_help_out"] = *said(look("help")[0], (WRONG, "There is a give-way box, a yellow box or a bus lane beside the way out."), (RIGHT, "No box and no bus lane was seen beside the way out.")), \
+            share_of(visit, "waited_to_pull_out", "had to wait to pull out") or told("pull_out", "A bus had to wait for a gap.", "No bus had to wait for a gap.")
     if row.near_signals == ss.YES:
         answer, paced = look("distance"); need = row.design_distance_m; asked = f"LTA asks for {need:.0f} m"
         if look("junction")[0] == "no":
-            out["near_signals"] = DIFFERS, "The signals ahead do not control a junction."
+            found = WRONG, "The signals ahead do not control a junction."
         elif paced is not None and row.gap_to_signals_m >= 0:
-            out["near_signals"] = (AGREES if paced < need else DIFFERS), f"{ss.number(paced)} m paced, {asked}."
+            found = (OPEN, f"{ss.metres(paced)} m paced, {asked}: too near to it to tell.") if close(paced, need, R) else (RIGHT if paced < need else WRONG, f"{ss.metres(paced)} m paced, {asked}.")
+        elif answer == "yes" and close(row.gap_to_signals_m, need, R):
+            found = OPEN, f"The distance is about as in the drawing, but that is too near to the {need:.0f} m that LTA asks for."
         else:                                                          # no figure, or a stop line beside the way out: then the answer counts
-            out["near_signals"] = said(answer, (AGREES, f"The distance is about as in the drawing, {asked}."), (OPEN, "The distance is not as in the drawing, but no figure was noted."))
+            found = said(answer, (RIGHT, f"The distance is about as in the drawing, {asked}."), (OPEN, "The distance is not as in the drawing, but no figure was noted."))
+        out["near_signals"] = *found, told("right_turns", "The buses that turn right reached their lane before the stop line.", "Buses that turn right did not reach their lane before the stop line.")
     if row.too_short == ss.YES:
         answer, paced = look("room"); want = f"LTA's size table asks for room for {row.asks_for_buses:.0f}"
         if paced is not None:
-            places = ss.fits(paced, R); out["too_short"] = (AGREES if places < row.asks_for_buses else DIFFERS), f"{ss.number(paced)} m paced, room for {ss.some(places, 'bus')}; {want}."
+            places = ss.fits(paced, R); found = (OPEN, f"{ss.metres(paced)} m paced, too near to the length for {row.asks_for_buses:.0f} buses to tell; {want}.") if close(paced, R[f"fits_{row.asks_for_buses:.0f}_from"], R) else \
+                (RIGHT if places < row.asks_for_buses else WRONG, f"{ss.metres(paced)} m paced, room for {ss.some(places, 'bus')}; {want}.")
         else:
-            out["too_short"] = said(answer, (AGREES, f"The straight part is about as long as in the drawing; {want}."), (OPEN, "The straight part is not as in the drawing, but no figure was noted."))
+            found = said(answer, (RIGHT, f"The straight part is about as long as in the drawing; {want}."), (OPEN, "The straight part is not as in the drawing, but no figure was noted."))
+        out["too_short"] = *found, share_of(visit, "could_not_enter", "could not enter the stop") or told("buses_at_once", "A bus waited behind the bay.", "No bus waited behind the bay.")
     if row.slow_no_bus_lane == ss.YES:
-        lane, queue = look("bus_lane")[0], look("queue")[0]
-        if lane == "yes":
-            out["slow_no_bus_lane"] = DIFFERS, "There is a bus lane."
-        elif lane == "no":
-            out["slow_no_bus_lane"] = said(queue, (AGREES, "No bus lane, and the queue reaches the stop."), (DIFFERS, "No bus lane, but the queue did not reach the stop."))
-            if queue not in ("yes", "no"):
-                out["slow_no_bus_lane"] = OPEN, "No bus lane was seen; nothing is known about the queue."
-        else:
-            out["slow_no_bus_lane"] = OPEN, ""
+        out["slow_no_bus_lane"] = *said(look("bus_lane")[0], (WRONG, "There is a bus lane."), (RIGHT, "No bus lane was seen.")), told("queue", "The queue reached the stop.", "The queue did not reach the stop.")
     return out
 
 
@@ -132,10 +146,10 @@ def result(visits, screen, R, current):
     rows = screen.set_index("stop", drop=False); out = []
     for v in sorted(visits, key=lambda v: (v["stop"], v["visited_on"], v["start_time"])):
         c = compare(rows.loc[v["stop"]], v, R)
-        out.append({**{k: v[k] for k in ("stop", "visited_on", "start_time", *COUNTS, "note")}, "older_screen": v["screen"] not in ("", current), "flags": {p: {"street": a, "why": why} for p, (a, why) in c.items()}})
-    told = [f["street"] for v in out for f in v["flags"].values()]
+        out.append({**{k: v[k] for k in ("stop", "visited_on", "start_time", *COUNTS, "note")}, "older_screen": v["screen"] not in ("", current), "flags": {p: {"drawing": a, "why": why, "seen": what} for p, (a, why, what) in c.items()}})
+    told = [f["drawing"] for v in out for f in v["flags"].values()]
     return {"made_by": "python src/stop_visits.py", "rules_fixed_on": "2026-12-25", "visits": len(out), "stops": len({v["stop"] for v in out}),
-            "flags_looked_at": {k: told.count(k) for k in (AGREES, DIFFERS, OPEN)}, "by_visit": out}
+            "drawing_at_the_flags": {k: told.count(k) for k in (RIGHT, WRONG, OPEN)}, "by_visit": out}
 
 
 def main(argv=None):

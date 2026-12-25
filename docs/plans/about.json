@@ -8,8 +8,8 @@
  "simplified_by_at_most_m": 0.1,
  "stops_drawn_behind_the_kerb_and_not_at_the_mapped_pole": 1507,
  "inputs_sha256": {
-  "stops_geo.csv": "8ce1eada9ab62bf940622136ece1488cf6addb60ffea0e062ed9a8f4e300162a",
-  "stops_extra.csv": "1bf0124285a311197eab4cad8031340fedf392103101cf3d07c644c920f22694"
+  "stops_geo.csv": "b823cfd205929d8836256f70134cd315fc8c85fa860c120045207f4d02bc22d2",
+  "stops_extra.csv": "9786f77a39cc5892b0b10ab91e8e35866a467d9807075bb7e2dce338ce441bbc"
  },
  "paint_not_drawn_km": {
   "G": 8.5,
@@ -24,7 +24,7 @@
  },
  "stops": 4986,
  "files": 402,
- "bytes": 9232656,
+ "bytes": 9232563,
  "largest_file_bytes": 52594,
  "most_stops_in_a_file": 21
 }
