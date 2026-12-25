@@ -1,0 +1,32 @@
+{
+ "30": {
+  "term_held_out": {
+   "n": 325686,
+   "mornings": 17,
+   "same_as_now": 4.146287441253662,
+   "usual": 3.065023422241211,
+   "blend": 3.062021255493164,
+   "model": 3.0227276548935853,
+   "caught_usual": 0.36243213897937027,
+   "caught_blend": 0.35656894679695983,
+   "caught_model": 0.35982627578718784,
+   "caught_same_as_now": 0.14201954397394137,
+   "events": 4605,
+   "mornings_better_than_blend": 17
+  },
+  "holiday": {
+   "n": 118141,
+   "mornings": 6,
+   "same_as_now": 3.792921543121338,
+   "usual": 3.2767670154571533,
+   "blend": 3.222003221511841,
+   "model": 3.0910175472678345,
+   "caught_usual": 0.32992700729927005,
+   "caught_blend": 0.3197080291970803,
+   "caught_model": 0.32554744525547447,
+   "caught_same_as_now": 0.1364963503649635,
+   "events": 1370,
+   "mornings_better_than_blend": 6
+  }
+ }
+}

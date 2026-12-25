@@ -35,6 +35,14 @@ None of these tests reads LTA's or OpenStreetMap's files. What the scripts answe
 
 The drawings themselves were compared with LTA's raw layers twice: all of them by `python src/stop_plan_check.py lines`, and 30 random ones (seed 20261228) by eye, side by side, by an AI reviewer (`python src/stop_plan_check.py draw --folder <folder>`). The first look by eye found four faults, all repaired before these files were written: one drawing on the wrong side of the road near a dead end, outlines of stops across the road shown as bus lanes, a side of a yellow box shown as a bus lane, and an outline across the road that was missing.
 
+## The morning speeds
+
+| Files | Tests | Mutants | What the tests use |
+|---|---|---|---|
+| `studies/speed/`, `docs/speed.html`, `docs/speed.js`, `docs/speed.json` | `test_speed_study.py`, 15 | none | simulated mornings against the number asked for; the published numbers against each other and against `outputs/stop_screen.csv` |
+
+The study's steps from the raw snapshots to `docs/speed.json` were run on one computer; CI does not repeat them, because the snapshots are on the branch `data-collect` and, for 26 September to 3 October, only on that computer.
+
 ## The page of the stop screen
 
 | Files | Tests | Mutants | What the tests use |

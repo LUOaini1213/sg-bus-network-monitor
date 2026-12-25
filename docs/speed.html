@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Morning traffic speed on 3,193 stretches of bus road in Singapore, and how many mornings it takes to show that a change worked.">
+<title>Morning speeds on Singapore's bus roads</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stops.css">
+<link rel="stylesheet" href="speed.css?v=e20c84ee94">
+</head>
+<body data-view="list">
+<a class="skip" href="#panel">Skip to the list</a>
+<header class="top">
+<p class="where"><a href="index.html">Singapore Bus Network Monitor</a></p>
+<h1>How fast are the bus roads in the morning?</h1>
+<p class="lead">3,193 stretches of road between two bus stops, measured with LTA speed data.</p>
+</header>
+<p class="caution"><b>Speed of all traffic, not of buses.</b> <span>LTA gives it in steps of 10 km/h. Weekday mornings, September to December 2026.</span></p>
+<main>
+<section class="views" aria-label="Choose what the map shows">
+<button type="button" data-view="speed" aria-pressed="true">Usual speed</button>
+<button type="button" data-view="holiday" aria-pressed="false">School holidays</button>
+<button type="button" data-view="watch" aria-pressed="false">How long to watch</button>
+<button type="button" data-view="both" aria-pressed="false">Slow, with a stop to check</button>
+</section>
+<p class="means" id="means"></p>
+<p class="clock" id="clock"><label for="time">Time</label> <input id="time" type="range" min="0" max="10" value="2" step="1"> <output id="now" for="time"></output></p>
+<div class="work">
+<section class="map" aria-label="Map">
+<div class="frame"><canvas id="map" tabindex="0" role="application" aria-label="Map of Singapore with the stretches of bus road. Arrow keys move it, plus and minus zoom. The list holds the ten that stand out."></canvas>
+<div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">&minus;</button><button type="button" id="all">Whole island</button></div>
+<p class="tip" id="tip" hidden></p></div>
+<p class="legend" id="legend"></p>
+<p class="credit">Coast: URA Master Plan 2019. Roads: &copy; OpenStreetMap contributors.</p>
+</section>
+<section class="panel" id="panel" tabindex="-1" aria-live="polite"><p class="wait">Loading the roads</p></section>
+</div>
+<section class="about">
+<details><summary>How the numbers were made</summary>
+<ul>
+<li><b>Data.</b> 569 snapshots of 143,787 road segments were collected, 82 million readings. This page uses the 169 snapshots of term mornings and 22 of holiday mornings, and in them the 20,144 segments on bus roads.</li>
+<li><b>Left out.</b> 185 stretches, because LTA's value there hardly ever changes: 4,658 of the 143,787 segments show the same step in at least 99% of the snapshots, whatever the hour.</li>
+<li><b>Usual speed.</b> The mean over 7 to 20 school-term mornings, 28 September to 20 November 2026, for each quarter of an hour.</li>
+<li><b>School holidays.</b> 08:00 to 09:00 on 5 holiday mornings against 15 term mornings. Only stretches with a clear difference are coloured (two-sided t test, false discovery rate 5%).</li>
+<li><b>How long to watch.</b> The mornings needed before and after a change to see a gain of 3 km/h with 80% certainty, from how much the stretch differs from morning to morning.</li>
+<li><b>Check.</b> Term mornings were split at random, so that nothing had changed: the test still reported a change on 4.8% of the stretches, as it should at 5%. With 5 km/h added to one half, it found 94%; the theory says 93%.</li>
+</ul></details>
+<details><summary>What this page cannot tell</summary>
+<ul>
+<li>How fast the buses are. Their own speed would need the operators' data.</li>
+<li>Why a stretch is slow or changed. The holidays also differ from the term in weather and road works.</li>
+<li>Small gains: a reading is a 10 km/h step, so one stretch on one morning says little.</li>
+</ul></details>
+<p><a href="speed.json">All numbers of this page</a> &middot; <a href="https://github.com/LUOaini1213/sg-bus-network-monitor/tree/main/studies/speed">Method and code</a></p>
+</section>
+</main>
+<footer><p>Contains information from LTA DataMall (speed bands, bus stops, routes and services) and from URA, made available under the <a href="https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html">Singapore Open Data Licence</a>.</p></footer>
+<script src="speed.js?v=51e3c08b56"></script>
+</body>
+</html>

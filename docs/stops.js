@@ -131,7 +131,7 @@
         not.length ? h("details", {open: !measures.length}, h("summary", null, "Not suggested here, and why"), h("ul", null, not)) : null) : null,
       h("section", null, h("h3", null, "What to check on site"), card.time ? h("p", {class: "note"}, card.time, " The time is our guess.") : null, checks.length ? h("ol", {class: "checks"}, checks) : h("p", null, "The screen has no question for this stop."),
         h("p", {class: "actions"}, form, h("button", {type: "button", class: "button", "data-copy": "link"}, "Copy the link to this card"),
-          h("a", {class: "button", href: "https://www.openstreetmap.org/?mlat=" + s.lat + "&mlon=" + s.lon + "#map=19/" + s.lat + "/" + s.lon, rel: "noopener noreferrer"}, "Open in OpenStreetMap")), h("p", {class: "said", role: "status"}))).text;
+          h("a", {class: "button", href: "https://www.openstreetmap.org/?mlat=" + s.lat + "&mlon=" + s.lon + "#map=19/" + s.lat + "/" + s.lon, rel: "noopener noreferrer"}, "Open in OpenStreetMap"), h("a", {class: "button", href: "speed.html#" + s.stop}, "Morning speed of the road")), h("p", {class: "said", role: "status"}))).text;
   }
 
   // ------------------------------------------------------------------------------------------------ the site check form
