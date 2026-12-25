@@ -422,6 +422,63 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `priority_screen.csv` | eligible bus link | services, AM_Peak_bph, link_km, match_ratio, v_peak and v_ref (km/h), bus_h_lost_per_h. Each link needs 4+ valid weekday AM and 4+ valid night snapshots. Each valid snapshot needs finite positive speeds/lengths covering at least 50% of that link's length. Missing samples are excluded, never treated as zero speed. A build with no eligible links replaces old results with a header-only CSV. |
 | `priority_screen_metadata.json` | screening build | Observed peak/night snapshot ranges and counts (Singapore local time), minimum sample count, number of eligible links, mode, and CSV SHA256. The dashboard shows dates only when the hash matches its CSV. Smoke runs use the separate priority_screen_smoke stem. |
 
+## Files of the public page (`docs/`)
+
+### `docs/plans/`: scale drawings of the stops, by `src/stop_plan.py`
+
+Kerb and road paint around each street stop, for the drawing on the stop card. 4,986 stops in 402 files, 9.2 MB together, the largest file 53 KB. Every stop that the stop screen judges is among them.
+
+**Which file.** One file per hundred stop codes, named after the first three digits: `docs/plans/523.json` holds the stops 52300 to 52399. `{"unit_m": 0.1, "stops": {"52361": record, ...}}`. `docs/stop_plan.js` draws a record; its first lines say how to call it.
+
+**Where things are.** The drawing is turned so that the bus travels to the right at the stop. x is metres ahead of the stop, y is metres to the left of the bus, where the footpath is. The stop position of the layout table is 0, 0. A line is a list of whole numbers in tenths of a metre: x and y of its first point, then the step to each next point. So `[-600, -30, 2400, 0]` runs from (-60, -3) to (180, -3). To go back to the map: easting = E + x sin(deg) - y cos(deg), northing = N + x cos(deg) + y sin(deg).
+
+| Key | Meaning |
+|---|---|
+| `at` | E and N of the stop position used, SVY21 metres |
+| `deg` | direction of travel at the stop, degrees clockwise from north |
+| `way` | the road line (OpenStreetMap, smoothed) along which the stop tables measure their distances |
+| `from` | metres along the road at the first point of `way`; the stop is at 0. The line runs from 60 m before to 180 m after the stop, less where the mapped road ends at a T-junction |
+| `side` | the drawn strip: metres to the left and to the right of `way`. It reaches 10 m behind the kerb of the stop and 28 m to the other side |
+| `stop` | where to draw the stop, metres. LTA's pole, or the OpenStreetMap stop where the layout table uses that one. Where the mapped pole lies on the road, in front of the kerb, or more than 6 m behind the kerb (1,507 stops), it is drawn 1 m behind the kerb instead |
+| `pole` | LTA's own point, metres; only where `stop` is another one |
+| `bay` | outline of the bay from the start of the entry taper to the end of the exit taper; only for bays whose ends are known |
+| `bus` | where an 18 m bus is drawn: metres along the road to its front; x and y of the front corner on the kerb side; its direction in degrees, anticlockwise from the x axis |
+| `lines` | the lines by kind (next table), each kind a list of lines |
+
+| Kind | What it is | Code in LTA's Lane Marking layer |
+|---|---|---|
+| `k` | kerb line | Kerb Line layer |
+| `w` | broken white line between lanes | B, B1, B2, C, A5 |
+| `e` | broken white edge line: across the mouth of a bay, beside a turning lane | A, A2, C1 |
+| `c` | broken white centre line | E |
+| `m` | solid white line: centre line, edge line, painted island, turning pocket | F, H, M, R, T; J over 25 m |
+| `z` | white zigzag line before a zebra crossing | K |
+| `t` | stop line | J up to 25 m; M where it is the stop line of an older drawing |
+| `x` | edge of a pedestrian or bicycle crossing with signals | A4, A8; J where two lines lie a crossing's width apart |
+| `g` | double white give-way line of a side road | D |
+| `s` | yellow outline of a stop in the lane | S; G or L where the line outlines a stop |
+| `v` | yellow band along a kerb | S or L within 1 m of a kerb; G or N within 1 m of the stop's own kerb |
+| `b` | bus lane, yellow line | L, A1, A3 |
+| `f` | full-day bus lane, red line and the yellow one beside it | Q, Q1, Q2, A6, A7; L, A1 or A3 beside one of them |
+| `p` | give-way box: yellow box of the give-way-to-buses scheme | Y |
+| `q` | give-way line of that scheme | D1 |
+| `n` | yellow box | N; L where it closes such a box |
+| `o` | line on another level: a bridge above or a road below | any code, when its level is not that of the stop |
+
+A give-way box is one line in LTA's layer, along the middle of its lane; `docs/stop_plan.js` shows it 3 m wide.
+
+Not drawn: G, I, O and P (parking lines; G only where it is no outline), U, V, W, X and Z (signs and strips on the road surface).
+
+**How exact.** The lines are LTA's, simplified by at most 0.1 m and rounded to 0.1 m. `src/stop_plan_check.py` turns every drawing back to the map and compares it with the raw layers, which it reads on its own: of 8,889 km of kerb and paint in the drawn strips (a line in several drawings counts in each), 91.5 m have no drawn line of the right kind within 0.25 m (near the edge of the strip in sharp bends), and 0.0 m are drawn without a raw line ([`stop_plan_check.json`](../outputs/stop_plan_check.json)). Whether LTA's layers match the street was not checked.
+
+`docs/plans/about.json`: counts, sizes, date of the layers, SHA256 of the input tables, kilometres of paint that is not drawn.
+
+Credit to show under a drawing: `StopPlan.CREDIT` in `docs/stop_plan.js`.
+
+### `docs/basemap.json`: outline of Singapore and main roads, by `src/stop_plan.py`
+
+78 KB. Lines as above, but x is longitude and y is latitude, in steps of `unit_deg` (0.0001 degree, about 11 m). `land`: coast of the main island and of islands over 15 hectares, closed lines (outer edge of URA's planning areas, Master Plan 2019). `roads`: OpenStreetMap roads without slip roads, by class: `1` expressways and other trunk roads, `2` primary roads, `3` secondary roads. Close to the equator a degree of longitude and one of latitude are equally long to 0.03%, so both can be drawn at one scale.
+
 ## Conventions
 
 - Stop codes are 5-character strings. Leading zeros matter: "01012" is a different code from 1012.

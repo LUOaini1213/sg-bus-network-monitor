@@ -1,0 +1,30 @@
+{
+ "made_by": "python src/stop_plan.py plans",
+ "drawings": "LTA DataMall, Kerb Line and Lane Marking, September 2026",
+ "road_line": "OpenStreetMap",
+ "from_m": -60.0,
+ "to_m": 180.0,
+ "unit_m": 0.1,
+ "simplified_by_at_most_m": 0.1,
+ "stops_drawn_behind_the_kerb_and_not_at_the_mapped_pole": 1507,
+ "inputs_sha256": {
+  "stops_geo.csv": "8ce1eada9ab62bf940622136ece1488cf6addb60ffea0e062ed9a8f4e300162a",
+  "stops_extra.csv": "1bf0124285a311197eab4cad8031340fedf392103101cf3d07c644c920f22694"
+ },
+ "paint_not_drawn_km": {
+  "G": 8.5,
+  "I": 944.1,
+  "O": 11.2,
+  "P": 6.3,
+  "U": 0.2,
+  "V": 0.8,
+  "W": 0.0,
+  "X": 5.2,
+  "Z": 0.7
+ },
+ "stops": 4986,
+ "files": 402,
+ "bytes": 9232656,
+ "largest_file_bytes": 52594,
+ "most_stops_in_a_file": 21
+}
