@@ -152,8 +152,8 @@ def test_yellow_paint_along_other_kerbs_and_on_boxes():
 def test_a_box_with_a_cross_in_it_is_a_yellow_box_whatever_its_code():
     """As at stops 28289 and 28299, where LTA's layer has the whole box with the code of a bus lane."""
     ring, one, two = [(100, -7.5), (110, -7.5), (110, 4), (100, 4), (100, -7.5)], [(100, -7.5), (110, 4)], [(100, 4), (105, -1.5), (110, -7.5)]; assert kind_of([("L", ring), ("L", one), ("L", two), ("L", [(110, 0.2), (150, 0.2)])], bay=False) == ["n"] * 3 + ["b"]
-    ladder = [("L", [(100, 0.6), (120, 0.6)]), *(("L", [(x, 0.4), (x, 3.4)]) for x in (100.2, 105, 110, 115, 119.8))]; assert kind_of(ladder, bay=False) == ["s"] * 6                         # an outline with strokes across it (03111, 62171)
-    assert kind_of([("L", ring), ("L", one)], bay=False) == ["b", "b"] and kind_of([("L", [(0, -8.5), (150, -7.5)]), ("L", [(0, -7.5), (150, -8.5)])], bay=False) == ["b", "b"]          # nothing crosses; too long for a box
+    ladder = [("L", [(100, 0.6), (120, 0.6)]), *(("L", [(x, 0.4), (x, 3.4)]) for x in (100.2, 105, 110, 115, 119.8))]; assert kind_of(ladder, bay=False) == ["s"] * 6 == kind_of(ladder[::-1], bay=False)                         # an outline with strokes across it (03111, 62171)
+    assert kind_of([("L", ring), ("L", one)], bay=False) == ["b", "b"] and kind_of([("L", [(0, -8.3), (150, -7.7)]), ("L", [(0, -7.7), (150, -8.3)])], bay=False) == ["b", "b"] == kind_of([("L", one), ("L", two)], bay=False)          # nothing crosses; too long for a box; a cross without a box
 
 
 def test_an_outline_that_only_the_layout_rules_see_and_a_line_on_an_island():

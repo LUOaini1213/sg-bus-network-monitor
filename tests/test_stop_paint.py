@@ -44,6 +44,7 @@ def box(a, b, low, high):
     ({"n": box(12, 28, -13, -7.5)}, NONE), ({"n": box(12, 28, -13, -7.3)}, ("a yellow box", -18, "no")),                                    # 11.1 m from the edge is the limit
     ({"p": [[(12, 2), (30, 2)]]}, ("a give-way box", -18, "no")), ({"q": [[(12, 2), (30, 2)]]}, ("give-way lines", -18, "no")), ({"b": [[(12, 0.2), (90, 0.2)]]}, ("bus lane paint", -18, "no")), ({"f": [[(12, 0.2), (90, 0.2)]]}, ("bus lane paint", -18, "no")),
     ({"n": box(12, 28, 0.5, 3.5), "p": [[(12, 2), (30, 2)]], "b": [[(15, 0.2), (90, 0.2)]], "f": [[(14, 0), (90, 0)]]}, ("a give-way box; a yellow box; bus lane paint", -18, "no")),
+    ({"b": [[(12, 0.2), (90, 0.2)]], "f": [[(16, 0), (90, 0)]]}, ("bus lane paint", -18, "no")),                                                     # the first of two kinds with one name
     ({"b": [[(12, 5), (14.9, -5), (17, -12)]]}, NONE), ({"w": [[(12, 2), (30, 2)]]}, NONE)])                                                        # paint across the road; a lane line
 def test_paint_beside_the_way_out(lines, seen):
     assert look(drawing(**lines)) == seen
@@ -51,14 +52,15 @@ def test_paint_beside_the_way_out(lines, seen):
 
 def test_nothing_counts_behind_a_kerb_or_a_centre_line():
     beyond = {"b": [[(12, -5), (90, -5)]]}; wall = lambda **more: look(drawing(**beyond, **more))[0]; assert wall() == "bus lane paint" and wall(c=[[(-60, -2), (180, -2)]]) == "" == look({**drawing(**beyond), "lines": {**drawing(**beyond)["lines"], "k": [sp.small(KERB), sp.small(CENTRE)]}})[0]
-    bar = [[(-60, -2), (180, -2)]]; assert wall(m=bar) == "bus lane paint" and look(drawing(**beyond, m=bar), two_way="yes")[0] == "" and look(drawing(**beyond, m=[[(12, -2), (23.9, -2)], [(24, -2), (35, -2)]]), two_way="yes")[0] == "bus lane paint"      # on a road drawn as one line a long solid line is its middle
+    bar = [[(-60, -2), (180, -2)]]; assert wall(m=bar) == "bus lane paint" and look(drawing(**beyond, m=bar), two_way="yes")[0] == "" and look(drawing(**beyond, m=[[(x, -2), (x + 11.9, -2)] for x in range(-60, 168, 12)]), two_way="yes")[0] == "bus lane paint"      # on a road drawn as one line a long solid line is its middle
 
 
 def test_an_opening_in_the_median_does_not_show_the_other_side():
     """As at 20 of the 42 stops that the first run found: a box for cars that turn across, on the other side of the road."""
     d = lambda *walls, k="k": {**drawing(n=box(20, 38, -6, -3.5)), "lines": {**drawing(n=box(20, 38, -6, -3.5))["lines"], k: [sp.small(KERB)] * (k == "k") + [sp.small(w) for w in walls]}}; first, then = [(-60, -3), (15, -3)], [(45, -3), (180, -3)]
     assert look(d())[0] == "a yellow box" and look(d(first, then))[0] == "" == look(d(first, then, k="c"))[0] and look(d(first))[0] == "a yellow box" == look(d(then))[0]            # an opening has two ends
-    assert [look(d([(-60, -3), (a, -3)], [(b, -3), (180, -3)]))[0] for a, b in ((-2, 45), (-7, 45), (15, 61), (15, 64))] == ["", "a yellow box", "", "a yellow box"]             # each end within 40 m of the box, less the 3 m that have to be seen
+    assert [look(d([(-60, -3), (a, -3)], [(b, -3), (180, -3)]))[0] for a, b in ((-3, 45), (-4, 45), (15, 62), (15, 63))] == ["", "a yellow box", "", "a yellow box"]             # each end within 40 m of the box, less the 3 m that have to be seen
+    assert look(d([(-60, -3), (180, -3)], [(-60, -14), (180, -14)]))[0] == "" == look(d([(-60, -14), (180, -14)], [(-60, -3), (180, -3)]))[0]                                      # the nearer of two lines ends this side
     assert look(d([(-60, 1.5), (180, 1.5)]))[0] == "a yellow box" and look(d([(-60, 1.1), (180, 1.1)]))[0] == ""                                                                   # an island in the bay is not the median
 
 

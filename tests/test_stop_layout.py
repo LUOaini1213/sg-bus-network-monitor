@@ -316,6 +316,7 @@ def test_a_bus_lane_line_that_touches_a_stop_outline_is_not_part_of_it(first, la
     """As at stops 83101 and 05069: the line of the bus lane runs along the long side of the outline and past it."""
     code, lines = painted(("S", [(-18, 3.4), (-18, 0.6), (0, 0.6), (0, 3.4)]), ("L", [(first, 0.3), (last, 0.3)])); z, = sl.boxes(code, lines, FLAT); assert (z["from"], z["to"], z["src"]) == (-18, 0, [0, 1] if part else [0])
     code, lines = painted(("L", [(-30, 3.4), (-30, 0.6), (5, 0.6), (5, 3.4)])); assert sl.boxes(code, lines, FLAT)[0]["src"] == [0]                               # an outline drawn with code L alone stays whole
+    code, lines = painted(("L", [(-18, 3.4), (-18, 0.6)]), ("L", [(-18, 0.6), (0, 0.6)]), ("L", [(0, 0.6), (0, 3.4)]), ("G", [(0, 0.6), (30, 0.6)])); assert sl.boxes(code, lines, FLAT)[0]["src"] == [0, 1, 2, 3]            # the rule is for outlines of code S
 
 
 def painted(*lines):

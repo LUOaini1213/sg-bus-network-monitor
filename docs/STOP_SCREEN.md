@@ -81,7 +81,7 @@ V1 to V5 were fixed before the first count, V6 before its stops were drawn. All 
 - On a road with a median the lines of the other side can be read as this side's, so the distance to a crossing can be off by 10 m or more (58269).
 - Some paint may still be missed, where neither reading takes it for a box or a bus lane. A second yellow outline further along the kerb is not read (65199, 65191, 03129).
 - The second look can also see too much. At 23 bays the answer became "cannot tell" for this reason; at 15221 the box seems to lie on the other side of the road.
-- A "no" is checked less strictly than a "yes". At 15121, 51079, 62119 and 08031 the table has a bus lane beside the stop that the drawing does not show, so the "no" for slow traffic may be wrong there. LTA's box or yellow box was found again by the second look at 213 of 217 and 860 of 860 bays, the bus lane at 502 of 514 stops.
+- A "no" is checked less strictly than a "yes". At 15121, 51079, 62119 and 08031 the table has a bus lane beside the stop that the drawing does not show. At 62119 the "no" for slow traffic and for no help rests on it, at 51079 the "no" for slow traffic. LTA's box or yellow box was found again by the second look at 213 of 217 and 860 of 860 bays, the bus lane at 502 of 514 stops.
 
 ## The page and site visits
 
@@ -89,7 +89,7 @@ V1 to V5 were fixed before the first count, V6 before its stops were drawn. All 
 
 The page adds three things that are not in the table: a reason for each "no", from the same facts; the distances in the drawing with LTA's figure beside them; a question for each check on site ([`stop_visit_checks.csv`](../data/reference/stop_visit_checks.csv)). In the drawing, LTA's length for a bay is drawn with as much more before the stop as after it. Where a longer stop could lie is not known, and the label says so. From 4 buses on it is the length of two bays with the 10 m between them.
 
-**A visit** takes 5 to 35 minutes by our own guess; nobody has tried it. One watch of 15 minutes answers all counts, and each other check gets 3 minutes. The card says when to go: between 07:30 and 08:30, the hour that the tables of buses, passengers and traffic speeds have in common, or between 17:00 and 19:00 where the estimate or the buses point to the evening. All counts of a stop belong to one peak.
+**A visit** takes 5 to 30 minutes by our own guess; nobody has tried it. One watch of 15 minutes answers all counts, and each other check gets 3 minutes. The card says when to go: between 07:30 and 08:30, the hour that the tables of buses, passengers and traffic speeds have in common, or between 17:00 and 19:00 where the estimate or the buses point to the evening. All counts of a stop belong to one peak.
 
 **The form** asks for the date, the start (filled in with the first entry), the minutes watched, how many buses came, how many had to wait to pull out and how many could not enter the stop. Then it asks the checks of that stop: yes, no or could not see, with one number where it matters. It stays in the browser of that phone and is sent nowhere. "Copy as text" and "Download CSV" take it out. "New visit to this stop" starts an empty form and keeps every earlier one; "Download all kept visits" gives all of them in one file.
 
@@ -193,7 +193,7 @@ Every change was fixed and committed before the stops were counted again. No lim
 | "Too short" rated lowest from an estimate of 50% on (was 85%), and at stops on the list of long stops | 67 of 488 | 107 of 488 | An estimate that most buses find a stop full says more about the estimate |
 | Stops with at least one flag | 2,215 | 2,188 | All of the above |
 
-The first version of the second look found 42 bays. In 20 of the drawings the box lay on the other side of the road, seen through an opening in the median. So "this side of the road" was defined more exactly, before the count above. The level "one weak fact" is now called "some doubt", because it was also given for two weak facts.
+The first version of the second look found 42 bays. In 20 of the drawings the box lay on the other side of the road, mostly seen through an opening in the median. So "this side of the road" was defined more exactly, before the count above. The level "one weak fact" is now called "some doubt", because it was also given for two weak facts.
 
 **Second round (25 December 2026).** Two reviews by other AI agents found answers that were stronger than the data, and check V4 had failed.
 

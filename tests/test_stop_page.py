@@ -220,6 +220,7 @@ def test_the_list_shows_25_at_a_time(made):
     assert "disabled" in show(60).all("button")[0] and "disabled" in show(60, page=9).all("button")[1] and "51 to 60 of 60" in show(60, page=9).text and show(25).all("button") == [] and "1 stop with more than 40 buses an hour and no known doubt in the data, most" in show(1, many=40, clear=True).text
     none = show(0, problem=2, clear=True).text; assert "No stop with no known doubt in the data." in none and "there is always a doubt" in none and "there is always a doubt" not in show(0, problem=2, clear=True, many=40).text and "1 stop matches \u201ctoa\u201d" in show(1, found="toa").text and "Try a five-digit" in show(0, found="x").text and "2 stops match" in show(2, found="toa").text
     assert "10001 Blk 1 Test Rd Flag: no help to pull out" in show(1, found="toa").text
+    row = run_js("P.listHtml(D[0], D[1], D[2])", [quiet(1)], made[0], {"problem": 0, "page": 0}); assert re.sub("<[^>]+>", "", row).count("Blk 1 10001, Test Rd") == 1                         # name and code are two words for a screen reader
 
 
 @js

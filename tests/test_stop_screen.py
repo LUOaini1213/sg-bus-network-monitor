@@ -98,6 +98,7 @@ def test_the_reason_is_a_sentence_with_the_numbers():
 def test_paint_that_only_the_drawing_shows_is_named_and_no_measure_repeats_it():
     j = judged(give_way_box="no", exit_paint="a yellow box; bus lane paint", exit_paint_from_m=-9.0, lane_paint="yes", junction_gap_m=60.0); assert j["no_help_out_why"] == "The stop is a bay set back 3.7 m, so a bus has to pull out into the traffic lane. The drawing shows a yellow box and bus lane paint beside the way out that our reading did not count. Look at this first."
     assert j["paint_in_drawing"] == "a yellow box beside the way out; bus lane paint beside the way out; bus lane paint beside the stop" and j["measures"] == "" and "no_help_out_sure" not in j
+    assert [judged(give_way_box="no", bus_lane="normal", **c)["paint_in_drawing"] for c in ({"exit_paint": "a yellow box"}, {"lane_paint": "yes"})] == ["", ""]                      # there the tables count help already
     assert "a give-way box just past the way out that" in judged(give_way_box="no", exit_paint="a give-way box", exit_paint_from_m=3.0)["no_help_out_why"] and judged(exit_paint="a give-way box")["paint_in_drawing"] == "" == judged(give_way_box="no", exit_box="yes", exit_paint="a yellow box")["paint_in_drawing"]
     j = judged(give_way_box="no", lane_paint="yes", speed_am_kmh=20.0); assert "The drawing shows bus lane paint beside the way out that our" in j["no_help_out_why"] and j["slow_no_bus_lane_why"].endswith("The drawing shows bus lane paint beside the stop that our reading did not count. Look at this first.") and j["paint_in_drawing"] == "bus lane paint beside the stop"
 
@@ -623,7 +624,7 @@ def test_the_range_of_our_estimate_comes_from_the_ends_of_the_assumptions():
 
 
 def test_the_second_look_is_held_against_what_the_tables_count():
-    rows = few({"exit_paint": "a give-way box"}, {}, {"give_way_box": "no", "exit_box": "yes", "exit_paint": "a yellow box; bus lane paint"}, {"bus_lane": "normal", "give_way_box": "no", "lane_paint": "yes"}, {**INLANE, "bus_lane": "full-day"}, {"place": "interchange or terminal", "bus_lane": "normal"}, {**INLANE, "exit_box": "yes"}, {"lane_paint": "yes", "bus_lane": "nearby: normal"})
+    rows = few({"exit_paint": "a give-way box"}, {}, {"give_way_box": "no", "exit_box": "yes", "exit_paint": "a yellow box; bus lane paint"}, {"bus_lane": "normal", "give_way_box": "no", "lane_paint": "yes"}, {**INLANE, "bus_lane": "full-day"}, {"place": "interchange or terminal", "bus_lane": "normal"}, {**INLANE, "exit_box": "yes"}, {"lane_paint": "yes", "bus_lane": "nearby: normal"}, {"lane_paint": "yes", "give_way_box": "no"})
     assert ss.second_look(rows, R) == {"give-way box": {"in_the_tables": 3, "seen_again": 1}, "yellow box beside the way out": {"in_the_tables": 1, "seen_again": 1}, "bus lane at the stop": {"in_the_tables": 2, "seen_again": 1}}
 
 
@@ -749,6 +750,7 @@ def test_labels_go_through_the_same_rules():
     near = stop(**RIGHT, signal_gap_m=60.0, junction_gap_m=60.0); assert after(near, line_gap_m="85")["near_signals"] == "no" and after(near)["near_signals"] == "yes" and after(near, line_gap_m="85", lanes="3")["near_signals"] == "yes"
     assert after(stop(**RIGHT, signal_gap_m=20.0, junction_gap_m=60.0), line_gap_m="85")["near_signals"] == "yes"                              # the line ahead is a crossing, not the junction
     assert after(stop(buses_pm_per_h=45.0), room_m="31")["too_short"] == "no" and after(stop(buses_pm_per_h=45.0))["too_short"] == "yes"
+    assert after(stop(signal_gap_m=20.0, junction_gap_m=20.0), line_gap_m="5")["near_signals"] == "yes"                                        # the table's own figure is no second reading beside the label
     seen = stop(give_way_box="no", exit_paint="a give-way box; a yellow box; bus lane paint", lane_paint="yes"); assert after(seen, give_way_box="no")["no_help_out"] == "cannot tell" and sc.with_labels(seen, label(give_way_box="no")).exit_paint == "bus lane paint" and sc.with_labels(seen, label(give_way_box="no")).lane_paint == "no"
     assert sc.with_labels(seen, label(**dict.fromkeys(sc.LABELS, "cannot tell"))).lane_paint == "yes" and after(stop(give_way_box="no", exit_paint="a yellow box"), give_way_box="no")["no_help_out"] == "yes" and after(stop(give_way_box="no", exit_paint="a yellow box"), give_way_box="no", yellow_box="yes")["no_help_out"] == "no"
     assert sc.with_labels(stop(bus_lane="full-day"), label(bus_lane="yes")).bus_lane == "full-day" and sc.with_labels(stop(bus_lane="nearby: normal"), label()).bus_lane == "nearby: normal"
