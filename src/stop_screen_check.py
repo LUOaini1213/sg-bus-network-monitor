@@ -6,7 +6,7 @@
 
 Two samples, both drawn with a fixed seed from judged stops that were not used to build the reading rules:
   first (check V5)    60 stops, half with a flag and half without
-  second (check V6)   60 stops from those where the first sample had almost none: 12 each with a give-way box, a yellow box at the bay exit, a
+  second (check V6)   60 stops from those where the first sample had almost none: 12 each with a bus priority box, a yellow box at the bay exit, a
                       bus lane, room for two or more buses, and a distance to the signals within 15 m of a limit
 
 ``draw`` draws LTA's kerb lines and road markings around each stop. A picture carries a number: no stop code, no answer. Beside the pictures it
@@ -53,7 +53,7 @@ def groups(joined):
     """The five groups of the second sample: {name: is the stop in it}."""
     def near(r):
         need = ss.design_distances(r, R)[0 if ss.turns_right(r) else 1]; return ss.known(r.junction_gap_m) and any(abs(r.junction_gap_m - v) <= NEAR_LIMIT for v in need)
-    j = joined; return {"give-way box": (j.give_way_box == ss.YES) | (j.give_way_line == ss.YES), "yellow box at the bay exit": j.exit_box == ss.YES, "bus lane": pd.Series([ss.has_bus_lane(r) for r in j.itertuples()], j.index),
+    j = joined; return {"bus priority box": (j.give_way_box == ss.YES) | (j.give_way_line == ss.YES), "yellow box at the bay exit": j.exit_box == ss.YES, "bus lane": pd.Series([ss.has_bus_lane(r) for r in j.itertuples()], j.index),
                         "room for two or more buses": j.room_m >= R["fits_2_from"], "near a limit of the distance to signals": pd.Series([near(r) for _, r in j.iterrows()], j.index)}
 
 
@@ -74,11 +74,11 @@ LTA's code beside them where there is room:
   A, B, C, E (purple, blue A)      lines between lanes            F        centre line of a two-way road
   S, G, L (yellow, orange)         yellow outline of a stop, drawn as a box
   L, A1, A3 (orange)               line of a bus lane             Q, Q1, Q2, A6 (red)    line of a full-day bus lane
-  Y, D1 (green)                    give-way box for buses and its lines
+  Y, D1 (green)                    bus priority box for buses and its lines
   N (light brown)                  crossed yellow box: keep clear
   J (pink), M (grey, no letter)    stop line where it runs across the lanes; ignore it where it runs along the road
   A4 (green-blue)                  dotted lines of a pedestrian crossing with signals
-  D (pink)                         give-way line: at the mouth of a side road, or just before a give-way box for buses
+  D (pink)                         give-way line: at the mouth of a side road, or just before a bus priority box for buses
 Ignore all other codes.
 
 form          bay: the kerb at the cross steps back 2 m or more behind the edge of the through lane, and returns. in-lane: it does not.
@@ -131,7 +131,7 @@ def with_labels(r, label, none_counts=False):
     if "form" in told:
         r["stop_form"] = told["form"]
     if "give_way_box" in told:
-        r["give_way_box"], r["give_way_line"] = told["give_way_box"], "no"; r["exit_paint"] = without(r.exit_paint, "a give-way box", "give-way lines")
+        r["give_way_box"], r["give_way_line"] = told["give_way_box"], "no"; r["exit_paint"] = without(r.exit_paint, "a bus priority box", "give-way lines")
     if "yellow_box" in told:
         r["exit_box"] = told["yellow_box"]; r["exit_paint"] = without(r.exit_paint, "a yellow box")
     if "bus_lane" in told and (told["bus_lane"] == "yes") != ss.has_bus_lane(r):
@@ -160,7 +160,7 @@ def agree(r, label):
     if "form" in told and r.stop_form in ("bay", "in-lane"):
         out["bay or in the lane"] = told["form"] == r.stop_form
     if "give_way_box" in told:
-        out["give-way box"] = told["give_way_box"] == ("yes" if "yes" in (r.give_way_box, r.give_way_line) else "no")
+        out["bus priority box"] = told["give_way_box"] == ("yes" if "yes" in (r.give_way_box, r.give_way_line) else "no")
     if "yellow_box" in told and r.stop_form == "bay" and r.exit_box in ("yes", "no"):
         out["yellow box at the bay exit"] = told["yellow_box"] == r.exit_box
     if "bus_lane" in told:
@@ -179,7 +179,7 @@ def agree(r, label):
 def with_the_thing(labels):
     """How many labels say that there is something to be read wrongly: 60 right answers mean little where only one stop has a box."""
     metres = pd.to_numeric(labels.room_m, errors="coerce")
-    return {**{name: int((labels[c] == "yes").sum()) for name, c in (("give-way box", "give_way_box"), ("yellow box at the bay exit", "yellow_box"), ("bus lane at the stop", "bus_lane"))}, "room for two or more buses": int((metres >= R["fits_2_from"]).sum())}
+    return {**{name: int((labels[c] == "yes").sum()) for name, c in (("bus priority box", "give_way_box"), ("yellow box at the bay exit", "yellow_box"), ("bus lane at the stop", "bus_lane"))}, "room for two or more buses": int((metres >= R["fits_2_from"]).sum())}
 
 
 def score(joined, labelled, advice, second=False):
@@ -191,7 +191,7 @@ def score(joined, labelled, advice, second=False):
         bad = [k for k, ok in f.items() if not ok]; moved = [f"{title}: {before[p]} -> {after[p]}" for p, title in ss.PROBLEMS.items() if before[p] != after[p]]
         if bad or moved:
             wrong.append({"number": int(x["number"]), "stop": x["stop"], "facts": bad, "answers": moved, "note": x.get("note", "")})
-    names = [n for n in ("bay or in the lane", "give-way box", "yellow box at the bay exit", "bus lane at the stop", "lanes", "buses that fit", "length within 5 m", "distance to the signals")]
+    names = [n for n in ("bay or in the lane", "bus priority box", "yellow box at the bay exit", "bus lane at the stop", "lanes", "buses that fit", "length within 5 m", "distance to the signals")]
     out = {"made_by": "python src/stop_screen_check.py score" + " --second" * second, "labelled_by": WHO[second], "seed": SECOND_SEED if second else SEED, "stops": len(d), "with_a_flag_when_drawn": int((d.flagged == "yes").sum()),
            "labels_that_say_yes": with_the_thing(d),
            "facts": {n: ss.share_with_interval(sum(f[n] for f in facts if n in f), sum(n in f for f in facts)) for n in names}, "answers_that_stay": {}}
@@ -208,7 +208,7 @@ def line_for_the_page(s):
     """The counts of a check as docs/STOP_SCREEN.md gives them; a test compares the two."""
     f, has, k = s["facts"], s["labels_that_say_yes"], s["stops_with_all_answers_unchanged"]; of = lambda name: f"{f[name]['yes']} of {f[name]['of']}"
     some = lambda name, what="one": f"({'only ' * (has[name] < 5)}{has[name]} {'has' if has[name] == 1 else 'have'} {what})"
-    return (f"Bay or lane {of('bay or in the lane')}; give-way box {of('give-way box')} {some('give-way box')}; yellow box {of('yellow box at the bay exit')} {some('yellow box at the bay exit')}; "
+    return (f"Bay or lane {of('bay or in the lane')}; bus priority box {of('bus priority box')} {some('bus priority box')}; yellow box {of('yellow box at the bay exit')} {some('yellow box at the bay exit')}; "
             f"bus lane {of('bus lane at the stop')} {some('bus lane at the stop')}; lanes {of('lanes')}; buses that fit {of('buses that fit')} {some('room for two or more buses', 'room for two or more')}; "
             f"distance to signals {of('distance to the signals')}. All four answers stay the same at {k['yes']} of {k['of']} stops")
 

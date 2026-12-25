@@ -39,7 +39,7 @@
     v: ["yellow line along the kerb", 3.4, ""],
     b: ["bus lane", 2.6, "16 3"],
     f: ["full-day bus lane", 2.6, "14 3 3 3"],
-    p: ["give-way box", 1.6, "3 3"],
+    p: ["bus priority box", 1.6, "3 3"],
     q: ["give-way to buses line", 3.2, "4 3"],
     x: ["crossing with signals", 1.8, "2 2"],
     k: ["kerb", 1.9, ""],
@@ -163,7 +163,7 @@
 
     out.push('<use class="ground" href="#' + id + '-z"/><g clip-path="url(#' + id + '-c)">');
     if (record.bay) out.push('<path class="bay" d="' + line(points(record.bay), true) + '"/>');
-    // LTA stores a give-way box as one line along the middle of its lane; it is shown 3 m wide
+    // LTA stores a bus priority box as one line along the middle of its lane; it is shown 3 m wide
     if (record.lines.p) out.push('<path class="band" stroke-width="' + fix(BOX_WIDE * scale) + '" d="' + record.lines.p.map(v => line(points(v))).join("") + '"/>');
     for (const k of Object.keys(KINDS)) if (record.lines[k]) out.push('<path class="l ' + k + '" d="' + record.lines[k].map(v => line(points(v))).join("") + '"/>');
     for (const front of buses(record, options)) {

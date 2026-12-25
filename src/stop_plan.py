@@ -71,7 +71,7 @@ KINDS = {
     "v": ("yellow band along a kerb", ()),
     "b": ("bus lane, yellow line", ("L", "A1", "A3")),
     "f": ("full-day bus lane, red line and the yellow one beside it", ("Q", "Q1", "Q2", "A6", "A7")),
-    "p": ("give-way box: yellow box of the give-way-to-buses scheme", ("Y",)),
+    "p": ("bus priority box: yellow box of the give-way-to-buses scheme", ("Y",)),
     "q": ("give-way line of that scheme", ("D1",)),
     "n": ("yellow box", ("N",)),
     "o": ("line on another level: a bridge above or a road below", ()),

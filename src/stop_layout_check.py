@@ -130,7 +130,7 @@ def score(table, key, labels):
 
 def paint_score(t):
     """kerb_type against LTA's paint, on stops not used to build the rules: bays among stops with a line across the mouth
-    or a give-way box, and among stops with a yellow outline (bus zone). Stops with both or neither are left out."""
+    or a bus priority box, and among stops with a yellow outline (bus zone). Stops with both or neither are left out."""
     e = t[(t.status == "ok") & ~t.stop.map(sl.is_development)]; bay = (e.mouth_line == "yes") | (e.give_way_box == "yes")
     yellow = (e.bus_zone == "yes") | (e.bus_zone_other_code.fillna("") != ""); a, b = e[bay & ~yellow], e[yellow & ~bay]
     k = int((a.kerb_type == "bay").sum() + (b.kerb_type != "bay").sum()); n = len(a) + len(b)

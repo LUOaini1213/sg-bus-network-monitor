@@ -22,7 +22,7 @@ NAN = math.nan
 
 
 def stop(**changes):
-    """A quiet bay on a two-lane road that has everything known and no problem at all: it has a give-way box."""
+    """A quiet bay on a two-lane road that has everything known and no problem at all: it has a bus priority box."""
     r = dict(stop="10001", stop_name="Blk 1", road_name="Test Rd", lat=1.3, lon=103.8, heading="N", two_way="no", place="street", status="ok",
              osm_gap_m=5.0, osm_same_carriageway="yes", stop_form="bay", paint_check="agrees", set_back_m=3.7, deep_length_m=31.0, lanes=2.0, osm_lanes=2.0, strip_m=7.0,
              bus_lane="none", bus_lane_starts_m=NAN, bus_lane_ends_m=NAN, osm_bus_lane="no", give_way_box="yes", give_way_line="no",
@@ -79,9 +79,9 @@ def test_stops_left_out_say_why_and_get_no_flag(changes, reason):
     ({"osm_bus_lane": "yes"}, "cannot tell", "cannot tell"),             # the other source has a bus lane
     ({"osm_bus_lane": "yes", "exit_box": "yes"}, "no", "cannot tell"),
     ({"box_past_exit_m": 9.0}, "cannot tell", "yes"), ({"box_past_exit_m": 10.0}, "yes", "yes"),        # a yellow box just past the way out may help as well
-    ({"exit_paint": "a yellow box"}, "cannot tell", "yes"), ({"exit_paint": "a give-way box"}, "cannot tell", "cannot tell"), ({"exit_paint": "a yellow box; bus lane paint"}, "cannot tell", "cannot tell"),      # the drawing shows what the tables do not count
+    ({"exit_paint": "a yellow box"}, "cannot tell", "yes"), ({"exit_paint": "a bus priority box"}, "cannot tell", "cannot tell"), ({"exit_paint": "a yellow box; bus lane paint"}, "cannot tell", "cannot tell"),      # the drawing shows what the tables do not count
     ({"lane_paint": "yes"}, "cannot tell", "cannot tell"), ({"exit_paint": "a yellow box", "exit_box": "yes"}, "no", "yes"), ({"exit_paint": "bus lane paint", "exit_box": "yes"}, "no", "cannot tell"),
-    ({"exit_paint": "a give-way box", "give_way_box": "yes"}, "no", "no"), ({"exit_paint": "a yellow box", "stop_form": "in-lane"}, "no", "no")])
+    ({"exit_paint": "a bus priority box", "give_way_box": "yes"}, "no", "no"), ({"exit_paint": "a yellow box", "stop_form": "in-lane"}, "no", "no")])
 def test_no_help_to_pull_out(changes, answer, ignoring):
     j = judged(**{"give_way_box": "no", **changes})
     assert (j["no_help_out"], j["no_help_out_ignoring_yellow_box"]) == (answer, ignoring) and bool(j["no_help_out_why"]) == (answer != "no")
@@ -89,7 +89,7 @@ def test_no_help_to_pull_out(changes, answer, ignoring):
 
 def test_the_reason_is_a_sentence_with_the_numbers():
     j = judged(give_way_box="no", buses_pm_per_h=46.4)
-    assert j["no_help_out_why"] == ("The stop is a bay set back 3.7 m, so a bus has to pull out into the traffic lane. LTA's road markings show no give-way box and no bus lane, "
+    assert j["no_help_out_why"] == ("The stop is a bay set back 3.7 m, so a bus has to pull out into the traffic lane. LTA's road markings show no bus priority box and no bus lane, "
                                     "and no yellow box beside the way out. About 46 buses an hour stop here in the evening peak.")
     assert ss.stops_here(stop(buses_am_per_h=0.6, buses_pm_per_h=0)) == "Less than 1 bus an hour stops here in the morning peak."
     assert ss.stops_here(stop(buses_am_per_h=1.2, buses_pm_per_h=1)) == "About 1 bus an hour stops here in the morning peak."
@@ -99,7 +99,7 @@ def test_paint_that_only_the_drawing_shows_is_named_and_no_measure_repeats_it():
     j = judged(give_way_box="no", exit_paint="a yellow box; bus lane paint", exit_paint_from_m=-9.0, lane_paint="yes", junction_gap_m=60.0); assert j["no_help_out_why"] == "The stop is a bay set back 3.7 m, so a bus has to pull out into the traffic lane. The drawing shows a yellow box and bus lane paint beside the way out that our reading did not count. Look at this first."
     assert j["paint_in_drawing"] == "a yellow box beside the way out; bus lane paint beside the way out; bus lane paint beside the stop" and j["measures"] == "" and "no_help_out_sure" not in j
     assert [judged(give_way_box="no", bus_lane="normal", **c)["paint_in_drawing"] for c in ({"exit_paint": "a yellow box"}, {"lane_paint": "yes"})] == ["", ""]                      # there the tables count help already
-    assert "a give-way box just past the way out that" in judged(give_way_box="no", exit_paint="a give-way box", exit_paint_from_m=3.0)["no_help_out_why"] and judged(exit_paint="a give-way box")["paint_in_drawing"] == "" == judged(give_way_box="no", exit_box="yes", exit_paint="a yellow box")["paint_in_drawing"]
+    assert "a bus priority box just past the way out that" in judged(give_way_box="no", exit_paint="a bus priority box", exit_paint_from_m=3.0)["no_help_out_why"] and judged(exit_paint="a bus priority box")["paint_in_drawing"] == "" == judged(give_way_box="no", exit_box="yes", exit_paint="a yellow box")["paint_in_drawing"]
     j = judged(give_way_box="no", lane_paint="yes", speed_am_kmh=20.0); assert "The drawing shows bus lane paint beside the way out that our" in j["no_help_out_why"] and j["slow_no_bus_lane_why"].endswith("The drawing shows bus lane paint beside the stop that our reading did not count. Look at this first.") and j["paint_in_drawing"] == "bus lane paint beside the stop"
 
 
@@ -433,12 +433,12 @@ def test_notes_and_the_second_hand_list_are_shown_in_the_row():
     ({"exit_taper_m": NAN, "stop_line_ahead_m": 40.0}, 30, True), ({"crossing_m": 5.0}, -5, False)])
 def test_room_for_a_give_way_box(changes, room, fits):
     assert ss.room_for_box(stop(**changes), R) == pytest.approx(room); j = judged(give_way_box="no", **changes)
-    assert ("Give-way box" in j["measures"]) == fits and ("Give-way box: it would reach the line painted across the road" in j["not_suggested"]) == (not fits)
+    assert ("Bus priority box" in j["measures"]) == fits and ("Bus priority box: it would reach the line painted across the road" in j["not_suggested"]) == (not fits)
 
 
 @pytest.mark.parametrize("limit, offered, why", [(60.0, True, ""), (40.0, True, ""), (70.0, False, "the speed limit is 70 km/h. LTA's road markings show a box at 1 of 506 bays with a limit above 60 km/h."), (NAN, False, "the speed limit is not known.")])
 def test_a_give_way_box_only_up_to_60(limit, offered, why):
-    j = judged(give_way_box="no", speed_limit_kmh=limit); assert ("Give-way box" in j["measures"]) == offered and (f"Give-way box: {why}" in j["not_suggested"]) == (not offered)
+    j = judged(give_way_box="no", speed_limit_kmh=limit); assert ("Bus priority box" in j["measures"]) == offered and (f"Bus priority box: {why}" in j["not_suggested"]) == (not offered)
 
 
 @pytest.mark.parametrize("changes, width", [
@@ -451,7 +451,7 @@ def test_yellow_box_at_the_bay_exit(changes, width):
 
 
 def test_a_road_without_any_line_ahead_has_room():
-    assert "Give-way box: no stop line or crossing is near the way out; the box needs about 20 m." in judged(give_way_box="no", stop_line_ahead_m=NAN, crossing_m=NAN, signal_gap_m=NAN, junction_gap_m=NAN)["measures_why"].replace("No stop", "no stop")
+    assert "Bus priority box: no stop line or crossing is near the way out; the box needs about 20 m." in judged(give_way_box="no", stop_line_ahead_m=NAN, crossing_m=NAN, signal_gap_m=NAN, junction_gap_m=NAN)["measures_why"].replace("No stop", "no stop")
 
 
 def test_no_yellow_box_that_would_reach_a_crossing():
@@ -492,7 +492,7 @@ def test_measures_for_the_room():
     j = judged(buses_pm_per_h=46.0); assert j["measures"].split("; ") == ["Longer stop", "Share the services between two stops"] and "asks for room for 2 buses, which takes about 32 m of straight kerb. Today the straight part is 18 m." in j["measures_why"] and "3 services share room for 1 bus." in j["measures_why"]
     assert "two bays 10 m apart, for 2 and 2 buses" in judged(buses_pm_per_h=85.0)["measures_why"] and "for 2 and 3 buses" in judged(buses_pm_per_h=105.0)["measures_why"] and "Share" not in judged(buses_pm_per_h=46.0, services=1.0)["measures"]
     j = judged(full_pm_1_berth=0.5); assert j["too_short"] == "our estimate only" and j["measures"] == j["not_suggested"] == ""             # our own estimate suggests nothing
-    j = judged(full_pm_1_berth=0.5, give_way_box="no"); assert "Give-way box" in j["measures"] and "Longer stop" not in j["measures"] and "Share" not in j["measures"]
+    j = judged(full_pm_1_berth=0.5, give_way_box="no"); assert "Bus priority box" in j["measures"] and "Longer stop" not in j["measures"] and "Share" not in j["measures"]
 
 
 def test_a_bus_lane_only_for_30_buses_and_no_measure_below_10():
@@ -500,7 +500,7 @@ def test_a_bus_lane_only_for_30_buses_and_no_measure_below_10():
     j = judged(**slow, buses_am_per_h=29.4); assert j["measures"] == "" and j["not_suggested"] == "Bus lane past the stop: about 29 buses an hour. LTA gives no minimum, but nine in ten stops with a bus lane have 31 or more."
     assert "Close the gap in the bus lane: about 20" in judged(**slow, bus_lane="nearby: normal", bus_lane_ends_m=-35.0)["not_suggested"]
     few_buses = dict(give_way_box="no", buses_am_per_h=9.9, buses_pm_per_h=3.0); j = judged(**few_buses); assert (j["no_help_out"], j["measures"]) == ("yes", "") and j["not_suggested"] == "All measures: fewer than 10 buses an hour stop here in the busier peak."
-    assert "Give-way box" in judged(**{**few_buses, "buses_am_per_h": 10.0})["measures"]
+    assert "Bus priority box" in judged(**{**few_buses, "buses_am_per_h": 10.0})["measures"]
 
 
 def test_what_speaks_against_each_measure_is_in_the_row():
@@ -516,15 +516,15 @@ def todo(**changes):
 def test_checks_on_site_are_numbered_and_at_most_five():
     everything = dict(give_way_box="no", **RIGHT, **LANES, junction_gap_m=60.0, signal_gap_m=5.0, buses_pm_per_h=46.0, speed_am_kmh=20.0, speed_am_q3_kmh=22.0, lanes=3.0, set_back_m=2.1, osm_gap_m=45.0, exit_taper_m=50.0)
     t = todo(**everything); assert [x[:2] for x in t] == ["1.", "2.", "3.", "4.", "5."] and "LTA's pole and OpenStreetMap's stop are 45 m apart" in t[0] and "60 m in the drawing, LTA asks for 120 m." in t[1]
-    assert "Look for a give-way box, a yellow box or a bus lane" in t[2] and "18 m in the drawing, room for 1 bus. From 30 m on, 2 buses fit." in t[3] and "Look for bus lane lines and signs: the drawings show none. Count the lanes: 3 in the drawing." in t[4]
+    assert "Look for a bus priority box, a yellow box or a bus lane" in t[2] and "18 m in the drawing, room for 1 bus. From 30 m on, 2 buses fit." in t[3] and "Look for bus lane lines and signs: the drawings show none. Count the lanes: 3 in the drawing." in t[4]
     assert judged(osm_gap_m=45.0)["check_on_site"] == "" and todo(full_pm_1_berth=0.2, osm_gap_m=45.0)[0].startswith("1. Make sure this is the place")             # nothing to check where nothing is flagged
     assert ss.numbered(ss.most_telling([(2, "B.", True), (1, "A.", False), (2, "C.", False)], most=2)) == "1. A. 2. B."
 
 
 def test_each_check_on_site_has_its_reason_and_its_figure():
     said = lambda **c: " ".join(todo(**c)); bay = dict(give_way_box="no")
-    assert todo(**bay) == ["1. Look for a give-way box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.", "2. In 15 minutes, time how long each bus waits before it can pull out; about 5 buses should come.",
-                           "3. Look for side roads and driveways along the first 20 m of the way out, where a give-way box would lie.", "4. Look at the shelter and along the road: is it a high roof, and can drivers see a standing bus in time?"]
+    assert todo(**bay) == ["1. Look for a bus priority box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.", "2. In 15 minutes, time how long each bus waits before it can pull out; about 5 buses should come.",
+                           "3. Look for side roads and driveways along the first 20 m of the way out, where a bus priority box would lie.", "4. Look at the shelter and along the road: is it a high roof, and can drivers see a standing bus in time?"]
     assert "From the footpath, see whether a standing bus is clear of the traffic lane: the bay is 2.1 m deep in the drawing, and a bus is up to 2.6 m wide." in said(**bay, set_back_m=2.1) and "crossing 5 m after the way out: do its signals hang on an arm over the road?" in said(**bay, signal_gap_m=5.0)
     assert "Count the lanes beside the stop: 2 by LTA's paint, 3 in OpenStreetMap." in said(**bay, osm_lanes=3.0) and "way out was read as 46 m long." in said(**bay, exit_taper_m=46.0) and "on different roads." in said(**bay, osm_same_carriageway="no", osm_gap_m=NAN)
     near = {**RIGHT, "junction_gap_m": 45.0}; assert "Count the lanes that turn right at the stop line: 1 of 3 in OpenStreetMap." in said(**near, **LANES) and "the map does not say." in said(**near) and "In 15 minutes, watch the buses that turn right (about 3 buses should come)" in said(**near)
@@ -593,7 +593,7 @@ def test_checks_on_a_handful_of_stops():
     assert (v4["room_for_3_or_more"], v4["room_not_known"], list(v4["fewer"])) == (1, 1, ["10001", "10008"]) and "length not known" in v4["fewer"]["10008"]
     assert ss.table_for_inlane_too(rows, t, R) == 1                                                      # only where the length is known
     s = ss.summary(t, rows, R, ["10003"], ["10007"], {}); assert s["stops"] == 9 and s["judged"] == 8 and s["left_out"] == {"bus interchange or terminal": 1} and s["stops_with_a_flag"] == 2
-    assert s["stops_by_number_of_flags"] == {"0": 6, "1": 2, "2": 0, "3": 0, "4": 0} and s["problems"]["near_signals"]["with_right_turning_buses"] == 1 and s["measures"]["Give-way box"] == 1
+    assert s["stops_by_number_of_flags"] == {"0": 6, "1": 2, "2": 0, "3": 0, "4": 0} and s["problems"]["near_signals"]["with_right_turning_buses"] == 1 and s["measures"]["Bus priority box"] == 1
     assert s["problems"]["no_help_out"]["more_than_40_buses"] == 0 and s["problems"]["too_short"]["more_than_40_buses"] == 0 and s["bus_lane_stops_have_at_least"] is None
 
 
@@ -624,8 +624,8 @@ def test_the_range_of_our_estimate_comes_from_the_ends_of_the_assumptions():
 
 
 def test_the_second_look_is_held_against_what_the_tables_count():
-    rows = few({"exit_paint": "a give-way box"}, {}, {"give_way_box": "no", "exit_box": "yes", "exit_paint": "a yellow box; bus lane paint"}, {"bus_lane": "normal", "give_way_box": "no", "lane_paint": "yes"}, {**INLANE, "bus_lane": "full-day"}, {"place": "interchange or terminal", "bus_lane": "normal"}, {**INLANE, "exit_box": "yes"}, {"lane_paint": "yes", "bus_lane": "nearby: normal"}, {"lane_paint": "yes", "give_way_box": "no"})
-    assert ss.second_look(rows, R) == {"give-way box": {"in_the_tables": 3, "seen_again": 1}, "yellow box beside the way out": {"in_the_tables": 1, "seen_again": 1}, "bus lane at the stop": {"in_the_tables": 2, "seen_again": 1}}
+    rows = few({"exit_paint": "a bus priority box"}, {}, {"give_way_box": "no", "exit_box": "yes", "exit_paint": "a yellow box; bus lane paint"}, {"bus_lane": "normal", "give_way_box": "no", "lane_paint": "yes"}, {**INLANE, "bus_lane": "full-day"}, {"place": "interchange or terminal", "bus_lane": "normal"}, {**INLANE, "exit_box": "yes"}, {"lane_paint": "yes", "bus_lane": "nearby: normal"}, {"lane_paint": "yes", "give_way_box": "no"})
+    assert ss.second_look(rows, R) == {"bus priority box": {"in_the_tables": 3, "seen_again": 1}, "yellow box beside the way out": {"in_the_tables": 1, "seen_again": 1}, "bus lane at the stop": {"in_the_tables": 2, "seen_again": 1}}
 
 
 def test_the_usual_number_of_buses_at_stops_with_a_bus_lane():
@@ -717,8 +717,8 @@ def test_second_sample_has_twelve_stops_of_each_group_and_repeats():
 def test_the_page_line_says_how_many_stops_have_the_thing():
     rows = few({"give_way_box": "no"}, {}, {"room_m": 31.0}, {**INLANE, "bus_lane": "normal", "give_way_box": "no"}); lab = [label(give_way_box="no"), label(number=2), label(number=3, room_m="30"), label(number=4, form="in-lane", give_way_box="no", yellow_box="", bus_lane="yes")]
     s = sc.score(rows, pd.DataFrame([{**x, "stop": c, "flagged": "no"} for x, c in zip(lab, rows.stop)]), ADVICE, second=True)
-    assert s["labels_that_say_yes"] == {"give-way box": 2, "yellow box at the bay exit": 0, "bus lane at the stop": 1, "room for two or more buses": 1} and "did not write the screen" in s["labelled_by"] and s["seed"] == 20261227 and s["made_by"].endswith("--second")
-    assert sc.line_for_the_page(s) == ("Bay or lane 4 of 4; give-way box 4 of 4 (only 2 have one); yellow box 3 of 3 (only 0 have one); bus lane 4 of 4 (only 1 has one); lanes 4 of 4; buses that fit 4 of 4 (only 1 has room for two or more); "
+    assert s["labels_that_say_yes"] == {"bus priority box": 2, "yellow box at the bay exit": 0, "bus lane at the stop": 1, "room for two or more buses": 1} and "did not write the screen" in s["labelled_by"] and s["seed"] == 20261227 and s["made_by"].endswith("--second")
+    assert sc.line_for_the_page(s) == ("Bay or lane 4 of 4; bus priority box 4 of 4 (only 2 have one); yellow box 3 of 3 (only 0 have one); bus lane 4 of 4 (only 1 has one); lanes 4 of 4; buses that fit 4 of 4 (only 1 has room for two or more); "
                                        "distance to signals 0 of 0. All four answers stay the same at 4 of 4 stops")
     assert "the same AI agent that wrote the screen" in sc.score(rows, pd.DataFrame([{**lab[0], "stop": "10001", "flagged": "no"}]), ADVICE)["labelled_by"]
 
@@ -728,11 +728,11 @@ def label(**changes):
 
 
 @pytest.mark.parametrize("fact, changes, ok", [
-    ("bay or in the lane", {"form": "in-lane"}, False), ("give-way box", {"give_way_box": "no"}, False), ("yellow box at the bay exit", {"yellow_box": "yes"}, False), ("bus lane at the stop", {"bus_lane": "yes"}, False),
+    ("bay or in the lane", {"form": "in-lane"}, False), ("bus priority box", {"give_way_box": "no"}, False), ("yellow box at the bay exit", {"yellow_box": "yes"}, False), ("bus lane at the stop", {"bus_lane": "yes"}, False),
     ("lanes", {"lanes": "3"}, False), ("buses that fit", {"room_m": "30"}, False), ("buses that fit", {"room_m": "29"}, True), ("length within 5 m", {"room_m": "23.1"}, False), ("length within 5 m", {"room_m": "13"}, True)])
 def test_one_wrong_fact_is_counted_once(fact, changes, ok):
     got = sc.agree(stop(), label(**changes)); assert got[fact] == ok and (ok or fact in ("buses that fit", "length within 5 m") or [k for k, v in got.items() if not v] == [fact])
-    assert sc.agree(stop(give_way_box="no", give_way_line="yes"), label())["give-way box"] is True                        # its line alone counts, too
+    assert sc.agree(stop(give_way_box="no", give_way_line="yes"), label())["bus priority box"] is True                        # its line alone counts, too
     assert set(sc.agree(stop(), label()).values()) == {True} and fact not in sc.agree(stop(), label(**dict.fromkeys(changes, "cannot tell")))
 
 
@@ -751,7 +751,7 @@ def test_labels_go_through_the_same_rules():
     assert after(stop(**RIGHT, signal_gap_m=20.0, junction_gap_m=60.0), line_gap_m="85")["near_signals"] == "yes"                              # the line ahead is a crossing, not the junction
     assert after(stop(buses_pm_per_h=45.0), room_m="31")["too_short"] == "no" and after(stop(buses_pm_per_h=45.0))["too_short"] == "yes"
     assert after(stop(signal_gap_m=20.0, junction_gap_m=20.0), line_gap_m="5")["near_signals"] == "yes"                                        # the table's own figure is no second reading beside the label
-    seen = stop(give_way_box="no", exit_paint="a give-way box; a yellow box; bus lane paint", lane_paint="yes"); assert after(seen, give_way_box="no")["no_help_out"] == "cannot tell" and sc.with_labels(seen, label(give_way_box="no")).exit_paint == "bus lane paint" and sc.with_labels(seen, label(give_way_box="no")).lane_paint == "no"
+    seen = stop(give_way_box="no", exit_paint="a bus priority box; a yellow box; bus lane paint", lane_paint="yes"); assert after(seen, give_way_box="no")["no_help_out"] == "cannot tell" and sc.with_labels(seen, label(give_way_box="no")).exit_paint == "bus lane paint" and sc.with_labels(seen, label(give_way_box="no")).lane_paint == "no"
     assert sc.with_labels(seen, label(**dict.fromkeys(sc.LABELS, "cannot tell"))).lane_paint == "yes" and after(stop(give_way_box="no", exit_paint="a yellow box"), give_way_box="no")["no_help_out"] == "yes" and after(stop(give_way_box="no", exit_paint="a yellow box"), give_way_box="no", yellow_box="yes")["no_help_out"] == "no"
     assert sc.with_labels(stop(bus_lane="full-day"), label(bus_lane="yes")).bus_lane == "full-day" and sc.with_labels(stop(bus_lane="nearby: normal"), label()).bus_lane == "nearby: normal"
 
@@ -767,9 +767,9 @@ def test_score_counts_facts_and_answers():
     rows = few({"give_way_box": "no"}, {"give_way_box": "no"}, {})
     s = sc.score(rows, pd.DataFrame([{**label(give_way_box="no"), "stop": "10001", "flagged": "yes"}, {**label(note="box seen"), "number": 2, "stop": "10002", "flagged": "yes"},
                                      {**label(), "number": 3, "stop": "10003", "flagged": "no"}]), ADVICE)
-    assert s["facts"]["give-way box"]["yes"] == 2 and s["facts"]["give-way box"]["of"] == 3 and s["answers_that_stay"]["no help to pull out"] == {"flagged": ss.share_with_interval(1, 2), "not_flagged": ss.share_with_interval(1, 1)}
+    assert s["facts"]["bus priority box"]["yes"] == 2 and s["facts"]["bus priority box"]["of"] == 3 and s["answers_that_stay"]["no help to pull out"] == {"flagged": ss.share_with_interval(1, 2), "not_flagged": ss.share_with_interval(1, 1)}
     assert s["stops_with_all_answers_unchanged"]["yes"] == 2 and s["with_a_flag_when_drawn"] == 2
-    assert s["differences"] == [{"number": 2, "stop": "10002", "facts": ["give-way box"], "answers": ["no help to pull out: yes -> no"], "note": "box seen"}]
+    assert s["differences"] == [{"number": 2, "stop": "10002", "facts": ["bus priority box"], "answers": ["no help to pull out: yes -> no"], "note": "box seen"}]
 
 
 def test_the_key_is_joined_to_the_labels_only_when_asked(tmp_path):

@@ -26,7 +26,7 @@ def plans():
 def test_every_judged_stop_has_a_drawing(plans):
     t = pd.read_csv(ROOT / "outputs/stop_screen.csv", dtype=str, keep_default_na=False); judged = set(t[t.left_out == ""].stop); assert judged <= set(plans) and len(judged) > 4900
     f = pd.read_csv(ROOT / "outputs/stop_facts.csv", dtype=str, keep_default_na=False).set_index("stop"); bays = set(t[(t.left_out == "") & (t.stop_kind == "bay")].stop)
-    assert {s for s in bays if "bay" not in plans[s]} == {s for s in bays if f.back_m[s] == ""} and not [s for s in judged - bays if "bay" in plans[s]]      # no shape where only a give-way box shows that it is a bay
+    assert {s for s in bays if "bay" not in plans[s]} == {s for s in bays if f.back_m[s] == ""} and not [s for s in judged - bays if "bay" in plans[s]]      # no shape where only a bus priority box shows that it is a bay
 
 
 def test_size_limits_and_about_json(plans):

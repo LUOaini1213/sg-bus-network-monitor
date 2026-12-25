@@ -15,14 +15,14 @@
    "data": "the same drawings, map and network as the two other tables"
   },
   "stop_paint.csv": {
-   "sha256": "d274dcb7e76bc74adbc4e704318e1aef1c2d3a035d29b57ec1e04e700d2373ae",
+   "sha256": "902879d401d1cb7141d0e86ac284e380fa6bc095103d3b489ef4fa56abf9b60a",
    "data": "the same drawings"
   },
   "stop_screen_rules.csv": {
-   "sha256": "354c1d3e4d222657811d949cbcbc498ea8a2b8e55e2ef6d24d1a04d458910ec0"
+   "sha256": "914054c8f21913bacc1485901fbd57272505cc27cf170d87b09006aa52153f14"
   },
   "stop_screen_measures.csv": {
-   "sha256": "406219ec51f79390bc4d88c33ec9bfdc09064d113de2eb002b402f9ff05f3750"
+   "sha256": "a2a5a3beadc528063fafebcf581d7450a7c94f3d8e7cc4c656a89420916a225a"
   },
   "stops_with_b_signal_second_hand.csv": {
    "sha256": "aafc5294bad14571a7668c870d1136e08400aeed7602145c09154ba68296dd4f"
@@ -217,7 +217,7 @@
   }
  },
  "measures": {
-  "Give-way box": 697,
+  "Bus priority box": 697,
   "Stop in the lane instead of the bay": 616,
   "Longer stop": 488,
   "Share the services between two stops": 488,
@@ -238,7 +238,7 @@
   "gap in a bus lane": 64
  },
  "second_look_at_the_drawings": {
-  "give-way box": {
+  "bus priority box": {
    "in_the_tables": 217,
    "seen_again": 213
   },
@@ -261,7 +261,7 @@
    "boxes_lta_counted": 340,
    "boxes_in_the_layer": 233
   },
-  "V2 bays with a give-way box against bays without": {
+  "V2 bays with a bus priority box against bays without": {
    "buses_per_h": {
     "treated": 218,
     "others": 2299,
@@ -437,5 +437,5 @@
   }
  },
  "site_visits": 0,
- "result_sha256": "f22b4dfc49b744c8e592e13b6fce29e078ff37ba63f05eab8d87c16536a8eb1e"
+ "result_sha256": "1e564b464788fab3e8026ba33f1c7f5417fc4abf0e48060030dd0a4da0b6c20d"
 }

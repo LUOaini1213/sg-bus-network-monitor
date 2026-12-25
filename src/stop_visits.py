@@ -115,7 +115,7 @@ def compare(row, visit, R):
     stop_screen.csv."""
     here, out = seen(visit), {}; look = lambda kind: here.get(kind, ("", None)); told = lambda kind, yes, no: {"yes": yes, "no": no}.get(look(kind)[0], "")
     if row.no_help_out == ss.YES:
-        out["no_help_out"] = *said(look("help")[0], (WRONG, "There is a give-way box, a yellow box or a bus lane beside the way out."), (RIGHT, "No box and no bus lane was seen beside the way out.")), \
+        out["no_help_out"] = *said(look("help")[0], (WRONG, "There is a bus priority box, a yellow box or a bus lane beside the way out."), (RIGHT, "No box and no bus lane was seen beside the way out.")), \
             share_of(visit, "waited_to_pull_out", "had to wait to pull out") or told("pull_out", "A bus had to wait for a gap.", "No bus had to wait for a gap.")
     if row.near_signals == ss.YES:
         answer, paced = look("distance"); need = row.design_distance_m; asked = f"LTA asks for {need:.0f} m"

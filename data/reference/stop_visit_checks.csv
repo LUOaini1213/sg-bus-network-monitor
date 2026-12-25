@@ -17,7 +17,7 @@ depth,,clear of the traffic lane,Is a standing bus clear of the traffic lane?,
 crossing,,Look at the pedestrian crossing,Do its signals hang on an arm over the road?,
 bay_end,,where the bay really ends,Is the way out about that long?,Metres you paced
 lanes,,Count the lanes beside the stop,Is LTA's number right?,Lanes you counted
-box_place,no_help_out,where a give-way box would lie,Is there a side road or a driveway?,
+box_place,no_help_out,where a bus priority box would lie,Is there a side road or a driveway?,
 shelter,,Look at the shelter,"Does anything speak against a stop in the lane (high roof, poor view)?",
 free_kerb,too_short,Pace the free kerb,Is there free kerb for a longer stop?,Free metres
 new_place,near_signals,Look for a place for a stop,Did you see such a place?,

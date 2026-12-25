@@ -30,7 +30,7 @@ LETTER = {YES: "y", NO: "n", UNKNOWN: "u", ESTIMATE: "e", OUTSIDE: "-"}
 SURE = {ss.CLEAR: "c", ss.WEAK: "w", ss.CHECK: "d"}
 REPO = "https://github.com/LUOaini1213/sg-bus-network-monitor"
 # What a "yes" means, for a reader who has seen nothing else.
-MEANS = {"no_help_out": "The stop is a bay. LTA's drawings show no give-way box, no yellow box and no bus lane there, so a bus may have to wait for a gap before it can pull out.",
+MEANS = {"no_help_out": "The stop is a bay. LTA's drawings show no bus priority box, no yellow box and no bus lane there, so a bus may have to wait for a gap before it can pull out.",
          "near_signals": "After the stop, the next traffic signals at a junction are closer than LTA asks for at a new stop.",
          "too_short": "LTA's size table asks for room for more buses than the straight part of the bay has.",
          "slow_no_bus_lane": "Morning traffic beside the stop is much slower than at night, and there is no bus lane."}
@@ -61,7 +61,7 @@ def why_no(r, problem, R):
     if problem == "no_help_out":
         if r.stop_form == "in-lane":
             return "Buses stop in the traffic lane here, so they need not pull out of a bay."
-        help_ = [w for w, on in (("a give-way box", YES in (r.give_way_box, r.give_way_line)), ("a bus lane", ss.has_bus_lane(r)), ("a yellow box", r.exit_box == YES)) if on]
+        help_ = [w for w, on in (("a bus priority box", YES in (r.give_way_box, r.give_way_line)), ("a bus lane", ss.has_bus_lane(r)), ("a yellow box", r.exit_box == YES)) if on]
         return f"LTA's drawings show {' and '.join(help_)} beside the way out of the bay."
     if problem == "near_signals":
         if not ss.known(r.junction_gap_m):

@@ -103,9 +103,9 @@ def test_no_answer_is_stronger_than_the_data():
     """The rules of the second round, on the real stops."""
     t = ss.read(OUT / "stop_screen.csv"); num = lambda c: t[c].astype(float); assert "clear" not in set(t.too_short_sure.dropna())
     steps = t.check_on_site.dropna().str.findall(r"(?:^| )([1-9])\. (?=[A-Z])"); assert steps.map(lambda v: v == [str(i) for i in range(1, len(v) + 1)] and 1 <= len(v) <= 5).all()
-    has = lambda m: t.measures.fillna("").str.split("; ").map(lambda v: m in v); assert (num("speed_limit_kmh")[has("Give-way box")] <= 60).all() and (num("buses_per_h")[t.measures.notna()] >= 10).all()
+    has = lambda m: t.measures.fillna("").str.split("; ").map(lambda v: m in v); assert (num("speed_limit_kmh")[has("Bus priority box")] <= 60).all() and (num("buses_per_h")[t.measures.notna()] >= 10).all()
     assert (num("short_by_m")[has("Move the stop")] >= 10).all() and (t.too_short[has("Longer stop") | has("Share the services between two stops")] == "yes").all() and (num("buses_per_h")[has("Bus lane past the stop") | has("Close the gap in the bus lane")] >= 30).all()
-    lane = has("Stop in the lane instead of the bay"); assert not ((num("buses_per_h") >= 40) & (num("lanes") <= 2) & lane).any() and (num("crossing_after_m")[has("Give-way box") | has("Yellow box at the bay exit")].dropna() >= 2).all()
+    lane = has("Stop in the lane instead of the bay"); assert not ((num("buses_per_h") >= 40) & (num("lanes") <= 2) & lane).any() and (num("crossing_after_m")[has("Bus priority box") | has("Yellow box at the bay exit")].dropna() >= 2).all()
     assert (num("finds_full_share")[t.too_short_sure == "some doubt"] < 0.5).all() and t.too_short_why.dropna().str.extract(r"about (\d+)% of the buses")[0].dropna().astype(int).between(5, 50).all()
 
 
@@ -113,7 +113,7 @@ def test_known_stops_have_the_answers_that_the_reviews_and_the_drawings_give():
     t = ss.read(OUT / "stop_screen.csv").set_index("stop"); a = t.near_signals
     assert (a[["58141", "67021", "09179"]] == "yes").all() and a["40101"] == "cannot tell" and a["84201"] == a["53179"] == a["22361"] == a["12111"] == a["78091"] == "no" and a["16081"] == a["10519"] == "cannot tell"       # junctions that were missed; right-turn lanes; bay or not
     for s in ("52129", "76191", "28211", "28461"):
-        assert "A pedestrian crossing with signals is" in t.also_seen[s] and "Give-way box" not in str(t.measures[s]).split("; "), s
+        assert "A pedestrian crossing with signals is" in t.also_seen[s] and "Bus priority box" not in str(t.measures[s]).split("; "), s
     assert "temporary stop" in t.also_seen["17171"] and "LTA announced full-day bus lanes" in t.why_not_sure["28211"] and "LTA announced" not in t.also_seen["28211"] and t.slow_no_bus_lane_sure["28211"] == t.too_short_sure["28211"] == "check the data first"
     assert "another road joins" in t.not_suggested["52129"] and t.lanes["52129"] == 1 and t.lanes_osm["52129"] == 2
 
@@ -140,7 +140,7 @@ def test_every_signal_that_only_one_table_takes_for_a_junction_was_looked_at():
 
 
 def test_figures_quoted_in_the_rows_are_counted_from_the_tables():
-    R, s = ss.load_rules(), j("stop_screen_summary.json"); v = s["checks"]["V2 bays with a give-way box against bays without"]["boxes_by_speed_limit"]["above_60"]
+    R, s = ss.load_rules(), j("stop_screen_summary.json"); v = s["checks"]["V2 bays with a bus priority box against bays without"]["boxes_by_speed_limit"]["above_60"]
     assert (R["fast_bays"], R["fast_bays_with_box"], R["bus_lane_usual"]) == (v["bays"], v["with_a_box"], int(s["bus_lane_stops_have_at_least"]))
 
 
@@ -174,13 +174,13 @@ def test_numbers_on_the_page():
         assert next(x for x in page.splitlines() if x.startswith(f"| {name} |")).startswith(f"| {name} | {n(count)} |"), name
     slow, fast = v2["boxes_by_speed_limit"]["up_to_60"], v2["boxes_by_speed_limit"]["above_60"]; has(f"a box at {fast['with_a_box']} of {fast['bays']} bays with a speed limit above {R['box_speed']:.0f} km/h, and at {slow['with_a_box']} of {n(slow['bays'])} with a lower one")
     has(f"have {int(s['bus_lane_stops_have_at_least'])} or more buses an hour"); has(f"{sum(eyes.values())} stops the two tables disagreed"); has(f"{eyes['junction']} junctions, {eyes['crossing only']} pedestrian crossings only, {eyes['cannot tell']} that cannot be told")
-    has(f"about {n(v1['taskforce_stops'])} stops without any help"); has(f"{n(v1['yellow_box_counts_as_help'])} if a yellow box counts as help, {n(v1['yellow_box_ignored'])} if not"); has(f"LTA counted {v1['boxes_lta_counted']} give-way boxes and its map layer has {v1['boxes_in_the_layer']}")
+    has(f"about {n(v1['taskforce_stops'])} stops without any help"); has(f"{n(v1['yellow_box_counts_as_help'])} if a yellow box counts as help, {n(v1['yellow_box_ignored'])} if not"); has(f"LTA counted {v1['boxes_lta_counted']} bus priority boxes and its map layer has {v1['boxes_in_the_layer']}")
     has(f"a box ({v2['buses_per_h']['treated']}) against bays without ({n(v2['buses_per_h']['others'])})"); has(f"Buses {a('buses_per_h')}, lanes {a('lanes')}, distance to signals {a('distance_to_signals_m')}, morning speed {a('speed_am_kmh')}, speed limit {a('speed_limit_kmh')}")
     k = v3["flagged_of_listed"]; pc = lambda v: f"{100 * v:.0f}"; assert sum(v3["missed_by_reason"].values()) == k["of"] - k["yes"] == len(v3["missed"])
     has(f"Flagged {k['yes']} of {k['of']} ({pc(k['share'])}%, 95% interval {pc(k['ci95'][0])} to {pc(k['ci95'][1])}%), more than the {pc(v3['flagged_of_all_with_signals_ahead']['share'])}% elsewhere. "
         f"But no bus turns right in the peaks at {k['yes'] - v3['of_the_flagged_with_right_turning_buses']} of these {k['yes']}, and the screen names a B-signal at {v3['listed_where_the_screen_names_a_b_signal']} of the {k['of']}")
     has(f"**Failed:** {v4['room_for_3_or_more']} of {v4['listed']} have room for 3 buses or more, {v4['room_for_3_or_more_counting_deep_tapers']} if deep tapers count")
-    L2 = s["second_look_at_the_drawings"]; w = lambda k: f"{L2[k]['seen_again']} of {L2[k]['in_the_tables']}"; has(f"found again by the second look at {w('give-way box')} and {w('yellow box beside the way out')} bays, the bus lane at {w('bus lane at the stop')} stops")
+    L2 = s["second_look_at_the_drawings"]; w = lambda k: f"{L2[k]['seen_again']} of {L2[k]['in_the_tables']}"; has(f"found again by the second look at {w('bus priority box')} and {w('yellow box beside the way out')} bays, the bus lane at {w('bus lane at the stop')} stops")
     c1, c2 = P["no_help_out"]["cannot_tell_because"], P["near_signals"]["cannot_tell_because"]; has(f"At {c1['the drawing shows a box or a bus lane that the tables do not count']} bays the answer became \"cannot tell\" for this reason"); has(f"holds as well: {c2['every lane at the junction turns right']} stops are")
     has(f"at {c2['the way of some buses is not known']} stops where the way of some buses"); has(f"at {c2['the way out was read as ending inside the junction']} stops where the way out was read"); has(f"at {c2['two readings of the stop line give two answers']} stop where a second reading"); has(f"at {c2['signals that may belong to a junction']} stops with signals that may belong")
     took = ss.read(OUT / "stop_screen.csv").visit.dropna().str.extract(r"^About (\d+) minutes")[0].astype(int); has(f"**A visit** takes {took.min()} to {took.max()} minutes")
@@ -191,11 +191,11 @@ def test_numbers_on_the_page():
 
 def test_counts_before_and_after_the_changes_of_the_rules():
     page, s = text("docs/STOP_SCREEN.md"), j("stop_screen_summary.json"); P, M = s["problems"], s["measures"]; old, mid = ({k: int(v) for k, v in pd.read_csv(ss.REF / f"stop_screen_{r}_count.csv")[["what", "stops"]].itertuples(index=False)} for r in ("first", "second"))
-    names = ("Give-way box", "Stop in the lane instead of the bay", "Bus lane past the stop", "Move the stop"); four = lambda c: [n(c[f"measure: {m}"]) for m in names]; paint = P["no_help_out"]["cannot_tell_because"]["the drawing shows a box or a bus lane that the tables do not count"]
+    names = ("Bus priority box", "Stop in the lane instead of the bay", "Bus lane past the stop", "Move the stop"); four = lambda c: [n(c[f"measure: {m}"]) for m in names]; paint = P["no_help_out"]["cannot_tell_because"]["the drawing shows a box or a bus lane that the tables do not count"]
     for row in (f"| {n(old['no_help_out_yes'])} yes | {n(mid['no_help_out_yes'])} yes |", f"| {old['near_signals_with_right_turning_buses']} yes where buses turn right in the peaks | {mid['near_signals_with_right_turning_buses']} yes |",
                 f"| {old['near_signals_yes']} yes, {old['near_signals_cannot_tell']} cannot tell in all | {mid['near_signals_yes']} yes, {mid['near_signals_cannot_tell']} cannot tell in all |",
                 f"| {n(old['too_short_yes'])} yes, {old['too_short_by_the_estimate_alone']} of them by our estimate alone | {mid['too_short_yes']} yes;", f"| {old['slow_no_bus_lane_yes']} yes | {mid['slow_no_bus_lane_yes']} yes |", f"| {n(old['too_short_rated_best'])} of {n(old['too_short_yes'])} \"good\" | 0 of {mid['too_short_yes']} \"clear\" |",
-                "| give-way box {}, stop in the lane {}, bus lane {}, move the stop {} | {}, {}, {}, {} |".format(*four(old), *four(mid)), f"| {n(old['stops_with_a_flag'])} | {n(mid['stops_with_a_flag'])} |", f"(Distance to signals was {old['check V5: distance to signals, right readings of 32']} of 32 at first:",
+                "| bus priority box {}, stop in the lane {}, bus lane {}, move the stop {} | {}, {}, {}, {} |".format(*four(old), *four(mid)), f"| {n(old['stops_with_a_flag'])} | {n(mid['stops_with_a_flag'])} |", f"(Distance to signals was {old['check V5: distance to signals, right readings of 32']} of 32 at first:",
                 # the third round
                 f"| {n(mid['no_help_out_yes'])} yes and {mid['slow_no_bus_lane_yes']} yes | {n(P['no_help_out']['yes'])} yes and {P['slow_no_bus_lane']['yes']} yes | 16 of the {paint} bays", f"| {mid['measure: Close the gap in the bus lane']} gaps to close | {M['Close the gap in the bus lane']} gaps to close |",
                 f"| {mid['near_signals_yes']} yes, {mid['near_signals_cannot_tell']} cannot tell | {P['near_signals']['yes']} yes, {P['near_signals']['cannot tell']} cannot tell |", f"| {mid['too_short_rated_lowest']} of {mid['too_short_yes']} | {P['too_short']['sure']['check the data first']} of {P['too_short']['yes']} |", f"| {n(mid['stops_with_a_flag'])} | {n(s['stops_with_a_flag'])} |"):

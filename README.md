@@ -131,7 +131,7 @@ The dates and snapshot counts are stored with a hash of the displayed CSV in `ou
 
 | Problem | Stops flagged | With more than 40 buses an hour |
 |---|---|---|
-| Bay with no give-way box, yellow box or bus lane in LTA's drawings | 1,215 | 165 |
+| Bay with no bus priority box, yellow box or bus lane in LTA's drawings | 1,215 | 165 |
 | Closer to the signals than LTA asks for at a new stop | 232 | 65 |
 | Bay too short by LTA's own size table | 488 | 488 |
 | Slow morning traffic and no bus lane | 748 | 209 |

@@ -42,8 +42,8 @@ def box(a, b, low, high):
     ({}, NONE), ({"n": box(12, 28, 0.5, 3.5)}, ("a yellow box", -18, "no")), ({"n": box(12, 28, 4, 6)}, ("a yellow box", -18, "no")),              # in the next lane; read as lying in the bay
     ({"n": box(39, 55, 0.5, 3.5)}, ("a yellow box", 9, "no")), ({"n": box(40, 55, 0.5, 3.5)}, NONE), ({"n": box(-5, 9, 0.5, 3.5)}, NONE), ({"n": box(-5, 11, 0.5, 3.5)}, NONE), ({"n": box(-5, 12, 0.5, 3.5)}, ("a yellow box", -20, "no")),
     ({"n": box(12, 28, -13, -7.5)}, NONE), ({"n": box(12, 28, -13, -7.3)}, ("a yellow box", -18, "no")),                                    # 11.1 m from the edge is the limit
-    ({"p": [[(12, 2), (30, 2)]]}, ("a give-way box", -18, "no")), ({"q": [[(12, 2), (30, 2)]]}, ("give-way lines", -18, "no")), ({"b": [[(12, 0.2), (90, 0.2)]]}, ("bus lane paint", -18, "no")), ({"f": [[(12, 0.2), (90, 0.2)]]}, ("bus lane paint", -18, "no")),
-    ({"n": box(12, 28, 0.5, 3.5), "p": [[(12, 2), (30, 2)]], "b": [[(15, 0.2), (90, 0.2)]], "f": [[(14, 0), (90, 0)]]}, ("a give-way box; a yellow box; bus lane paint", -18, "no")),
+    ({"p": [[(12, 2), (30, 2)]]}, ("a bus priority box", -18, "no")), ({"q": [[(12, 2), (30, 2)]]}, ("give-way lines", -18, "no")), ({"b": [[(12, 0.2), (90, 0.2)]]}, ("bus lane paint", -18, "no")), ({"f": [[(12, 0.2), (90, 0.2)]]}, ("bus lane paint", -18, "no")),
+    ({"n": box(12, 28, 0.5, 3.5), "p": [[(12, 2), (30, 2)]], "b": [[(15, 0.2), (90, 0.2)]], "f": [[(14, 0), (90, 0)]]}, ("a bus priority box; a yellow box; bus lane paint", -18, "no")),
     ({"b": [[(12, 0.2), (90, 0.2)]], "f": [[(16, 0), (90, 0)]]}, ("bus lane paint", -18, "no")),                                                     # the first of two kinds with one name
     ({"b": [[(12, 5), (14.9, -5), (17, -12)]]}, NONE), ({"w": [[(12, 2), (30, 2)]]}, NONE)])                                                        # paint across the road; a lane line
 def test_paint_beside_the_way_out(lines, seen):

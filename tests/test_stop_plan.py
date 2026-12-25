@@ -479,7 +479,7 @@ def test_buses_where_the_caller_wants_them():
 @js
 def test_a_give_way_box_is_shown_3_m_wide_around_ltas_line():
     _, t = draw({"from": -60, "to": 180, "width": 700}, {**SIMPLE, "lines": {**SIMPLE["lines"], "p": [[100, -55, 200, 0]]}}); band, box = one(t, "band")[0], one(t, "p")[0]
-    assert float(band.get("stroke-width")) == pytest.approx(3 * 688 / 240, abs=0.05) and band.get("d") == box.get("d") and "give-way box, shown 3 m wide" in [e.text for e in one(t, "foot", "text")] and not one(draw()[1], "band")
+    assert float(band.get("stroke-width")) == pytest.approx(3 * 688 / 240, abs=0.05) and band.get("d") == box.get("d") and "bus priority box, shown 3 m wide" in [e.text for e in one(t, "foot", "text")] and not one(draw()[1], "band")
 
 
 @js

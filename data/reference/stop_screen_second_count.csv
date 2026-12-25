@@ -11,7 +11,7 @@ slow_no_bus_lane_cannot_tell,943,"outputs/stop_screen_summary.json at commit a3a
 near_signals_with_right_turning_buses,108,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
 too_short_rated_lowest,67,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
 our_estimate_only_rated_lowest,224,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
-measure: Give-way box,712,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
+measure: Bus priority box,712,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
 measure: Stop in the lane instead of the bay,628,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
 measure: Longer stop,488,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"
 measure: Share the services between two stops,488,"outputs/stop_screen_summary.json at commit a3aff3e, 25 December 2026"

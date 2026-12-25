@@ -11,7 +11,7 @@ data/reference/stop_screen_rules.csv, with its source and page; what speaks agai
 data/reference/stop_screen_measures.csv. docs/STOP_SCREEN.md explains the screen and gives the results.
 
 Four problems, each answered yes, no, cannot tell or left out:
-  no_help_out       a bus bay without a give-way box (LTA: bus priority box), yellow box or bus lane in LTA's road markings
+  no_help_out       a bus bay without a bus priority box, yellow box or bus lane in LTA's road markings
   near_signals      closer to the stop line of the next junction with signals than LTA's distance for new stops
   too_short         LTA's size table asks for room for more buses than the bay has
   slow_no_bus_lane  morning traffic beside the stop is much slower than at night, and there is no bus lane
@@ -79,7 +79,7 @@ COLUMNS = {
     "buses_pm_per_h": ("Scheduled buses, weekday 17:00-19:00", "buses per hour"),
     "buses_per_h": ("The busier of the two", "buses per hour"),
     "left_out": ("Why the stop is not judged; empty where it is", "text"),
-    "no_help_out": ("Bay with no give-way box, yellow box or bus lane in LTA's road markings", "answer"),
+    "no_help_out": ("Bay with no bus priority box, yellow box or bus lane in LTA's road markings", "answer"),
     "no_help_out_ignoring_yellow_box": ("The same if an ordinary yellow box beside the way out does not count as help", "answer"),
     "no_help_out_why": ("Reason, for yes and cannot tell", "text"),
     "no_help_out_sure": ("How sure a yes is: clear, some doubt, or check the data first. This rates the data, not whether the problem is real", "text"),
@@ -345,7 +345,7 @@ def no_help_out(r, R):
     if r.stop_form != "bay":
         return UNKNOWN, UNKNOWN, "The drawings do not show clearly whether the stop is a bay."
     depth = f" set back {number(r.set_back_m)} m" if known(r.set_back_m) and r.set_back_m > 0 else ""; bay = f"The stop is a bay{depth}, so a bus has to pull out into the traffic lane."
-    plain = f"{bay} LTA's road markings show no give-way box and no bus lane"; paint = paint_not_counted(r); lane = r.osm_bus_lane == YES
+    plain = f"{bay} LTA's road markings show no bus priority box and no bus lane"; paint = paint_not_counted(r); lane = r.osm_bus_lane == YES
     without_box = UNKNOWN if lane or [v for v in paint if v != "a yellow box"] else YES                  # the answer if a yellow box is no help
     if r.exit_box == YES:
         return NO, without_box, ""
@@ -647,7 +647,7 @@ def room_for_box(r, R):
 
 
 def box_fits(r, R):
-    """Does a give-way box or a yellow box end before the next painted line, whether it stands at the start of the way out, as LTA's own boxes do,
+    """Does a bus priority box or a yellow box end before the next painted line, whether it stands at the start of the way out, as LTA's own boxes do,
     or reaches to its end?"""
     taper = r.exit_taper_m if known(r.exit_taper_m) else R["exit_taper"]
     return room_for_box(r, R) >= max(R["box_room"], taper + R["box_end"])
@@ -663,13 +663,13 @@ def measures(r, answers, R, short_by=math.nan):
     if answers["no_help_out"] == YES:
         free = room_for_box(r, R); reach = f"it would reach the line painted across the road {at(r, free - taper)}." if free < math.inf else ""
         if not known(limit):
-            left.append("Give-way box: the speed limit is not known.")
+            left.append("Bus priority box: the speed limit is not known.")
         elif limit > R["box_speed"]:
-            left.append(f"Give-way box: the speed limit is {limit:.0f} km/h. LTA's road markings show a box at {R['fast_bays_with_box']:.0f} of {R['fast_bays']:.0f} bays with a limit above {R['box_speed']:.0f} km/h.")
+            left.append(f"Bus priority box: the speed limit is {limit:.0f} km/h. LTA's road markings show a box at {R['fast_bays_with_box']:.0f} of {R['fast_bays']:.0f} bays with a limit above {R['box_speed']:.0f} km/h.")
         elif not box_fits(r, R):
-            left.append(f"Give-way box: {reach}")
+            left.append(f"Bus priority box: {reach}")
         else:
-            out.append(("Give-way box", (f"{free:.0f} m of road lie between the start of the way out and the next painted line across the road" if free <= 200 else
+            out.append(("Bus priority box", (f"{free:.0f} m of road lie between the start of the way out and the next painted line across the road" if free <= 200 else
                                         "no stop line or crossing is near the way out") + f"; the box needs about {R['box_room']:.0f} m.", ""))
         k = max(lane_changes(r, R)[0], 1)
         if known(gap) and gap < R[f"yellow_box_within_{k}"]:
@@ -759,7 +759,7 @@ def checks_on_site(r, answers, chosen, R, need=math.nan, found=None):
         if r.signals_by_eye == "junction" or r.junction_seen != "LTA+OSM":
             add(1, "See whether the signals ahead control a junction; the map and the drawings do not agree.")
     if a:
-        add(1, "Look for a give-way box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.")
+        add(1, "Look for a bus priority box, a yellow box or a bus lane beside the way out: the drawings of September 2026 show none.")
         add(2, f"{now}, time how long each bus waits before it can pull out; {quarter(many)} should come.", True)
     if c:
         places = fits(r.room_m, R); add(1, f"Pace the straight part of the kerb: {length(r.room_m)} m in the drawing, room for {some(places, 'bus')}. From {R[f'fits_{places + 1}_from']:.0f} m on, {places + 1} buses fit.")
@@ -774,8 +774,8 @@ def checks_on_site(r, answers, chosen, R, need=math.nan, found=None):
         add(3, f"See where the bay really ends: its way out was read as {r.exit_taper_m:.0f} m long.")
     if (a or b) and lanes_differ(r):
         add(3, f"Count the lanes beside the stop: {r.lanes:.0f} by LTA's paint, {r.osm_lanes:.0f} in OpenStreetMap.")
-    if "Give-way box" in names:
-        add(4, f"Look for side roads and driveways along the first {R['box_room']:.0f} m of the way out, where a give-way box would lie.")
+    if "Bus priority box" in names:
+        add(4, f"Look for side roads and driveways along the first {R['box_room']:.0f} m of the way out, where a bus priority box would lie.")
     if "Stop in the lane instead of the bay" in names:
         add(4, "Look at the shelter and along the road: is it a high roof, and can drivers see a standing bus in time?")
     if "Longer stop" in names:
@@ -921,7 +921,7 @@ def checks(t, joined, b_signals, hubs, R):
     h = s.reindex(hubs); size = h.fits_buses.astype(float); long = size >= R["hub_spaces"]; again = [second_reading(j.loc[c], R) if c in j.index else math.nan for c in hubs]
     v4 = {"listed": len(hubs), "room_for_3_or_more": int(long.sum()), "room_for_3_or_more_counting_deep_tapers": int((np.fmax(size, again) >= R["hub_spaces"]).sum()), "room_not_known": int(size.isna().sum()), "left_out": int((h.left_out.fillna("") != "").sum()),
           "fewer": {c: f"{r.stop_name}: {r.stop_kind}, " + (f"{number(r.room_m)} m, room for {r.fits_buses:.0f}" if known(r.room_m) else "length not known") + (f" ({r.left_out})" if r.left_out else "") for c, r in h[~long].iterrows()}}
-    return {"V1 against the taskforce": v1, "V2 bays with a give-way box against bays without": v2, "V3 stops with a B-signal (second-hand list)": v3, "V4 long stops (second-hand list)": v4}
+    return {"V1 against the taskforce": v1, "V2 bays with a bus priority box against bays without": v2, "V3 stops with a B-signal (second-hand list)": v3, "V4 long stops (second-hand list)": v4}
 
 
 TIMES = ("door_s", "clearance_s", "board_s", "alight_s")
@@ -970,7 +970,7 @@ def second_look(joined, R):
     rules of stop_paint.py as well?"""
     j = joined[[left_out(r, R) == "" for r in joined.itertuples()]]; bay, paint = j.stop_form == "bay", j.exit_paint.fillna("").astype(str); lane = j.bus_lane.isin(["normal", "full-day"])
     has = lambda counted, seen: {"in_the_tables": int(counted.sum()), "seen_again": int((counted & seen).sum())}
-    return {"give-way box": has(bay & (j.give_way_box == YES), paint.str.contains("give-way box")), "yellow box beside the way out": has(bay & (j.exit_box == YES), paint.str.contains("yellow box")), "bus lane at the stop": has(lane, j.lane_paint == YES)}
+    return {"bus priority box": has(bay & (j.give_way_box == YES), paint.str.contains("bus priority box")), "yellow box beside the way out": has(bay & (j.exit_box == YES), paint.str.contains("yellow box")), "bus lane at the stop": has(lane, j.lane_paint == YES)}
 
 
 def summary(t, joined, R, b_signals, hubs, inputs):

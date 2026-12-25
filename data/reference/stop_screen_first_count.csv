@@ -13,7 +13,7 @@ too_short_by_the_estimate_alone,994,"outputs/stop_screen_summary.json at commit 
 too_short_rated_best,1174,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Longer stop,1558,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Share the services between two stops,1550,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
-measure: Give-way box,1225,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
+measure: Bus priority box,1225,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Stop in the lane instead of the bay,888,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Bus lane past the stop,757,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"
 measure: Move the stop,277,"outputs/stop_screen_summary.json at commit db7feb5, 25 December 2026"

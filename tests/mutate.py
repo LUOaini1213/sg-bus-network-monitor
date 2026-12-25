@@ -908,7 +908,7 @@ MUTANTS = [
     ("stop_screen.py", "sum(not v[2] for v in todo)", "len(todo)", SG),
     ("stop_screen.py", "[f\"{v} beside the way out\" for v in", "[v for v in", SG),
     ("stop_screen.py", "* lane_not_counted(r)))", "* 0))", SG),
-    ("stop_screen_check.py", "r[\"exit_paint\"] = without(r.exit_paint, \"a give-way box\", \"give-way lines\")", "pass", SG),
+    ("stop_screen_check.py", "r[\"exit_paint\"] = without(r.exit_paint, \"a bus priority box\", \"give-way lines\")", "pass", SG),
     ("stop_screen_check.py", "r[\"exit_paint\"] = without(r.exit_paint, \"a yellow box\")", "pass", SG),
     ("stop_screen.py", "& set(answers.values()) or box or lane):", "& set(answers.values())):", SG),
     ("stop_screen.py", "    if box:\n        add", "    if False:\n        add", SG),

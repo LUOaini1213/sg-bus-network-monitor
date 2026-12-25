@@ -65,7 +65,7 @@ def test_numbered_checks_are_taken_apart():
 
 # ---------------------------------------------------------------- the comparison
 @pytest.mark.parametrize("problem, seen, drawing, words", [
-    ("no_help_out", [("help", "no", None)], "right", "No box and no bus lane"), ("no_help_out", [("help", "yes", None)], "wrong", "There is a give-way box"), ("no_help_out", [("help", "could not see", None)], "not told", ""), ("no_help_out", [], "not told", ""),
+    ("no_help_out", [("help", "no", None)], "right", "No box and no bus lane"), ("no_help_out", [("help", "yes", None)], "wrong", "There is a bus priority box"), ("no_help_out", [("help", "could not see", None)], "not told", ""), ("no_help_out", [], "not told", ""),
     ("near_signals", [("distance", "no", 71.9)], "right", "72 m paced, LTA asks for 80 m."), ("near_signals", [("distance", "", 88.1)], "wrong", "88 m paced"), ("near_signals", [("distance", "no", 72.0)], "not told", "72 m paced, LTA asks for 80 m: too near to it to tell"), ("near_signals", [("distance", "no", 88.0)], "not told", "too near"),
     ("near_signals", [("distance", "yes", None)], "not told", "about as in the drawing, but that is too near to the 80 m"), ("near_signals", [("distance", "no", None)], "not told", "no figure"),
     ("near_signals", [("distance", "yes", 20.0), ("junction", "no", None)], "wrong", "do not control a junction"), ("near_signals", [("junction", "yes", None)], "not told", ""),
@@ -93,7 +93,7 @@ def test_only_flags_are_compared_and_a_line_beside_the_way_out_needs_the_answer(
 def test_the_result_counts_visits_stops_and_flags():
     screen = pd.DataFrame([flagged(), flagged(stop="10002", no_help_out="no", near_signals="no", too_short="no")]); a, b = visit(("help", "yes", None), ("room", "yes", None), screen="old"), visit(("bus_lane", "yes", None), stop="10002", note="busy", screen="now")
     r = sv.result([b, a, visit(visited_on="2026-12-27")], screen, R, "now"); assert (r["visits"], r["stops"], r["drawing_at_the_flags"]) == (3, 2, {"right": 1, "wrong": 2, "not told": 6}) and [(v["stop"], v["visited_on"], v["older_screen"]) for v in r["by_visit"]] == [("10001", "2026-12-27", False), ("10001", "2026-12-28", True), ("10002", "2026-12-28", False)]
-    assert r["by_visit"][2]["note"] == "busy" and r["by_visit"][1]["flags"]["no_help_out"] == {"drawing": "wrong", "why": "There is a give-way box, a yellow box or a bus lane beside the way out.", "seen": ""}
+    assert r["by_visit"][2]["note"] == "busy" and r["by_visit"][1]["flags"]["no_help_out"] == {"drawing": "wrong", "why": "There is a bus priority box, a yellow box or a bus lane beside the way out.", "seen": ""}
 
 
 def test_a_run_from_file_to_file(tmp_path):

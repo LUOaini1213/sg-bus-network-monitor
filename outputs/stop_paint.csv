@@ -270,12 +270,12 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 10229,,,no
 10231,a yellow box,-10.0,no
 10239,,,no
-10241,a give-way box; a yellow box,-22.0,no
-10249,a give-way box,-22.0,no
-10261,a give-way box,7.0,no
-10269,a give-way box,-25.0,no
-10271,a give-way box,-24.0,no
-10279,a give-way box,-24.0,no
+10241,a bus priority box; a yellow box,-22.0,no
+10249,a bus priority box,-22.0,no
+10261,a bus priority box,7.0,no
+10269,a bus priority box,-25.0,no
+10271,a bus priority box,-24.0,no
+10279,a bus priority box,-24.0,no
 10281,bus lane paint,-29.0,yes
 10287,,,yes
 10289,bus lane paint,-24.0,yes
@@ -643,7 +643,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 17039,a yellow box,-27.0,no
 17041,a yellow box,-27.0,no
 17049,a yellow box,-18.0,no
-17051,a give-way box,-16.0,no
+17051,a bus priority box,-16.0,no
 17059,a yellow box,-21.0,no
 17061,,,no
 17069,,,no
@@ -764,7 +764,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 19049,a yellow box; bus lane paint,-20.0,yes
 19051,a yellow box,-35.0,no
 19059,a yellow box,-15.0,no
-19061,a give-way box,-18.0,no
+19061,a bus priority box,-18.0,no
 19069,a yellow box,-17.0,no
 19071,a yellow box,-20.0,no
 19079,a yellow box,-17.0,no
@@ -1605,7 +1605,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 30099,,,no
 30101,,,no
 30109,,,no
-30111,a give-way box,-20.0,no
+30111,a bus priority box,-20.0,no
 30119,,,no
 30121,,,no
 30129,,,no
@@ -1780,7 +1780,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 42189,,,no
 42191,a yellow box,-21.0,no
 42199,,,no
-42201,a give-way box,-13.0,no
+42201,a bus priority box,-13.0,no
 42209,,,no
 42211,,,no
 42219,,,no
@@ -1795,8 +1795,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 42299,,,no
 42301,,,no
 42309,,,no
-42311,a give-way box,-37.0,no
-42319,a give-way box,-20.0,no
+42311,a bus priority box,-37.0,no
+42319,a bus priority box,-20.0,no
 42991,,,yes
 43011,bus lane paint,-21.0,yes
 43019,bus lane paint,-18.0,no
@@ -1826,10 +1826,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 43159,,,no
 43161,,,no
 43169,,,no
-43171,a give-way box,-25.0,no
-43179,a give-way box,-27.0,no
-43181,a give-way box; a yellow box,-15.0,no
-43189,a give-way box,-27.0,no
+43171,a bus priority box,-25.0,no
+43179,a bus priority box,-27.0,no
+43181,a bus priority box; a yellow box,-15.0,no
+43189,a bus priority box,-27.0,no
 43191,,,no
 43199,,,no
 43201,,,no
@@ -1873,7 +1873,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 43399,,,no
 43401,,,no
 43409,a yellow box,-15.0,no
-43411,a give-way box,-24.0,no
+43411,a bus priority box,-24.0,no
 43419,a yellow box,-20.0,no
 43421,,,no
 43429,,,no
@@ -1914,10 +1914,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 43599,,,no
 43601,,,no
 43609,,,no
-43611,a give-way box,-22.0,no
-43619,a give-way box,-25.0,no
-43621,a give-way box,-23.0,no
-43629,a give-way box,-21.0,no
+43611,a bus priority box,-22.0,no
+43619,a bus priority box,-25.0,no
+43621,a bus priority box,-23.0,no
+43629,a bus priority box,-21.0,no
 43631,a yellow box,-17.0,no
 43639,,,no
 43641,,,no
@@ -1968,7 +1968,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 44049,a yellow box,-22.0,no
 44051,,,no
 44059,,,no
-44061,a give-way box,-19.0,no
+44061,a bus priority box,-19.0,no
 44069,,,no
 44071,a yellow box,-19.0,no
 44079,a yellow box,-27.0,no
@@ -1983,9 +1983,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 44121,a yellow box,-16.0,no
 44129,,,no
 44131,a yellow box,-14.0,no
-44139,a give-way box,-25.0,no
+44139,a bus priority box,-25.0,no
 44141,a yellow box,-15.0,no
-44149,a give-way box; a yellow box,-20.0,no
+44149,a bus priority box; a yellow box,-20.0,no
 44151,,,no
 44159,,,no
 44161,a yellow box,-26.0,no
@@ -2024,16 +2024,16 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 44339,a yellow box,-16.0,no
 44341,,,no
 44349,,,no
-44351,a give-way box,-21.0,no
-44359,a give-way box,-20.0,no
-44361,a give-way box,-19.0,no
-44369,a give-way box,-20.0,no
-44371,a give-way box,-32.0,no
+44351,a bus priority box,-21.0,no
+44359,a bus priority box,-20.0,no
+44361,a bus priority box,-19.0,no
+44369,a bus priority box,-20.0,no
+44371,a bus priority box,-32.0,no
 44379,,,no
-44381,a give-way box,-33.0,no
+44381,a bus priority box,-33.0,no
 44389,,,no
-44391,a give-way box,-36.0,no
-44399,a give-way box,-38.0,no
+44391,a bus priority box,-36.0,no
+44399,a bus priority box,-38.0,no
 44411,,,no
 44421,,,no
 44439,,,no
@@ -2124,21 +2124,21 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 44951,a yellow box,-19.0,no
 44959,a yellow box,-21.0,no
 44969,,,no
-44999,a give-way box,-18.0,no
-45011,a give-way box,-16.0,no
-45019,a give-way box,-17.0,no
-45021,a give-way box,-18.0,no
-45029,a give-way box,-18.0,no
-45031,a give-way box,-21.0,no
-45039,a give-way box,-18.0,no
-45041,a give-way box,-19.0,no
-45049,a give-way box,-16.0,no
-45051,a give-way box,-18.0,no
-45059,a give-way box,-19.0,no
-45061,a give-way box,-19.0,no
-45069,a give-way box,-18.0,no
-45071,a give-way box,-20.0,no
-45079,a give-way box,-17.0,no
+44999,a bus priority box,-18.0,no
+45011,a bus priority box,-16.0,no
+45019,a bus priority box,-17.0,no
+45021,a bus priority box,-18.0,no
+45029,a bus priority box,-18.0,no
+45031,a bus priority box,-21.0,no
+45039,a bus priority box,-18.0,no
+45041,a bus priority box,-19.0,no
+45049,a bus priority box,-16.0,no
+45051,a bus priority box,-18.0,no
+45059,a bus priority box,-19.0,no
+45061,a bus priority box,-19.0,no
+45069,a bus priority box,-18.0,no
+45071,a bus priority box,-20.0,no
+45079,a bus priority box,-17.0,no
 45091,,,no
 45099,,,no
 45101,,,no
@@ -2219,7 +2219,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 46049,,,no
 46051,,,no
 46059,,,no
-46069,a give-way box; a yellow box,-17.0,no
+46069,a bus priority box; a yellow box,-17.0,no
 46071,,,no
 46079,,,no
 46088,,,no
@@ -2254,7 +2254,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 46279,,,no
 46281,bus lane paint,-26.0,yes
 46289,bus lane paint,-21.0,yes
-46291,a give-way box,-26.0,no
+46291,a bus priority box,-26.0,no
 46299,,,no
 46301,,,no
 46309,,,no
@@ -2319,7 +2319,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 46619,,,no
 46621,,,no
 46629,,,no
-46631,a give-way box,-17.0,no
+46631,a bus priority box,-17.0,no
 46639,a yellow box,-16.0,no
 46641,,,no
 46649,,,no
@@ -2427,12 +2427,12 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 47569,a yellow box,-21.0,no
 47571,,,no
 47579,,,no
-47581,a give-way box,-17.0,no
+47581,a bus priority box,-17.0,no
 47589,,,no
 47591,,,no
 47599,,,no
-47601,a give-way box,-19.0,no
-47609,a give-way box,-14.0,no
+47601,a bus priority box,-19.0,no
+47609,a bus priority box,-14.0,no
 47611,,,no
 47619,,,no
 47621,,,no
@@ -2447,7 +2447,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 47721,,,no
 47731,,,no
 47739,,,no
-47749,a give-way box,-21.0,no
+47749,a bus priority box,-21.0,no
 47751,,,no
 47759,,,no
 47801,,,no
@@ -2612,7 +2612,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 52131,a yellow box,-20.0,no
 52139,,,no
 52141,,,no
-52149,a give-way box,-19.0,no
+52149,a bus priority box,-19.0,no
 52151,,,no
 52159,,,no
 52161,a yellow box,-19.0,no
@@ -2620,7 +2620,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 52171,,,no
 52179,a yellow box,-21.0,no
 52181,,,no
-52189,a give-way box,-20.0,no
+52189,a bus priority box,-20.0,no
 52191,,,no
 52199,,,no
 52201,,,no
@@ -2665,10 +2665,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 52411,,,no
 52419,,,no
 52421,,,no
-52429,a give-way box,-24.0,no
+52429,a bus priority box,-24.0,no
 52431,,,no
 52439,,,no
-52441,a give-way box,-26.0,no
+52441,a bus priority box,-26.0,no
 52449,,,no
 52451,,,no
 52479,,,no
@@ -2725,10 +2725,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 53219,a yellow box,-25.0,no
 53221,a yellow box,-20.0,no
 53229,a yellow box,-18.0,no
-53231,a give-way box,-24.0,no
-53239,a give-way box,-29.0,no
+53231,a bus priority box,-24.0,no
+53239,a bus priority box,-29.0,no
 53241,a yellow box,-34.0,no
-53249,a give-way box,-35.0,no
+53249,a bus priority box,-35.0,no
 53251,,,no
 53259,,,no
 53261,a yellow box,-22.0,no
@@ -2743,7 +2743,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 53309,,,no
 53311,,,no
 53319,,,no
-53321,a give-way box,-27.0,no
+53321,a bus priority box,-27.0,no
 53329,,,no
 53339,,,no
 53341,,,no
@@ -2752,8 +2752,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 53359,a yellow box,-21.0,no
 53361,,,no
 53369,,,no
-53371,a give-way box,-12.0,no
-53379,a give-way box,-16.0,no
+53371,a bus priority box,-12.0,no
+53379,a bus priority box,-16.0,no
 53381,a yellow box,-5.0,no
 53389,a yellow box,-21.0,no
 53391,,,no
@@ -2787,15 +2787,15 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 54169,,,no
 54181,a yellow box,-18.0,no
 54189,a yellow box,-20.0,no
-54191,a give-way box,-18.0,no
-54199,a give-way box,-19.0,no
+54191,a bus priority box,-18.0,no
+54199,a bus priority box,-19.0,no
 54201,,,no
 54209,,,no
 54211,,,no
 54219,,,no
 54221,,,no
 54229,a yellow box,-28.0,no
-54231,a give-way box,-24.0,no
+54231,a bus priority box,-24.0,no
 54239,a yellow box,-5.0,no
 54241,a yellow box; bus lane paint,-25.0,yes
 54247,,,yes
@@ -2813,21 +2813,21 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 54309,a yellow box; bus lane paint,-22.0,yes
 54311,a yellow box,-30.0,no
 54319,a yellow box,-21.0,no
-54321,a give-way box,-28.0,no
-54329,a give-way box,-25.0,no
-54331,a give-way box,-24.0,no
-54339,a give-way box,-28.0,no
-54341,a give-way box,-17.0,no
-54349,a give-way box,-39.0,no
+54321,a bus priority box,-28.0,no
+54329,a bus priority box,-25.0,no
+54331,a bus priority box,-24.0,no
+54339,a bus priority box,-28.0,no
+54341,a bus priority box,-17.0,no
+54349,a bus priority box,-39.0,no
 54351,,,no
-54359,a give-way box,-24.0,no
+54359,a bus priority box,-24.0,no
 54369,,,no
 54371,a yellow box,-12.0,no
 54379,,,no
 54381,,,no
 54389,,,no
-54391,a give-way box,-1.0,no
-54399,a give-way box,-15.0,no
+54391,a bus priority box,-1.0,no
+54399,a bus priority box,-15.0,no
 54401,,,no
 54409,,,no
 54411,,,no
@@ -2836,13 +2836,13 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 54439,,,no
 54441,,,no
 54449,,,no
-54451,a give-way box,-36.0,no
+54451,a bus priority box,-36.0,no
 54459,,,no
 54461,,,no
 54469,,,no
-54471,a give-way box; a yellow box,-25.0,no
-54479,a give-way box; a yellow box,-26.0,no
-54481,a give-way box,-16.0,no
+54471,a bus priority box; a yellow box,-25.0,no
+54479,a bus priority box; a yellow box,-26.0,no
+54481,a bus priority box,-16.0,no
 54489,a yellow box,-4.0,no
 54491,,,no
 54499,,,no
@@ -2852,7 +2852,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 54519,,,no
 54521,,,no
 54529,,,no
-54531,a give-way box,-36.0,no
+54531,a bus priority box,-36.0,no
 54539,a yellow box,-21.0,no
 54571,a yellow box,-24.0,no
 54579,,,no
@@ -2868,7 +2868,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 54629,,,no
 54631,,,no
 54641,,,no
-54651,a give-way box,-16.0,no
+54651,a bus priority box,-16.0,no
 54659,,,no
 55011,,,no
 55019,,,no
@@ -2889,7 +2889,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 55111,,,no
 55119,,,no
 55121,,,no
-55129,a give-way box,-34.0,no
+55129,a bus priority box,-34.0,no
 55131,a yellow box,-19.0,no
 55139,,,no
 55141,,,no
@@ -2919,8 +2919,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 55309,,,no
 55311,,,no
 55319,,,no
-55321,a give-way box,-18.0,no
-55329,a give-way box,-27.0,no
+55321,a bus priority box,-18.0,no
+55329,a bus priority box,-27.0,no
 55331,,,no
 55339,,,no
 55341,,,no
@@ -2930,9 +2930,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 55371,,,no
 55381,,,no
 56011,,,no
-56019,a give-way box,-34.0,no
-56021,a give-way box; a yellow box,-27.0,no
-56029,a give-way box,-30.0,no
+56019,a bus priority box,-34.0,no
+56021,a bus priority box; a yellow box,-27.0,no
+56029,a bus priority box,-30.0,no
 56031,a yellow box,-28.0,no
 56039,,,no
 56041,,,no
@@ -2960,7 +2960,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 56289,,,no
 57011,,,no
 57019,,,no
-57021,a give-way box,-16.0,no
+57021,a bus priority box,-16.0,no
 57029,a yellow box,-15.0,no
 57031,,,no
 57039,,,no
@@ -2972,8 +2972,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 57069,,,no
 57071,a yellow box,-26.0,no
 57079,,,no
-57081,a give-way box,-18.0,no
-57089,a give-way box,-19.0,no
+57081,a bus priority box,-18.0,no
+57089,a bus priority box,-19.0,no
 57111,bus lane paint,-20.0,yes
 57119,bus lane paint,-37.0,yes
 57121,bus lane paint,-25.0,yes
@@ -2984,8 +2984,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 57149,,,no
 58011,,,no
 58019,,,no
-58021,a give-way box,-34.0,no
-58029,a give-way box,-30.0,no
+58021,a bus priority box,-34.0,no
+58029,a bus priority box,-30.0,no
 58031,,,no
 58039,,,no
 58041,,,no
@@ -2993,7 +2993,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58051,a yellow box,-28.0,no
 58059,,,no
 58061,,,no
-58069,a give-way box,-14.0,no
+58069,a bus priority box,-14.0,no
 58071,,,no
 58079,,,no
 58081,,,no
@@ -3010,8 +3010,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58139,,,no
 58141,a yellow box,-32.0,no
 58149,a yellow box,-21.0,no
-58151,a give-way box,-15.0,no
-58159,a give-way box,-16.0,no
+58151,a bus priority box,-15.0,no
+58159,a bus priority box,-16.0,no
 58161,,,no
 58169,,,no
 58171,,,no
@@ -3024,8 +3024,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58209,,,no
 58211,,,no
 58219,a yellow box,-14.0,no
-58221,a give-way box,-19.0,no
-58229,a give-way box,-18.0,no
+58221,a bus priority box,-19.0,no
+58229,a bus priority box,-18.0,no
 58241,,,no
 58249,a yellow box,-22.0,no
 58251,,,no
@@ -3051,7 +3051,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58361,,,no
 58369,,,no
 58371,,,no
-58379,a give-way box,-20.0,no
+58379,a bus priority box,-20.0,no
 58381,,,no
 58389,,,no
 58391,,,no
@@ -3068,7 +3068,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58449,,,no
 58451,,,no
 58459,,,no
-58461,a give-way box,-22.0,no
+58461,a bus priority box,-22.0,no
 58469,,,no
 58481,,,no
 58489,a yellow box,-11.0,no
@@ -3076,10 +3076,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58499,,,no
 58501,,,no
 58509,,,no
-58511,a give-way box,-31.0,no
-58519,a give-way box,-21.0,no
-58521,a give-way box,-17.0,no
-58529,a give-way box,-18.0,no
+58511,a bus priority box,-31.0,no
+58519,a bus priority box,-21.0,no
+58521,a bus priority box,-17.0,no
+58529,a bus priority box,-18.0,no
 58531,,,no
 58539,,,no
 58541,a yellow box,-15.0,no
@@ -3088,10 +3088,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 58579,,,no
 58581,,,no
 58589,,,no
-58601,a give-way box,-16.0,no
-58609,a give-way box,-19.0,no
-58611,a give-way box,-32.0,no
-58619,a give-way box,-16.0,no
+58601,a bus priority box,-16.0,no
+58609,a bus priority box,-19.0,no
+58611,a bus priority box,-32.0,no
+58619,a bus priority box,-16.0,no
 58621,,,no
 58991,,,yes
 59011,,,yes
@@ -3111,8 +3111,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 59079,a yellow box,-14.0,no
 59081,,,no
 59089,,,no
-59091,a give-way box,-30.0,no
-59099,a give-way box,-35.0,no
+59091,a bus priority box,-30.0,no
+59099,a bus priority box,-35.0,no
 59101,,,no
 59109,a yellow box,-24.0,no
 59111,a yellow box,-23.0,no
@@ -3128,11 +3128,11 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 59169,a yellow box,-32.0,no
 59171,,,no
 59179,,,no
-59181,a give-way box,-13.0,no
+59181,a bus priority box,-13.0,no
 59189,,,no
 59191,a yellow box,-25.0,no
 59199,,,no
-59201,a give-way box,-36.0,no
+59201,a bus priority box,-36.0,no
 59209,,,no
 59211,,,no
 59219,,,no
@@ -3145,9 +3145,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 59251,bus lane paint,-34.0,yes
 59259,bus lane paint,-38.0,yes
 59261,,,no
-59269,a give-way box,-15.0,no
+59269,a bus priority box,-15.0,no
 59271,,,no
-59279,a give-way box,-14.0,no
+59279,a bus priority box,-14.0,no
 59281,,,no
 59289,,,no
 59291,,,no
@@ -3166,10 +3166,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 59359,,,no
 59369,,,no
 59379,,,no
-59381,a give-way box,-22.0,no
-59389,a give-way box,-37.0,no
-59391,a give-way box,-19.0,no
-59399,a give-way box,-34.0,no
+59381,a bus priority box,-22.0,no
+59389,a bus priority box,-37.0,no
+59391,a bus priority box,-19.0,no
+59399,a bus priority box,-34.0,no
 59401,,,no
 59409,,,no
 59411,,,no
@@ -3209,7 +3209,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 59609,,,no
 59611,,,no
 59619,,,no
-59621,a give-way box,-14.0,no
+59621,a bus priority box,-14.0,no
 59629,,,no
 59631,,,no
 59639,,,no
@@ -3225,12 +3225,12 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 59719,,,no
 59721,,,no
 59729,,,no
-59731,a give-way box,-20.0,no
-59739,a give-way box,-18.0,no
+59731,a bus priority box,-20.0,no
+59739,a bus priority box,-18.0,no
 59741,,,no
 59749,,,no
-59751,a give-way box,-22.0,no
-59759,a give-way box,-19.0,no
+59751,a bus priority box,-22.0,no
+59759,a bus priority box,-19.0,no
 59761,,,no
 59771,,,no
 59779,,,no
@@ -3372,14 +3372,14 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 63149,bus lane paint,-27.0,yes
 63151,,,no
 63159,,,no
-63161,a give-way box,-22.0,no
+63161,a bus priority box,-22.0,no
 63169,,,no
 63179,,,no
 63181,a yellow box,8.0,no
 63189,,,no
 63191,,,no
 63199,a yellow box,-14.0,no
-63201,a give-way box,-20.0,no
+63201,a bus priority box,-20.0,no
 63209,a yellow box,-27.0,no
 63211,,,no
 63219,,,no
@@ -3409,13 +3409,13 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 63349,bus lane paint,-30.0,yes
 63351,a yellow box,-26.0,no
 63359,,,no
-63361,a give-way box,-19.0,no
+63361,a bus priority box,-19.0,no
 63369,a yellow box,-27.0,no
 63371,,,no
 63379,,,no
 63381,,,no
 63389,,,no
-63391,a give-way box,-28.0,no
+63391,a bus priority box,-28.0,no
 63399,a yellow box,-26.0,no
 64011,,,yes
 64019,bus lane paint,-40.0,yes
@@ -3435,10 +3435,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 64089,,,no
 64091,,,no
 64099,,,no
-64101,a give-way box,-37.0,no
+64101,a bus priority box,-37.0,no
 64109,a yellow box,-26.0,no
 64111,,,no
-64119,a give-way box,-35.0,no
+64119,a bus priority box,-35.0,no
 64121,,,no
 64129,a yellow box,-18.0,no
 64131,,,no
@@ -3466,9 +3466,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 64251,,,no
 64259,,,no
 64301,a yellow box,-25.0,no
-64309,a give-way box,-19.0,no
-64311,a give-way box,-20.0,no
-64319,a give-way box,9.0,no
+64309,a bus priority box,-19.0,no
+64311,a bus priority box,-20.0,no
+64319,a bus priority box,9.0,no
 64321,a yellow box,5.0,no
 64329,a yellow box,-13.0,no
 64331,,,no
@@ -3523,9 +3523,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 65011,,,no
 65019,,,no
 65021,,,no
-65029,a give-way box,-19.0,no
+65029,a bus priority box,-19.0,no
 65039,,,no
-65049,a give-way box,-38.0,no
+65049,a bus priority box,-38.0,no
 65059,,,no
 65061,a yellow box,-25.0,no
 65069,a yellow box,-13.0,no
@@ -3537,8 +3537,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 65099,,,no
 65101,,,no
 65109,,,no
-65141,a give-way box,-15.0,no
-65149,a give-way box,-17.0,no
+65141,a bus priority box,-15.0,no
+65149,a bus priority box,-17.0,no
 65151,a yellow box,-16.0,no
 65159,a yellow box,-9.0,no
 65161,,,no
@@ -3563,8 +3563,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 65269,,,no
 65271,,,no
 65279,,,no
-65281,a give-way box,-15.0,no
-65289,a give-way box,-17.0,no
+65281,a bus priority box,-15.0,no
+65289,a bus priority box,-17.0,no
 65301,,,no
 65309,,,no
 65311,,,no
@@ -3627,8 +3627,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 65669,,,no
 65671,,,no
 65679,,,no
-65701,a give-way box,-20.0,no
-65709,a give-way box,-19.0,no
+65701,a bus priority box,-20.0,no
+65709,a bus priority box,-19.0,no
 65711,,,no
 65719,a yellow box,-16.0,no
 65721,,,no
@@ -3638,12 +3638,12 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 65791,,,no
 65801,,,no
 65809,,,no
-66011,a give-way box,-14.0,no
+66011,a bus priority box,-14.0,no
 66019,,,no
 66021,,,no
 66029,,,no
-66031,a give-way box,-26.0,no
-66039,a give-way box,-20.0,no
+66031,a bus priority box,-26.0,no
+66039,a bus priority box,-20.0,no
 66041,bus lane paint,-29.0,yes
 66049,a yellow box; bus lane paint,-29.0,yes
 66051,a yellow box; bus lane paint,-29.0,yes
@@ -3691,8 +3691,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 66349,a yellow box; bus lane paint,-12.0,yes
 66351,a yellow box,-13.0,no
 66359,,,no
-66361,a give-way box; a yellow box,-22.0,no
-66369,a give-way box,-24.0,no
+66361,a bus priority box; a yellow box,-22.0,no
+66369,a bus priority box,-24.0,no
 66371,,,no
 66379,,,no
 66381,a yellow box,-20.0,no
@@ -3707,11 +3707,11 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 66429,,,no
 66431,a yellow box,-20.0,no
 66439,a yellow box,-25.0,no
-66451,a give-way box,-27.0,no
-66459,a give-way box,-26.0,no
+66451,a bus priority box,-27.0,no
+66459,a bus priority box,-26.0,no
 66461,a yellow box,-30.0,no
 66471,,,no
-66479,a give-way box,-27.0,no
+66479,a bus priority box,-27.0,no
 66481,a yellow box,-15.0,no
 66489,a yellow box,-18.0,no
 66491,a yellow box,-42.0,no
@@ -3743,13 +3743,13 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67021,,,no
 67029,,,no
 67039,,,no
-67041,a give-way box,-29.0,no
+67041,a bus priority box,-29.0,no
 67049,a yellow box,-12.0,no
 67051,,,no
 67059,,,no
-67061,a give-way box,-28.0,no
-67069,a give-way box,-38.0,no
-67071,a give-way box,-27.0,no
+67061,a bus priority box,-28.0,no
+67069,a bus priority box,-38.0,no
+67071,a bus priority box,-27.0,no
 67079,a yellow box,-23.0,no
 67081,a yellow box,-15.0,no
 67089,a yellow box,-16.0,no
@@ -3761,8 +3761,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67119,,,no
 67121,a yellow box,-26.0,no
 67129,,,no
-67131,a give-way box,-39.0,no
-67139,a give-way box,-21.0,no
+67131,a bus priority box,-39.0,no
+67139,a bus priority box,-21.0,no
 67141,,,no
 67151,a yellow box,-22.0,no
 67159,,,no
@@ -3788,8 +3788,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67259,,,no
 67261,a yellow box,-34.0,no
 67269,,,no
-67271,a give-way box,-19.0,no
-67279,a give-way box,-17.0,no
+67271,a bus priority box,-19.0,no
+67279,a bus priority box,-17.0,no
 67281,,,no
 67289,,,no
 67291,a yellow box,-19.0,no
@@ -3816,7 +3816,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67399,,,no
 67401,,,no
 67409,,,no
-67411,a give-way box,-19.0,no
+67411,a bus priority box,-19.0,no
 67419,a yellow box,-13.0,no
 67421,a yellow box,-15.0,no
 67429,,,no
@@ -3824,10 +3824,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67439,,,no
 67441,a yellow box,-15.0,no
 67449,a yellow box,-14.0,no
-67451,a give-way box,-27.0,no
-67459,a give-way box,-16.0,no
+67451,a bus priority box,-27.0,no
+67459,a bus priority box,-16.0,no
 67461,,,no
-67469,a give-way box,-17.0,no
+67469,a bus priority box,-17.0,no
 67471,,,no
 67479,,,no
 67481,,,no
@@ -3842,7 +3842,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67529,,,no
 67531,,,no
 67539,,,no
-67541,a give-way box,8.0,no
+67541,a bus priority box,8.0,no
 67549,,,no
 67551,,,no
 67559,a yellow box,-16.0,no
@@ -3850,8 +3850,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 67569,,,no
 67571,,,no
 67579,,,no
-67591,a give-way box,-13.0,no
-67599,a give-way box,-13.0,no
+67591,a bus priority box,-13.0,no
+67599,a bus priority box,-13.0,no
 67601,a yellow box,-22.0,no
 67609,a yellow box,-22.0,no
 67611,,,no
@@ -3970,7 +3970,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 70291,,,no
 70299,a yellow box; bus lane paint,-19.0,yes
 70301,a yellow box,-21.0,no
-70309,a give-way box,-21.0,no
+70309,a bus priority box,-21.0,no
 70311,,,no
 70319,,,no
 70321,,,no
@@ -4006,10 +4006,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 71129,a yellow box,-20.0,no
 71131,a yellow box,-15.0,no
 71139,,,no
-71141,a give-way box,-19.0,no
-71149,a give-way box,-23.0,no
-71151,a give-way box,-25.0,no
-71159,a give-way box,-26.0,no
+71141,a bus priority box,-19.0,no
+71149,a bus priority box,-23.0,no
+71151,a bus priority box,-25.0,no
+71159,a bus priority box,-26.0,no
 71161,a yellow box,-17.0,no
 71169,a yellow box,-26.0,no
 71171,,,no
@@ -4029,18 +4029,18 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 71339,,,no
 72011,,,yes
 72019,,,yes
-72021,a give-way box,-20.0,no
-72029,a give-way box,-10.0,no
-72031,a give-way box,-23.0,no
-72039,a give-way box,-23.0,no
-72041,a give-way box,-23.0,no
-72049,a give-way box,-26.0,no
+72021,a bus priority box,-20.0,no
+72029,a bus priority box,-10.0,no
+72031,a bus priority box,-23.0,no
+72039,a bus priority box,-23.0,no
+72041,a bus priority box,-23.0,no
+72049,a bus priority box,-26.0,no
 72051,a yellow box,-23.0,no
 72059,a yellow box,-21.0,no
 72061,a yellow box,-20.0,no
-72069,a give-way box; a yellow box,-27.0,no
-72071,a give-way box,-6.0,no
-72079,a give-way box,-23.0,no
+72069,a bus priority box; a yellow box,-27.0,no
+72071,a bus priority box,-6.0,no
+72079,a bus priority box,-23.0,no
 72131,,,no
 72139,,,no
 72141,,,no
@@ -4084,9 +4084,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 75111,,,no
 75121,a yellow box,-35.0,no
 75129,a yellow box,-15.0,no
-75131,a give-way box,-23.0,no
+75131,a bus priority box,-23.0,no
 75139,,,no
-75141,a give-way box,-25.0,no
+75141,a bus priority box,-25.0,no
 75149,,,no
 75151,,,no
 75159,,,no
@@ -4107,10 +4107,10 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 75259,a yellow box,-20.0,no
 75261,,,no
 75269,a yellow box,-20.0,no
-75271,a give-way box,-31.0,no
-75279,a give-way box,-20.0,no
-75281,a give-way box,-31.0,no
-75289,a give-way box,-22.0,no
+75271,a bus priority box,-31.0,no
+75279,a bus priority box,-20.0,no
+75281,a bus priority box,-31.0,no
+75289,a bus priority box,-22.0,no
 75291,,,no
 75299,,,no
 75311,,,no
@@ -4137,8 +4137,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 75479,a yellow box,-21.0,no
 75481,,,no
 75489,,,no
-75491,a give-way box,-19.0,no
-75499,a give-way box,-20.0,no
+75491,a bus priority box,-19.0,no
+75499,a bus priority box,-20.0,no
 75501,,,no
 75509,,,no
 75511,,,no
@@ -4148,8 +4148,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 75531,,,no
 75539,,,no
 75541,a yellow box,-21.0,no
-75549,a give-way box,-22.0,no
-75551,a give-way box,-23.0,no
+75549,a bus priority box,-22.0,no
+75551,a bus priority box,-23.0,no
 75559,,,no
 75561,,,no
 75569,a yellow box,-19.0,no
@@ -4194,14 +4194,14 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 76189,,,no
 76191,a yellow box,-24.0,no
 76199,a yellow box,-26.0,no
-76201,a give-way box,-25.0,no
+76201,a bus priority box,-25.0,no
 76209,a yellow box,-25.0,no
 76211,a yellow box,-16.0,no
 76219,a yellow box,-22.0,no
 76221,a yellow box,-15.0,no
 76229,a yellow box,-19.0,no
 76231,a yellow box,-25.0,no
-76239,a give-way box,-34.0,no
+76239,a bus priority box,-34.0,no
 76241,a yellow box,-22.0,no
 76249,a yellow box,-18.0,no
 76251,,,no
@@ -4246,18 +4246,18 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 76519,,,no
 76521,,,no
 76529,,,no
-76541,a give-way box,-19.0,no
-76549,a give-way box,-17.0,no
+76541,a bus priority box,-19.0,no
+76549,a bus priority box,-17.0,no
 77011,,,no
 77019,,,no
-77021,a give-way box,-18.0,no
+77021,a bus priority box,-18.0,no
 77029,,,no
 77031,,,no
 77039,,,no
 77041,,,no
 77049,,,no
-77051,a give-way box,-26.0,no
-77059,a give-way box,9.0,no
+77051,a bus priority box,-26.0,no
+77059,a bus priority box,9.0,no
 77061,,,no
 77069,,,no
 77071,,,no
@@ -4287,8 +4287,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 77211,,,no
 77219,,,no
 77221,,,no
-77231,a give-way box,-18.0,no
-77239,a give-way box,-14.0,no
+77231,a bus priority box,-18.0,no
+77239,a bus priority box,-14.0,no
 77241,a yellow box,-24.0,no
 77249,a yellow box,-24.0,no
 77251,,,no
@@ -4322,8 +4322,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 78031,,,no
 78039,,,no
 78049,,,no
-78061,a give-way box,-25.0,no
-78069,a give-way box,-25.0,no
+78061,a bus priority box,-25.0,no
+78069,a bus priority box,-25.0,no
 78071,,,no
 78079,,,no
 78081,,,no
@@ -4386,7 +4386,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 80179,,,no
 80181,,,no
 80189,,,no
-80191,a give-way box,-15.0,no
+80191,a bus priority box,-15.0,no
 80199,,,no
 80229,,,no
 80231,,,no
@@ -4605,8 +4605,8 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 84431,,,no
 84439,,,no
 84449,,,no
-84451,a give-way box,-15.0,no
-84459,a give-way box,-19.0,no
+84451,a bus priority box,-15.0,no
+84459,a bus priority box,-19.0,no
 84461,,,no
 84469,,,no
 84471,a yellow box,-19.0,no
@@ -4614,12 +4614,12 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 84481,,,no
 84489,a yellow box,-23.0,no
 84491,a yellow box,-26.0,no
-84499,a give-way box,-19.0,no
+84499,a bus priority box,-19.0,no
 84501,,,no
 84511,,,no
 84521,bus lane paint,-18.0,yes
 84529,,,yes
-84539,a give-way box,-12.0,no
+84539,a bus priority box,-12.0,no
 84541,,,no
 84549,,,no
 84551,,,no
@@ -4634,7 +4634,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 84599,,,no
 84601,,,no
 84609,,,no
-84611,a give-way box,-30.0,no
+84611,a bus priority box,-30.0,no
 84619,,,no
 84621,a yellow box,-32.0,no
 84629,a yellow box,-28.0,no
@@ -4646,12 +4646,12 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 84659,,,no
 84661,,,no
 84669,,,no
-84671,a give-way box,-15.0,no
+84671,a bus priority box,-15.0,no
 84679,,,no
 84681,,,no
 84691,,,no
 84701,,,no
-84709,a give-way box,-28.0,no
+84709,a bus priority box,-28.0,no
 85019,a yellow box,-24.0,no
 85021,,,no
 85029,,,no
@@ -4664,9 +4664,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 85061,,,no
 85069,,,no
 85071,a yellow box,-18.0,no
-85079,a give-way box,-21.0,no
-85081,a give-way box,-18.0,no
-85089,a give-way box; a yellow box,-37.0,no
+85079,a bus priority box,-21.0,no
+85081,a bus priority box,-18.0,no
+85089,a bus priority box; a yellow box,-37.0,no
 85091,bus lane paint,-19.0,yes
 85099,a yellow box; bus lane paint,-18.0,yes
 85101,,,yes
@@ -4686,7 +4686,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 91041,,,no
 91049,,,no
 91051,,,no
-91059,a give-way box,-33.0,no
+91059,a bus priority box,-33.0,no
 91061,,,no
 91069,,,no
 91071,,,no
@@ -4933,9 +4933,9 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 98079,,,no
 98081,,,no
 98089,,,no
-98091,a give-way box,-27.0,no
-98099,a give-way box,-38.0,no
-98101,a give-way box,-31.0,no
+98091,a bus priority box,-27.0,no
+98099,a bus priority box,-38.0,no
+98101,a bus priority box,-31.0,no
 98109,a yellow box,-32.0,no
 98111,,,no
 98119,,,no
@@ -4979,7 +4979,7 @@ stop,exit_paint,exit_paint_from_m,lane_paint
 99111,,,no
 99119,,,no
 99129,,,no
-99131,a give-way box,-11.0,no
+99131,a bus priority box,-11.0,no
 99139,,,no
 99161,,,no
 99171,,,no

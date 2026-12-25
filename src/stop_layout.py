@@ -1129,7 +1129,7 @@ def bay_size(straight):
 
 
 def paint_check(kerb, mouth, box, yellow):
-    """Do LTA's painted lines say the same as the kerb? A broken white line across the mouth or a give-way box belongs to
+    """Do LTA's painted lines say the same as the kerb? A broken white line across the mouth or a bus priority box belongs to
     a bay; a yellow outline is LTA's marking for a stop without a bay (drawing SDRE14/11/BUS1)."""
     bay, flat = mouth == "yes" or box == "yes", bool(yellow)
     if kerb not in ("bay", "in-lane") or bay == flat:

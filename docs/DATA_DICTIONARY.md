@@ -338,7 +338,7 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `buses_pm_per_h` | Scheduled buses, weekday 17:00-19:00 | buses per hour |
 | `buses_per_h` | The busier of the two | buses per hour |
 | `left_out` | Why the stop is not judged; empty where it is | text |
-| `no_help_out` | Bay with no give-way box, yellow box or bus lane in LTA's road markings | answer |
+| `no_help_out` | Bay with no bus priority box, yellow box or bus lane in LTA's road markings | answer |
 | `no_help_out_ignoring_yellow_box` | The same if an ordinary yellow box beside the way out does not count as help | answer |
 | `no_help_out_why` | Reason, for yes and cannot tell | text |
 | `no_help_out_sure` | How sure a yes is: clear, some doubt, or check the data first. This rates the data, not whether the problem is real | text |
@@ -392,7 +392,7 @@ Committed in `outputs/`, one row per stop (5,205). Answers are yes, no, cannot t
 | `lta_stop_design_rules.csv` | LTA's design rules for bus stops, one per row, with document and page: section 10.5.8 and Table 10.21 of the Civil Design Criteria (Dec 2025), Table 2 of the Infrastructure Design Criteria Volume C (Nov 2022). Read as pictures on 25 December 2026 |
 | `stop_screen_rules.csv` | Every limit of the stop screen: id, problem, value, unit, rule in words, kind (LTA document, our choice, outside figure, counted here), source, page, the matching row of `lta_stop_design_rules.csv`, date fixed. `src/stop_screen.py` reads its limits from here |
 | `stop_screen_measures.csv` | The nine measures that the stop screen names for consideration: problem, what it is, source, what speaks against it, what to check on site |
-| `stop_screen_labels_by_eye.csv` | 60 stops, half of them flagged, labelled from numbered drawings without codes or answers, 25 December 2026, by the same AI agent that wrote the screen: number, stop, flagged when drawn, bay or lane, give-way box, yellow box beside the way out, bus lane, lanes, length in metres, distance from the front of the stop to the signals, note. Read by `src/stop_screen_check.py` |
+| `stop_screen_labels_by_eye.csv` | 60 stops, half of them flagged, labelled from numbered drawings without codes or answers, 25 December 2026, by the same AI agent that wrote the screen: number, stop, flagged when drawn, bay or lane, bus priority box, yellow box beside the way out, bus lane, lanes, length in metres, distance from the front of the stop to the signals, note. Read by `src/stop_screen_check.py` |
 | `stop_screen_labels_by_eye_2.csv` | The second sample, 60 stops, 25 December 2026, labelled by an AI agent that did not write the screen and saw neither codes nor answers. Columns as above, and group: why the stop was drawn. Without stop, flagged and group the file is, byte for byte, the sheet that was closed before the key was opened (SHA256 318f615711df74e830ca7478b982db35ac807ddbff8393f3df052d92d2d6d2d5) |
 | `stop_junctions_by_eye.csv` | 49 stops where `stop_layout.py` sees signals at a junction and `stop_facts.py` does not. Each was looked at in the drawings: junction, crossing only or cannot tell, the ways out of the junction, what is seen |
 | `stop_screen_first_count.csv`, `stop_screen_second_count.csv` | Counts of the stop screen's first and second round, before its rules were changed: what, number of stops, source. For the tables of changes in STOP_SCREEN.md |
@@ -502,12 +502,12 @@ Kerb and road paint around each street stop, for the drawing on the stop card. 4
 | `v` | yellow band along a kerb | S or L within 1 m of a kerb; G or N within 1 m of the stop's own kerb |
 | `b` | bus lane, yellow line | L, A1, A3 |
 | `f` | full-day bus lane, red line and the yellow one beside it | Q, Q1, Q2, A6, A7; L, A1 or A3 beside one of them |
-| `p` | give-way box: yellow box of the give-way-to-buses scheme | Y |
+| `p` | bus priority box: yellow box of the give-way-to-buses scheme | Y |
 | `q` | give-way line of that scheme | D1 |
 | `n` | yellow box | N; L where it closes such a box |
 | `o` | line on another level: a bridge above or a road below | any code, when its level is not that of the stop |
 
-A give-way box is one line in LTA's layer, along the middle of its lane; `docs/stop_plan.js` shows it 3 m wide.
+A bus priority box is one line in LTA's layer, along the middle of its lane; `docs/stop_plan.js` shows it 3 m wide.
 
 Not drawn: G, I, O and P (parking lines; G only where it is no outline), U, V, W, X and Z (signs and strips on the road surface).
 

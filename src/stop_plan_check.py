@@ -155,7 +155,7 @@ def pairs(plans, layout, facts, geo, folder, n=N, seed=SEED, only=None):
         r, f = layout.loc[code], facts.loc[code]; raw_picture(folder / f"raw_{code}.png", one("KerbLine/**/KerbLine.shp"), one("LaneMarking/**/LaneMarking.shp"), r)
         marks = [{"from": f.front_m, "to": f.front_m + f.signal_gap_m, "label": f"{f.signal_gap_m:.0f} m to the next signals"}] if 0 < f.signal_gap_m < 175 - f.front_m else []
         opt = {"stop": code, "width": 880, "from": -60, "to": 180, "distances": marks}
-        body.append(f"<h2>{code}: {r.stop_form}, lanes {r.lanes}, bus lane {r.bus_lane}, give-way box {r.give_way_box}, position {r.position_from}</h2><div id=p{code}></div><img src=raw_{code}.png width=880>"
+        body.append(f"<h2>{code}: {r.stop_form}, lanes {r.lanes}, bus lane {r.bus_lane}, bus priority box {r.give_way_box}, position {r.position_from}</h2><div id=p{code}></div><img src=raw_{code}.png width=880>"
                     f"<script>document.getElementById('p{code}').innerHTML=StopPlan.svg({json.dumps(plans[code], separators=(',', ':'))},{json.dumps(opt)})</script>")
     js = (ROOT / "docs/stop_plan.js").read_text(encoding="utf-8")
     (folder / "pairs.html").write_text(f"<!doctype html><meta charset=utf-8><title>Drawings beside the raw files</title><style>body{{font:13px sans-serif;margin:8px;background:#fff}}h2{{font-size:14px;margin:18px 0 4px}}</style><script>{js}</script>" + "\n".join(body), encoding="utf-8")

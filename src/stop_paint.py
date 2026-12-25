@@ -6,7 +6,7 @@ stop_layout.py and stop_facts.py look for a bus lane or a box in one place: the 
 is read wrongly, or the paint carries another code, they answer "none" although the drawing on the card shows it. A reader sees that at once.
 So this script looks at the drawing itself, with wider limits:
 
-  beside the way out of a bay    a give-way box, a yellow box or bus lane paint, from the start of the way out to 10 m after its end
+  beside the way out of a bay    a bus priority box, a yellow box or bus lane paint, from the start of the way out to 10 m after its end
   beside the stop                bus lane paint, from 15 m before the stop to 3 m after it
 
 It counts when at least 3 m of it lie along the road there, on this side of the road and at most 11.1 m from the edge of the lanes. This side ends at the
@@ -28,7 +28,7 @@ import shapely
 import stop_layout as sl
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = {"p": "a give-way box", "q": "give-way lines", "n": "a yellow box", "b": "bus lane paint", "f": "bus lane paint"}      # kinds of line in docs/plans/, in the order in which they are named
+NAMES = {"p": "a bus priority box", "q": "give-way lines", "n": "a yellow box", "b": "bus lane paint", "f": "bus lane paint"}      # kinds of line in docs/plans/, in the order in which they are named
 LANE = ("b", "f")
 STEP = 1.0                       # the drawing is read once per metre of road, as in stop_layout.py
 INSIDE = 0.5                     # paint up to this far behind the kerb lies on it, metres

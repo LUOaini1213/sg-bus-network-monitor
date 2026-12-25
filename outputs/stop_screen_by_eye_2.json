@@ -5,7 +5,7 @@
  "stops": 60,
  "with_a_flag_when_drawn": 26,
  "labels_that_say_yes": {
-  "give-way box": 14,
+  "bus priority box": 14,
   "yellow box at the bay exit": 28,
   "bus lane at the stop": 21,
   "room for two or more buses": 13
@@ -20,7 +20,7 @@
     0.997
    ]
   },
-  "give-way box": {
+  "bus priority box": {
    "of": 60,
    "yes": 60,
    "share": 1.0,
@@ -387,5 +387,5 @@
    "note": "a ramp is drawn over the bay"
   }
  ],
- "screen_sha256": "f22b4dfc49b744c8e592e13b6fce29e078ff37ba63f05eab8d87c16536a8eb1e"
+ "screen_sha256": "1e564b464788fab3e8026ba33f1c7f5417fc4abf0e48060030dd0a4da0b6c20d"
 }
