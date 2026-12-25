@@ -23,6 +23,17 @@ The mutants of the scripts that describe and screen bus stops run only the test 
 
 None of these tests reads LTA's or OpenStreetMap's files. What the scripts answer for real stops was checked apart from the tests: by eye on drawn stops with the answer hidden (`python src/stop_layout_check.py draw`, `python src/stop_facts_check.py draw`, `python src/stop_screen_check.py draw`), and against sources that the scripts do not use.
 
+## Drawings of the stops
+
+| Files | Tests | Mutants | What the tests use |
+|---|---|---|---|
+| `src/stop_plan.py`, `src/stop_plan_check.py`, `docs/stop_plan.js` | `test_stop_plan.py`, 76 | 120, in `tests/mutate_stop_plan.py` | the made-up street of `test_stop_layout.py`, single lines with known answers, one record drawn by Node |
+| `docs/plans/`, `docs/basemap.json`, `outputs/stop_plan_check.json` | `test_stop_plan_results.py`, 6 | none | the committed files against the stop tables, the size limits and the data dictionary |
+
+`python tests/mutate_stop_plan.py` plants the bugs in the same way as `tests/mutate.py`; before it starts, it runs `test_stop_plan.py` only, not the whole suite. The first round let 11 of 118 through, among them a stop near a dead end that was put on the wrong side of the road, a side road's crossing drawn as stop lines, and holes in the drawn strip at sharp bends. Each has a test now.
+
+The drawings themselves were compared with LTA's raw layers twice: all of them by `python src/stop_plan_check.py lines`, and 30 random ones (seed 20261228) by eye, side by side, by an AI reviewer (`python src/stop_plan_check.py draw --folder <folder>`). The first look by eye found four faults, all repaired before these files were written: one drawing on the wrong side of the road near a dead end, outlines of stops across the road shown as bus lanes, a side of a yellow box shown as a bus lane, and an outline across the road that was missing.
+
 ## Test gaps the check has found
 
 The check has found test gaps seven times, and each was closed:

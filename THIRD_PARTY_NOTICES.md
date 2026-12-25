@@ -16,6 +16,8 @@ available under the terms of the Singapore Open Data Licence version 1.0:
 - `data/reference/busroutes_20260422.csv.gz` is a copy of the Bus Routes dataset
   with fewer columns. The files under `outputs/` are derived from the datasets
   above.
+- `docs/plans/` holds parts of the layers Kerb Line and Lane Marking around bus
+  stops, cut, turned and simplified.
 - Datasets taken from data.gov.sg, such as the URA Master Plan 2019 boundaries
   and land use, are under the same licence:
   <https://data.gov.sg/open-data-licence>.
@@ -24,7 +26,8 @@ available under the terms of the Singapore Open Data Licence version 1.0:
 ## OpenStreetMap
 
 Stop positions, the walking network and the stop tables (`outputs/stop_*.csv`:
-lanes, speed limits, signals, turns) contain data from OpenStreetMap,
+lanes, speed limits, signals, turns), the road lines in `docs/plans/` and the
+roads in `docs/basemap.json` contain data from OpenStreetMap,
 © OpenStreetMap contributors, under the Open Database License 1.0:
 <https://www.openstreetmap.org/copyright>.
 
