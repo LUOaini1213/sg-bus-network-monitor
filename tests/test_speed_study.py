@@ -62,6 +62,40 @@ def test_weekends_and_public_holidays_are_no_school_days():
     assert day == [True, False, False, False, True, False]
 
 
+def test_an_hour_is_the_mean_of_its_days_not_of_its_snapshots():
+    """Three snapshots of one day must not outweigh the single one of another; a Saturday must not count."""
+    ts = [dt.datetime(2026, 11, 5, 8, m) for m in (0, 15, 30)] + [dt.datetime(2026, 11, 6, 8), dt.datetime(2026, 11, 7, 8)]
+    speed, days = common.by_hour(np.array([[20.], [20.], [20.], [40.], [90.]], np.float32), ts, common.TERM)
+    assert speed[8, 0] == 30 and days[8] == 2 and days.sum() == 2 and np.isnan(speed[9, 0])
+
+
+def test_the_classes_of_a_day():
+    night, hours = 50.0, np.full((24, 4), 50.0)
+    hours[10:17] = [39, 45, 39, 41]            # 78 %, 90 %, 78 % and 82 % of the night speed
+    hours[12, 2] = 41                          # one hour at 82 %: no longer busy all day
+    assert common.day_class(hours).tolist() == [0, 2, 1, 1]
+    hours[9], hours[17] = 10, 10               # the hours outside the working day do not matter
+    assert common.day_class(hours).tolist() == [0, 2, 1, 1]
+    q = common.quiet(hours)
+    assert q[10].tolist() == [False, True, False, False] and q[1:5].all() and night == hours[2, 0]
+
+
+def test_the_page_counts_the_classes_of_its_data():
+    page = json.loads(text("docs/speed.json"))
+    at = {k: i for i, k in enumerate(page["columns"])}
+    n = [sum(r[at["day_class"]] == k for r in page["links"]) for k in range(3)]
+    never = sum("1" not in r[at["quiet_hours"]][10:17] for r in page["links"])
+    js, study = text("docs/speed.js"), text("studies/speed/README.md")
+    assert f"On {n[0]:,} stretches every hour" in js and f"on {n[2]:,} every hour" in js and f"For the other {n[1]:,}," in js
+    assert f"On {never:,} stretches no hour" in text("docs/speed.html") and f"only {n[0]:,} do all stay" in text("docs/speed.html")
+    assert f"{n[0]:,} stretches busy all day, {n[2]:,} quiet all day, {n[1]:,} in between" in study
+    for r in page["links"]:
+        q = r[at["quiet_hours"]]
+        assert len(q) == 24 and (r[at["day_class"]] != 2 or q[10:17] == "1" * 7) and (r[at["day_class"]] != 0 or q[10:17] == "0" * 7)
+    seen = page["days_seen_by_hour"]
+    assert (min(seen[11:]), max(seen[11:])) == (2, 5) and "there are only 2 to 5 days" in text("docs/speed.html")
+
+
 def test_the_page_says_what_its_data_say():
     page = json.loads(text("docs/speed.json"))
     at = {k: i for i, k in enumerate(page["columns"])}

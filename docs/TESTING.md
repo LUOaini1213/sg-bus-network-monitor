@@ -39,7 +39,7 @@ The drawings themselves were compared with LTA's raw layers twice: all of them b
 
 | Files | Tests | Mutants | What the tests use |
 |---|---|---|---|
-| `studies/speed/`, `docs/speed.html`, `docs/speed.js`, `docs/speed.json` | `test_speed_study.py`, 15 | none | simulated mornings against the number asked for; the published numbers against each other and against `outputs/stop_screen.csv` |
+| `studies/speed/`, `docs/speed.html`, `docs/speed.js`, `docs/speed.json` | `test_speed_study.py`, 18 | none | simulated mornings against the number asked for; the published numbers against each other and against `outputs/stop_screen.csv` |
 
 The study's steps from the raw snapshots to `docs/speed.json` were run on one computer; CI does not repeat them, because the snapshots are on the branch `data-collect` and, for 26 September to 3 October, only on that computer.
 

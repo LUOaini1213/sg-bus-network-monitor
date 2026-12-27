@@ -23,6 +23,7 @@
 <button type="button" data-view="speed" aria-pressed="true">Usual speed</button>
 <button type="button" data-view="holiday" aria-pressed="false">School holidays</button>
 <button type="button" data-view="watch" aria-pressed="false">How long to watch</button>
+<button type="button" data-view="quiet" aria-pressed="false">When is it quiet?</button>
 <button type="button" data-view="both" aria-pressed="false">Slow, with a stop to check</button>
 </section>
 <p class="means" id="means"></p>
@@ -45,18 +46,20 @@
 <li><b>Usual speed.</b> The mean over 7 to 20 school-term mornings, 28 September to 20 November 2026, for each quarter of an hour.</li>
 <li><b>School holidays.</b> 08:00 to 09:00 on 5 holiday mornings against 15 term mornings. Only stretches with a clear difference are coloured (two-sided t test, false discovery rate 5%).</li>
 <li><b>How long to watch.</b> The mornings needed before and after a change to see a gain of 3 km/h with 80% certainty, from how much the stretch differs from morning to morning.</li>
+<li><b>Quiet hours.</b> An hour counts as quiet when traffic runs at 90% of its speed between 01:00 and 05:00 or more. On 1,515 stretches no hour from 10:00 to 17:00 reaches 90%, but on only 436 do all stay below 80%, so the map marks the clear cases only. Speeds are means over school-term weekdays. From 11:00 to midnight there are only 2 to 5 days, most of them in one week (28 September to 2 October), so read those hours with care.</li>
 <li><b>Check.</b> Term mornings were split at random, so that nothing had changed: the test still reported a change on 4.8% of the stretches, as it should at 5%. With 5 km/h added to one half, it found 94%; the theory says 93%.</li>
 </ul></details>
 <details><summary>What this page cannot tell</summary>
 <ul>
 <li>How fast the buses are. Their own speed would need the operators' data.</li>
 <li>Why a stretch is slow or changed. The holidays also differ from the term in weather and road works.</li>
+<li>Whether a lane can be closed. That needs a traffic count and a look at the junctions; a road at full speed can still be full of cars.</li>
 <li>Small gains: a reading is a 10 km/h step, so one stretch on one morning says little.</li>
 </ul></details>
 <p><a href="speed.json">All numbers of this page</a> &middot; <a href="https://github.com/LUOaini1213/sg-bus-network-monitor/tree/main/studies/speed">Method and code</a></p>
 </section>
 </main>
 <footer><p>Contains information from LTA DataMall (speed bands, bus stops, routes and services) and from URA, made available under the <a href="https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html">Singapore Open Data Licence</a>.</p></footer>
-<script src="speed.js?v=51e3c08b56"></script>
+<script src="speed.js?v=7060c5017a"></script>
 </body>
 </html>

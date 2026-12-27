@@ -57,6 +57,37 @@ def morning_means(v, ts, window, days, need=3):
     return [dt.date.fromordinal(int(k)) for k in seen], np.stack([x[day == k].mean(0) for k in seen])
 
 
+BUSY = 0.8  # and as busy when it runs below 80 %
+FREE = 0.9  # a road counts as quiet in an hour when traffic runs at 90 % of its night speed or more
+
+
+def by_hour(v, ts, days):
+    """hours 0 to 23 x stretches: the mean of the school days' own means, and how many days each hour has."""
+    speed, seen = np.full((24, v.shape[1]), np.nan, np.float32), np.zeros(24, int)
+    for h in range(24):
+        per_day = {}
+        for i, t in enumerate(ts):
+            if t.hour == h and is_school_day(t, *days):
+                per_day.setdefault(t.date(), []).append(i)
+        if per_day:
+            speed[h], seen[h] = np.mean([v[i].mean(0) for i in per_day.values()], axis=0), len(per_day)
+    return speed, seen
+
+
+def quiet(speed):
+    """hours x stretches, true where the road is quiet. Night speed: 01:00 to 05:00, when almost nothing slows it."""
+    return speed >= FREE * speed[1:5].mean(0)
+
+
+def day_class(speed, first=10, last=17):
+    """0: under 80 % of the night speed in every hour of the working day. 2: 90 % or more in every hour. 1: between.
+
+    Two limits on purpose. With one limit the count hangs on it: at 80 % 436 stretches have no quiet hour, at 90 % 1,515.
+    """
+    share = speed[first:last] / speed[1:5].mean(0)
+    return np.where((share < BUSY).all(0), 0, np.where((share >= FREE).all(0), 2, 1))
+
+
 GRID = np.linspace(0.05, 8, 400)  # effect divided by the standard deviation between mornings; nothing else matters
 
 
