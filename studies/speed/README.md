@@ -10,7 +10,14 @@ to bus stretches is the one of `src/priority.py`.
 | Does the test cry wolf? | Term mornings split at random 150 times: 4.8 % of the stretches "changed", 5 % is the design value |
 | Does it find a real change? | With 5 km/h added to one half: 94 % found, 93 % expected |
 | What do school holidays do, 08:00 to 09:00? | 279 of 3,193 stretches clearly faster, 58 clearly slower, no clear change on the rest |
+| When are works least in the way, 10:00 to 17:00? | 436 stretches busy all day, 507 quiet all day, 2,250 in between: count the traffic first |
 | Can the speed 15 minutes ahead be forecast? | Error 2.98 km/h against 3.94 for "no change" and 3.06 for the usual speed at that time. A small gain; larger on holiday mornings (3.02 against 3.32) |
+
+**Hours.** The speed of each hour, school-term weekdays, against the speed from 01:00 to 05:00. "Busy
+all day" is below 80 % in every hour, "quiet all day" 90 % or more in every hour. The daytime rests on
+2 to 5 days an hour, so the days were split in two halves and the classes made twice: no stretch went from busy
+all day to quiet all day or back; of the stretches in one of
+these two classes in one half, 63 % to 81 % were in the same class in the other. Speed does not say how many cars there are. It does not replace a count.
 
 The final test of the forecast is fixed in [PLAN.md](PLAN.md). Map:
 [speed.html](https://luoaini1213.github.io/sg-bus-network-monitor/speed.html). It also joins the
